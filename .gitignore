@@ -8,3 +8,4 @@ desktop/release
 entrada/.cache_*.json
 tools/__pycache__/
 .playwright-mcp/
+.playwright-cli/

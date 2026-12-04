@@ -996,13 +996,17 @@ valorant/alfajer	https://prosettings.net/players/alfajer/
 valorant/alym	https://prosettings.net/players/alym/
 valorant/ambition	https://liquipedia.net/valorant/AmbitioN
 valorant/apinya	https://www.vlr.gg/team/623/sharper-esports
+valorant/artzin	https://prosettings.net/players/artzin/
 valorant/aspas	https://prosettings.net/players/aspas/
 valorant/asuna	https://prosettings.net/players/asuna/
+valorant/autumn	https://prosettings.net/players/autumn/
 valorant/avez	https://prosettings.net/players/avez/
+valorant/azury	https://prosettings.net/players/azury/
 valorant/bang	https://prosettings.net/players/bang/
 valorant/basic	https://prosettings.net/players/basic/
 valorant/batujnax	https://prosettings.net/players/batujnax/
 valorant/benjyfishy	https://prosettings.net/players/benjyfishy/
+valorant/bipo	https://prosettings.net/players/bipo/
 valorant/blowz	https://prosettings.net/players/blowz/
 valorant/boaster	https://prosettings.net/players/boaster/
 valorant/brave	https://prosettings.net/players/brave/
@@ -1042,6 +1046,7 @@ valorant/f0rsaken	https://prosettings.net/players/f0rsaken/
 valorant/favian	https://www.vlr.gg/team/6392/eternal-fire
 valorant/filu	https://prosettings.net/players/filu/
 valorant/fireballops	https://prosettings.net/players/fireballops/
+valorant/fizzy	https://prosettings.net/players/fizzy/
 valorant/flicker	https://prosettings.net/players/flicker/
 valorant/francis	https://prosettings.net/players/francis/
 valorant/frz	https://prosettings.net/players/frz/
@@ -1058,6 +1063,7 @@ valorant/invy	https://prosettings.net/players/invy/
 valorant/ion2x	https://liquipedia.net/valorant/Ion2x
 valorant/ivy	https://prosettings.net/players/ivy/
 valorant/izu	https://prosettings.net/players/izu/
+valorant/jamelinho213	https://liquipedia.net/valorant/Jamelinho213
 valorant/jamppi	https://prosettings.net/players/jamppi/
 valorant/jawgemo	https://prosettings.net/players/jawgemo/
 valorant/jemkin	https://prosettings.net/players/jemkin/
@@ -1074,7 +1080,9 @@ valorant/ken	https://liquipedia.net/valorant/KEN
 valorant/killua	https://www.vlr.gg/team/4050/full-sense
 valorant/kingg	https://prosettings.net/players/kingg/
 valorant/kippei	https://liquipedia.net/valorant/Kippei
+valorant/koalanoob	https://prosettings.net/players/koalanoob/
 valorant/kozzy	https://prosettings.net/players/kozzy/
+valorant/kr1stal	https://prosettings.net/players/kr1stal/
 valorant/krostaly	https://www.vlr.gg/team/6392/eternal-fire
 valorant/lar0k	https://prosettings.net/players/lar0k/
 valorant/laz	https://prosettings.net/players/laz/
@@ -1095,9 +1103,11 @@ valorant/melser	https://prosettings.net/players/melser/
 valorant/meteor	https://prosettings.net/players/meteor/
 valorant/misaya	https://liquipedia.net/valorant/Misaya
 valorant/monyet	https://prosettings.net/players/monyet/
+valorant/musashi	https://www.vlr.gg/team/14478/eintracht-frankfurt
 valorant/mwzera	https://prosettings.net/players/mwzera/
 valorant/n4rrate	https://prosettings.net/players/n4rrate/
 valorant/neon	https://prosettings.net/players/neon/
+valorant/nerve	https://prosettings.net/players/nerve/
 valorant/niffy	https://www.vlr.gg/team/623/sharper-esports
 valorant/nightz	https://prosettings.net/players/nightz/
 valorant/oxy	https://prosettings.net/players/oxy/
@@ -1146,6 +1156,7 @@ valorant/vora	https://prosettings.net/players/vora/
 valorant/wackie	https://www.vlr.gg/team/14419/giantx
 valorant/westside	https://prosettings.net/players/westside/
 valorant/wo0t	https://prosettings.net/players/wo0t/
+valorant/xavi8k	https://prosettings.net/players/xavi8k/
 valorant/xenom	https://prosettings.net/players/xenom/
 valorant/xeppaa	https://prosettings.net/players/xeppaa/
 valorant/xffero	https://prosettings.net/players/xffero/

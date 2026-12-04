@@ -218,3 +218,5 @@ shinden	https://liquipedia.net/commons/images/3/31/ShindeN_darkmode.png
 team-voca	https://liquipedia.net/commons/images/2/29/Team_Voca_darkmode.png
 the-huns-esports	https://liquipedia.net/commons/images/3/35/The_Huns_Esports_2025_allmode.png
 bestia	https://liquipedia.net/commons/images/5/5d/BESTIA_full_darkmode.png
+eintracht-frankfurt	https://liquipedia.net/commons/images/c/cb/Eintracht_Frankfurt_1998_allmode.png
+global-esports	https://liquipedia.net/commons/images/2/23/Global_Esports_2020_allmode.png
