@@ -139,9 +139,11 @@ export function Forma({ v }: { v: number }) {
   const sym = { up2: '▲▲', up: '▲', eq: '■', dn: '▼', dn2: '▼▼' }[cls];
   return <span className={'forma ' + cls} title={`Forma ${v.toFixed(1)}`}>{sym}</span>;
 }
+/** faixa de cor da nota (o5 lendário … o1 comum) */
+export const ovrCls = (n: number) => (n >= 85 ? 'o5' : n >= 80 ? 'o4' : n >= 75 ? 'o3' : n >= 70 ? 'o2' : 'o1');
 export function Ovr({ v }: { v: number | string }) {
   const n = typeof v === 'number' ? v : parseInt(v) || 0;
-  const cls = n >= 85 ? 'o5' : n >= 80 ? 'o4' : n >= 75 ? 'o3' : n >= 70 ? 'o2' : 'o1';
+  const cls = ovrCls(n);
   return <span className={'ovr ' + cls}>{v}</span>;
 }
 export function Estrelas({ v, size = 14 }: { v: number; size?: number }) {

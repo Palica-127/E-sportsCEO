@@ -1,9 +1,167 @@
-[cs2]   (paiN Gaming = "PaiN Gaming" na Liquipedia)
-[cs2]   (Imperial = "Imperial Esports" na Liquipedia)
-[cs2]   (Vitality = "Team Vitality" na Liquipedia)
-[cs2]   (Falcons = "Team Falcons" na Liquipedia)
-[cs2]   (NAVI = "Natus Vincere" na Liquipedia)
-[cs2]   (FUT = "FUT Esports" na Liquipedia)
-[cs2]   (Aurora = "Aurora Gaming" na Liquipedia)
-[cs2]   (Lynn Vision = "Lynn Vision Gaming" na Liquipedia)
-[cs2] a Liquipedia respondeu "Rate Limited" — parei para não piorar o bloqueio. Tente de novo mais tarde (o que já veio ficou no cache).
+[cs2] ? Alter Ego: só 0 titular(es) na página — elenco mantido
+[cs2] ? E9esports: só 0 titular(es) na página — elenco mantido
+[valorant] ? Asuna: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[valorant] ? Dos9: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[valorant] ? UdoTan: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[valorant] ? Berzerkers: só 1 titular(es) na página — elenco mantido
+[valorant] ? VARREL: só 0 titular(es) na página — elenco mantido
+[valorant] ? Team Secret: só 0 titular(es) na página — elenco mantido
+
+[ff]   (RUSH Gaming = "RUSH Gaming (Mobile)" na Liquipedia)
+[ff]   (Influence Rage = "INFLUENCE RAGE" na Liquipedia)
+[ff] ? INTZ: a página "INTZ" diz que o time acabou — elenco mantido
+[ff] ? E1 Sports: a página "E1 Sports" diz que o time acabou — elenco mantido
+[ff] ? RISE Gaming: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? SX TET: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? AFG E-Sports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? Civis: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? NF E-Sport: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? Docelunas: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] ? Chill Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[ff] + RISE Gaming: elenco tirado da página de torneio "Free Fire World Series/Brazil/2026/Split 2"
+[ff] + SX TET: elenco tirado da página de torneio "Free Fire World Series/Brazil/2026/Split 2"
+[ff] + INTZ: elenco tirado da página de torneio "Free Fire World Series/Brazil/2026/Split 1"
+[ff] + Civis: elenco tirado da página de torneio "Free Fire Clash Masters/Brazil/2026/Split 1"
+[ff] + E1 Sports: elenco tirado da página de torneio "Free Fire World Series/Brazil/2026/Split 1"
+[ff] + NF E-Sport: elenco tirado da página de torneio "Free Fire World Series/Latin America/2026/Split 2"
+[ff] + Docelunas: elenco tirado da página de torneio "Free Fire World Series/Latin America/2026/Split 2"
+[ff] + Chill Esports: elenco tirado da página de torneio "Free Fire World Series/Latin America/2026/Split 2"
+[ff] ~ Team Akkee: só 3 titular(es) na página — completei com 1 do elenco antigo
+[ff] Fluxo W7M: saem Vextorori, Axaxpay, Dolegizz, Nizor1 | entram MT7, Bops, But, Giuh.87
+[ff] LOUD: saem Trap | entram Bzp10
+[ff] RUSH Gaming: saem axruniz, papaxe, axzi, Lumpazz | entram BLACK02, Guimerlq, PROZIN, MitinX
+[ff] Influence Rage: saem kaxe, Axsay, tekkaii, Kahexii | entram Igor7, Lippe!, LYON, NEPO IGN
+[ff] Team Solid: saem Nalez, hexrexzz, Sashox, Parexzz | entram BYTE333, Motovea7, Pitbull, VITINxp
+[ff] LOS: saem vexmo1, Torfuroii, lelo, vovex | entram General, mtsexy, RIGBY, Raone7
+[ff] Alpha7 Esports: saem shokazz, Fuhex, rexpho, Runihex | entram MitoMvp, JNMVP, Sam7, LC777
+[ff] CPT VOX: saem Shohexz, lomio, Zimozz, Zorpa | entram bad9, Gbtrem22, Seven7zk, TREVOR9
+[ff] Loops Esports: saem rexjintorz, shotuz, Tekna, zeziz | entram DRAXX7, Vitin9, PÃO7, iguiNmvp
+[ff] LYON: saem zesao, Shoroy, miorikax, Nazor | entram Haax, Gamezking, Joker, SoyDella
+[ff] Blue Cheese: saem Balky7, Vodrajinx, vextorz, Ruvexhex1 | entram Esteban, Jostin, Naranjo, Stu
+[ff] GunDynasty: saem parukyzz, oribalzi, Tortek, Pado1 | entram David444, BNL, Andrexz, RushFXP
+[ff] HNS Esport: saem zorrozeo, Saxelumy, xehexz, Fudravo | entram Isaias, Souza, Isaiaszxx, Yzfory
+[ff] Bloody Brothers: saem Fumo, Dorux, axsamizz, Fubalorix | entram Shyro, VegaTHK, Vene, LopesXL
+[ff] Estorm DRK: saem xeshohex, lumro1, Nabluii, mina | entram Molina, Kinn, Macuin, Matyzn
+[ff] Leviatán: saem jinmoy, oriaxii, hexze, crirexx | entram FAQ7, Paco07, JOTA, MAXI
+[ff] Quisqueya FD: saem Bluna7, Kyxeo, Girozz, rexbalo | entram Elite, PipeLive, Qluso, Krippy
+[ff] Nova Legión: saem Bluxeii, kysho, Phobluniii, Orishoo | entram Jairitop, Sebas, Strike, Carlxs
+[ff] CACM Esports: saem Furo1, Zikyy, sholoz, Zorvoii | entram Roldan, lexxo9, Floki, Juan
+[ff] 9z Team: saem Zorhexzz, Zorvoo, Papao, Lolum7 | entram RUNNER, Maty, Chix, Chris
+[ff] Infinity: saem jinlox, namiaxy, gisazz, vexruii | entram CHUCKY, David9, Poveda, Pabloo98
+[ff] Bigetron by Vitality: saem Pholoy, Blukaii, balcrio, Bluvo | entram Kyong, Kojaaaa, C1benk, Fellow
+[ff] GOW: saem Jinblux, midoii, Tuoriii, Fukay | entram Demon, Gocu, Piciu, DyanN
+[ff] P Esports: saem movex, Tekshopho, Mijingio, Kaxelezz | entram NewK, KimChon, HShi, TheAlex
+[ff] All Gamers Global: saem Orirexmi1, Crina, Domi7, Orikyii | entram DEW, SAIFA, BAROS, CHINOY
+[ff] Team Flash: saem Tuka, Lumvobluz, Tuvexzz, Phojinvo | entram ABCD, TheZom, TheGod, MinkCuog
+[ff] RRQ Kazu: saem zika, tortuz, Sale1, Axdrahexo | entram Abay, Dutzz, Maal, Ranz
+[ff] ONIC Olympus: saem Sacriii, Nixeni, Xevo, Rurudox | entram CrimeMKS, Putraxx, G, ONEMORE
+[ff] Buriram United Esports: saem lumlum, axna7, Nani, tuzikyx | entram GETHIGH, JOENA, Moshi, Wassana
+[ff] MBR Omega: saem Kani7, Mitorx, zena, zorxex | entram Fanntzy, Bara, Rehanz, Jokerz
+[ff] Secret WAG: saem Axmi, Gile7, Fufu, zegi | entram ChiNhan, HoangM, PLS1, Shiryu
+[ff] Team Falcons: saem Mimosho1, Zemidrazz, pahex, jinaxvoo | entram ONFIRE, KERORO, LIMIT, PEENA
+[ff] Twisted Minds: saem gitekzz, Gidraii, Dona1, Draruii | entram COUGAR, JUMP, THEBAS, DIAMOND
+[ff] Team Akkee: saem Nalumii, miru, Dozey, balzeni7 | entram FIX, PHUWARAK, RESET
+[ff] Team Vamos: saem Roziz, Mimo, Xedraii, Dophocrix | entram Juann, Jun, TheAxel, Zuezz
+[ff] Maqna Esports Club: saem tormizz, Zisao, ropay, Padoo | entram Getbu, Yannz, Viruz, Winzzy
+[ff] RISE Gaming: saem gioriz, Rocrijinz, Nibluzz, Rexle | entram Erick11, O Mala, KaKaZk, NandoX
+[ff] SX TET: saem Momizory, Tektor, phoshozz, Zerex1 | entram Yato7, Redxz7, Furiazz7, IsackSR
+[ff] INTZ: saem Lomo7, Jinhexxe1, Ninaii, Vexlovoii | entram Gus, João7, HONEY, Kauã7xp
+[ff] Civis: saem hexka, Hexfuz, dotuz, phomo1 | entram Keven7, Will7, Destroi7, Yoko7
+[ff] E1 Sports: saem Pholo, crininizz, turu, ziteko | entram JucaW, LYON, PÃO7, Cauã
+[ff] NF E-Sport: saem Dojin, crigiz, zigi, Torsao | entram N1nja, Aguz, Brazylyq, Ferlau
+[ff] Docelunas: saem gitor, rexcri, hexjin, rexhexo | entram Collado, Nova, Santiago, Faroxthk
+[ff] Chill Esports: saem tekmiii, Lumax1, Nadray, drakyz | entram Sica, Leito, Beltran7, Saskary
+[ff] E1 Sports: LYON está em Influence Rage — vaga aberta
+[ff] E1 Sports: PÃO7 está em Loops Esports — vaga aberta
+[wr] ? Nova Esports: a página "Nova Esports (Chinese Team)" diz que o time acabou — elenco mantido
+[wr] ? G2 Blacklist: a página "G2 Blacklist" diz que o time acabou — elenco mantido
+[wr] ? Buriram United Esports: a página "Buriram United Esports" diz que o time acabou — elenco mantido
+[wr] ? Team Flash: a página "Team Flash" diz que o time acabou — elenco mantido
+[wr] ? INVATE Esports: a página "INVATE Esports" diz que o time acabou — elenco mantido
+[wr] ? MDG Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Xing Ou Wan: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? No Sponsor Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? HuA Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Solo Leveling: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Faust Team: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Burmese Ghouls: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Find Dog: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? SANE4KA: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Durian Pizza: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? SOUSOU: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? KSO CREED: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Ilyshka & 4Q: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? 74 CLUB: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? BRUTE: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Train to kill: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? ONLY FORWARD: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? F1VE: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Sbo3a: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? JSK Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Real1: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] ? Mango Esports: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)
+[wr] + J Team: elenco tirado da página de torneio "Wild Rift Super League/2025/Stage 3"
+[wr] + Thunder Gaming: elenco tirado da página de torneio "Wild Rift Super League/2025/Stage 3"
+[wr] + Xing Ou Wan: elenco tirado da página de torneio "Ionia Cup/2025/5v5"
+[wr] + No Sponsor Esports: elenco tirado da página de torneio "Wild Rift League Asia/2024/Promotion"
+[wr] + HuA Esports: elenco tirado da página de torneio "Wild Rift League Asia/2024/Promotion"
+[wr] + Solo Leveling: elenco tirado da página de torneio "Wild Rift League Asia/2024/Promotion"
+[wr] + Faust Team: elenco tirado da página de torneio "Wild Rift League Asia/2024/Promotion"
+[wr] + Find Dog: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Durian Pizza: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + SOUSOU: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + KSO CREED: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Ilyshka & 4Q: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + 74 CLUB: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + BRUTE: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Train to kill: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + ONLY FORWARD: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + F1VE: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Sbo3a: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + JSK Esports: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Real1: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] + Mango Esports: elenco tirado da página de torneio "Wild Circuit/2026/Rift Legends/Spring Split/Groups"
+[wr] ~ EDward Gaming: só 3 titular(es) na página — completei com 2 do elenco antigo
+[wr] ThunderTalk Gaming: saem Moky, Samoz, axrolumz, hexcri, miaxzz | entram Xin, Xbai, Z, KK, qingshan
+[wr] 5Power Gaming: saem zenazz, Origiax, Jinlo, Zezex, Dodo7 | entram Xiaomai, Jiangzhi, Soldier, lin11, Awei
+[wr] Radiant Virtue: saem vogicriii, Tuxeo, Vexruo, Zemo, Zivo | entram XZhang, Huiba, Anran9, Berry, Tak
+[wr] KeepBest Gaming: saem robaltor1, Zimoaxy, zile, Drana, kydomi1 | entram Xzhen, DaT, Jimeng, Xiaoma, Uu
+[wr] Team Weibo: saem rexax7, vexaxru, mirex, rozimizz, Tuphoii | entram MaxPower, XiaoG, Yousa, TenMiss, XcOvo
+[wr] SSONE: saem xemo, ruphox, Crijinphoo, padovo, Vexbalzizz | entram meng7, zm, kxhb, Yuri, smy
+[wr] WuHu Gaming: saem Satorori, teklumo, Jinsao, Dralumy, Tordohexx | entram Zhou, Jun., Awen, Mie, Intro
+[wr] Arrogant Conquer Esports: saem Lumvo1, Sazorz, nize7, zicriii, orikyhexii | entram Goddog, Xs, shanhai, tt2, yisui
+[wr] J Team: saem Xetor, drapadoo, lemi1, photuy, Blugitu7 | entram MaxPower, Jiangzhi, Soldier, lin11, DY
+[wr] Thunder Gaming: saem Balbluy, Sasa1, Balnasa7, zehexo, Torziii | entram Y1ze, XiaoG, Yezi, 15, CF17
+[wr] Fish Gaming: saem Draromix, zijinlum, zikatorx, zepay, rujingio | entram GodD, manre, yuchen, NuanJin, en7
+[wr] EDward Gaming: saem Vozorzz, Tortuo, Phobluziy, Xekyni, Jinshonix | entram irma, You, A1one
+[wr] KT Rolster: saem ziax1, Voroz, Bluzeo, drazorvo, Tekrumizz | entram Ratel, Do, XerO, Luna, NomeL
+[wr] NAOS Esports: saem Kyshogiii, Kavozz, Lumnao, Rotor, Tuoripa1 | entram Calm, etaf, Mitsura, Mirmoooo, Margaux
+[wr] CERBERUS Esports: saem Hexzezz, mikafux, Axpatuii, lepa, dralox | entram BMM, Meliodas, Taku, Genza, DuckB
+[wr] FENNEL: saem Torjinx, Nina1, Moxe1, tekaxz, rotor7 | entram Speltz, Chaazz, Helios, Dani, Orthros
+[wr] SBTC Esports: saem doxephoo, furuorix, Zordo1, teklo, Hexaxbluo | entram Neyun, TF, T3, Mina, Akeno
+[wr] Saigon Phantom: saem zorzi, Kytor, fuvoy, mimozz, jinzivexzz | entram Gony, Blake1, Tisus, Gunner, Vigoss
+[wr] Xing Ou Wan: saem tekcrizz, Rumio, Doroniy, voni, Xevexzz | entram Yize, Long, Nian, Pan, Yami
+[wr] No Sponsor Esports: saem nivoru, oriruruii, voblu7, Shoori, paaxz | entram Tontey, Canny, Tatsurii, Tactical, Rafe
+[wr] HuA Esports: saem Voroo, tekrexshox, lumni, Orimovo, Salomo7 | entram T3, Deexin, Coyote, HoafiNinhh, SK
+[wr] Solo Leveling: saem Jindox, Zejinvo7, Mize7, Ropho, zepa | entram Haku, DOK, ChoiR, Lifehack, FEY
+[wr] Faust Team: saem balrexz, Lotorii, Savoleii, Rulozor, Draorikao | entram 2310, 247, XB04, Bluee, Chicken
+[wr] Find Dog: saem Axzory, photordra1, balzorru1, Bludoze, gini | entram Undyne, Estarossa, IBloodStain, Cangil, Matkapomer
+[wr] Durian Pizza: saem morexvo7, Romi, vexjinii, Hexdosa7, Kahexy | entram Sishenz, Neko in Alley, Shio, Mumu, Jiachneg
+[wr] SOUSOU: saem Nafuo, Saniz, rexmozz, lumcri, Tumio | entram Vapo, Shin, TheLiloo, t1m1ng1, Susanoo
+[wr] KSO CREED: saem saoriru, Gitorhexx, niroo, tekmiy, Rolox | entram Nyrone, Nakamura, Nut, Invily, Quant
+[wr] Ilyshka & 4Q: saem Vexmo, Axmiaxzz, kypho, Hexrexpho1, fukaruo | entram Han, Dvoyka, COOKIEMONSTER123, Heheihaa, yanealexey
+[wr] 74 CLUB: saem Naxe, hexpho1, Zorxeax, Paky, tekzorii | entram Butanero, Nabita Han, Majima, xDraco, Salo
+[wr] BRUTE: saem Axmiii, moorisaz, Domoz, lumleii, drafu7 | entram Dafkon, Invi, BaldTito, Popl, Xerxej
+[wr] Train to kill: saem Zijin, zebalo, Oricritorx, Baltekgio, Kavexy | entram Basil, Zoki, Boundless, Sdrmike, Locogreeco
+[wr] ONLY FORWARD: saem xegiz, Doni1, lezorgizz, lenaru, kygiii | entram Oracio, Tsukuyomi, Pingpong, Soon, Marin
+[wr] F1VE: saem Zebluzz, gixelozz, Balori1, Orizeii, kadoy | entram Elhajj, Slayz, Rowkins, NazomM, Zephyr
+[wr] Sbo3a: saem Torzi, Axpapa, zitekfu, Satu, Rexorix | entram Aaronyami, Anas, Heaven, Midday, Basil0
+[wr] JSK Esports: saem draxex, Moshophoii, sazilo7, orisho1, Romosho7 | entram Ramez, Yesin, Asahi, Toji, Itachics
+[wr] Real1: saem momio, crizey, Tekkysa1, balcrix, Letorx | entram Equilibrium, Bobeic, Wraith, Zhushima, Borz
+[wr] Mango Esports: saem Orirex, Saloo, moze, Tordra, fusho7 | entram Nyr, Koky, Cefiro, Deadly, Sayvek
+[wr] Thunder Gaming: XiaoG está em Team Weibo — vaga aberta
+[wr] J Team: MaxPower está em Team Weibo — vaga aberta
+[wr] J Team: Jiangzhi está em 5Power Gaming — vaga aberta
+[wr] J Team: Soldier está em 5Power Gaming — vaga aberta
+[wr] J Team: lin11 está em 5Power Gaming — vaga aberta
+[wr] HuA Esports: T3 está em SBTC Esports — vaga aberta

@@ -1,0 +1,23 @@
+== lol: 490 jogadores no jogo
+  Leaguepedia: 682 torneios das ligas escolhidas
+  Leaguepedia: 403 torneios contam como título
+  Leaguepedia: 2059 linhas (jogador campeão)
+  lol: 174 jogadores com títulos (670 títulos) · {'Leaguepedia': 161, 'BrasLOL': 13}
+== cs2: 318 jogadores no jogo
+  cs2: 4 torneios sem elenco do campeão: IEM Cologne 2017; IEM Cologne 2018; IEM Cologne 2019; BLAST Premier Spring Final 2020 (Europa)
+  cs2: 46 jogadores com títulos (198 títulos) · {'Liquipedia + história real do jogo': 18, 'história real do jogo': 1, 'Liquipedia': 27}
+== valorant: 338 jogadores no jogo
+  valorant: 60 jogadores com títulos (103 títulos) · {'história real do jogo': 20, 'Liquipedia + história real do jogo': 17, 'Liquipedia': 23}
+== dota2: 412 jogadores no jogo
+  dota2: 16 torneios sem elenco do campeão: The Frankfurt Major 2015; The Shanghai Major 2016; The Manila Major 2016; The Kiev Major 2017; EPICENTER Major 2019; DreamLeague Season 21; DreamLeague Season 22; DreamLeague Season 23; DreamLeague Season 24; DreamLeague Season 25; DreamLeague Season 26; BLAST Slam V; DreamLeague Season 27; DreamLeague Season 28; PGL Wallachia Season 7; DreamLeague Season 29
+  dota2: 54 jogadores com títulos (145 títulos) · {'Liquipedia + história real do jogo': 14, 'história real do jogo': 2, 'Liquipedia': 38}
+== ff: 350 jogadores no jogo
+  ff: 2 torneios sem elenco do campeão: Free Fire World Cup 2019 Bangkok; LBFF 2023
+  ff: 15 jogadores com títulos (23 títulos) · {'história real do jogo': 8, 'Liquipedia': 7}
+== r6: 402 jogadores no jogo
+  r6: 9 torneios sem elenco do campeão: Six Major Paris 2018; Six Mexico Major 2021; Six Charlotte Major 2022; Six Jönköping Major 2022; Six Berlin Major 2022; BLAST R6 Major Copenhagen 2023; BLAST R6 Major Manchester 2024; BLAST R6 Major Munich 2025; BLAST R6 Major Salt Lake City 2026
+  r6: 28 jogadores com títulos (55 títulos) · {'Liquipedia': 11, 'história real do jogo': 10, 'Liquipedia + história real do jogo': 7}
+== fifa: 45 jogadores no jogo
+  fifa: 10 jogadores com títulos (13 títulos) · {'história real do jogo': 10}
+== wr: 402 jogadores no jogo
+  wr: 10 jogadores com títulos (14 títulos) · {'história real do jogo': 6, 'Liquipedia': 4}

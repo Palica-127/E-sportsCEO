@@ -3,9 +3,9 @@
 
 São troféus ORIGINAIS, inspirados no formato de cada competição (sem copiar o desenho oficial):
 peça torneada com sombreado metálico, alças, base e uma gema com a cor do jogo.
-Uso: python tools/gerar_trofeus.py      (precisa de Pillow e numpy)
+Uso: python tools/gerar_trofeus.py      (precisa de Pillow e numpy; --todos redesenha também os que têm foto real)
 """
-import math
+import math, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -143,9 +143,13 @@ FEITOS = {
     'wr-liga': (TACA, 'bronze', 'losango', True, None, None),
 }
 
+# estes já têm imagem do troféu de verdade em public/trofeus (origem em public/trofeus/CREDITOS.txt): não sobrescrever
+REAIS = {'cs2-A', 'cs2-B', 'valorant-B', 'r6-B', 'ff-B', 'fifa-A'}
+
 def main():
     DEST.mkdir(parents=True, exist_ok=True)
     for nome, (forma, metal, gf, alcas, topo, faixa) in FEITOS.items():
+        if nome in REAIS and '--todos' not in sys.argv: print('  - pulei', nome, '(troféu real)'); continue
         trofeu(nome, forma, metal, C[nome.split('-')[0]], gf, alcas, topo, faixa)
         print('  ✓', nome)
 

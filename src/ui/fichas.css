@@ -1,0 +1,140 @@
+/* ===== Fichas de jogador e de time (modelo do BrasLOL, no visual HUD de transmissão) ===== */
+
+/* ---------- carta do jogador ---------- */
+.carta { --tc: #4a5568; position: relative; display: block; width: 150px; aspect-ratio: 3 / 4.15; overflow: hidden; text-align: left; color: var(--txt);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  border: 1px solid color-mix(in srgb, var(--tc) 55%, var(--edge)); background: #0d1320;
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); transition: transform .2s var(--ease), filter .2s, border-color .15s; }
+button.carta:hover { transform: translateY(-3px); filter: brightness(1.12); border-color: var(--g); }
+.carta.grande { width: 230px; }
+.ct-fundo { position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 18%, color-mix(in srgb, var(--tc) 70%, transparent), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, color-mix(in srgb, var(--tc) 35%, #101827), #0b111c 78%); }
+.ct-foto { position: absolute; left: 0; right: 0; top: 8%; bottom: 23%; display: grid; place-items: end center; }
+.ct-foto img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.ct-foto svg.retrato { width: 74%; height: auto; border-radius: 50%; margin-bottom: 8%; }
+.ct-topo { position: absolute; left: 8px; top: 7px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; z-index: 2; }
+.ct-nota { font: 700 30px/1 var(--num); letter-spacing: .01em; padding: 1px 7px 0; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6);
+  background: rgba(8, 12, 22, .55); clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.ct-nota.o5 { color: #e2c4ff; } .ct-nota.o4 { color: #ffd866; } .ct-nota.o3 { color: #8ef0bc; } .ct-nota.o2 { color: #9ee4f6; } .ct-nota.o1 { color: #c9d1dd; }
+.carta.grande .ct-nota { font-size: 46px; }
+.ct-role { font: 700 12px var(--cond); letter-spacing: .12em; color: var(--g); background: rgba(8,12,22,.6); padding: 1px 6px; }
+.carta.grande .ct-role { font-size: 15px; }
+.ct-crest { position: absolute; right: 8px; top: 8px; z-index: 2; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+.ct-selo { position: absolute; right: 6px; top: 40px; z-index: 3; }
+.carta.grande .ct-selo { top: 52px; }
+.ct-tit { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px 1px 2px; font: 700 15px/1 var(--num); color: #2b1f06;
+  background: linear-gradient(180deg, #f6dd92, #b88f39); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.ct-tit img { width: 16px; height: 20px; object-fit: contain; }
+.ct-base { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 6px 9px 7px; display: flex; flex-direction: column; gap: 1px;
+  background: linear-gradient(180deg, rgba(8,12,22,0), rgba(8,12,22,.92) 32%); border-top: 2px solid var(--tc); }
+.ct-base small { display: flex; align-items: center; gap: 5px; font: 700 10.5px var(--cond); letter-spacing: .12em; color: var(--mut); text-transform: uppercase; }
+.ct-base small .flag { width: 16px; height: 11px; }
+.ct-base > b { font: 700 19px/1.05 var(--cond); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.carta.grande .ct-base > b { font-size: 27px; }
+.ct-base .ct-sub { font: 500 11px var(--f); letter-spacing: 0; text-transform: none; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* ---------- cabeçalho da ficha do jogador ---------- */
+.pf2-hero { display: grid; grid-template-columns: auto minmax(280px, 1fr) minmax(340px, 1.1fr); gap: 26px; align-items: center; padding: 18px 22px; margin-bottom: 20px; position: relative;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); border-left: 4px solid var(--tc);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tc) 22%, rgba(20,28,44,.9)), rgba(14,20,33,.92) 55%), var(--hull);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px var(--line2); }
+.pf2-id h2 { display: flex; align-items: center; gap: 12px; font-size: 42px; font-weight: 800; font-style: italic; line-height: 1.02; text-transform: uppercase; letter-spacing: .01em; }
+.pf2-real { font: 700 11px var(--cond); letter-spacing: .14em; font-style: normal; padding: 2px 8px; color: #ffe39a; border: 1px solid rgba(245,196,81,.55); background: rgba(245,196,81,.1); }
+.pf2-nome { color: var(--mut); font-size: 15px; margin-top: 2px; }
+.pf2-status { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; padding-top: 9px; border-top: 1px solid var(--line2); font-size: 15px; }
+.pf2-status i { color: var(--dim); font-style: normal; }
+.pf2-status .role { color: var(--g); font-weight: 700; }
+.pf2-l { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.badge-rep.sm { font-size: 15px; padding: 3px 22px 3px 8px; gap: 8px; }
+.badge-rep.sm svg { width: 24px; height: 24px; }
+.pf2-id .pf-gauges { margin-top: 6px; gap: 6px; }
+.pf2-cnt { display: flex; flex-direction: column; gap: 8px; align-self: stretch; justify-content: center; }
+.pf2-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pf2-uma { max-width: 1100px; }
+
+/* ---------- placas de troféu (contadores) ---------- */
+.es-placas { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.es-placa { position: relative; display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 7px; align-items: center; padding: 6px 8px; min-height: 54px;
+  background: rgba(255,255,255,.035); border: 1px solid var(--line2); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+.es-placa img { grid-row: 1 / 3; width: 30px; height: 40px; object-fit: contain; filter: grayscale(1) brightness(.55); opacity: .55; }
+.es-placa b { font: 700 28px/1 var(--num); color: var(--dim); }
+.es-placa small { font: 700 10px/1.1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-placa.on { border-color: rgba(245,196,81,.35); background: linear-gradient(180deg, rgba(245,196,81,.09), rgba(255,255,255,.02)); }
+.es-placa.on img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,214,102,.25)); opacity: 1; }
+.es-placa.on b { color: var(--gold); text-shadow: 0 0 14px rgba(245,196,81,.35); }
+.es-placa.on small { color: var(--mut); }
+.es-placa.txt { grid-template-columns: 1fr; text-align: center; justify-items: center; border-color: var(--line2); background: rgba(255,255,255,.03); }
+.es-placa.txt b { color: var(--txt); text-shadow: none; }
+
+/* ---------- estante (prateleiras) ---------- */
+.estante { display: flex; flex-direction: column; }
+.es-sub { font: 700 12px var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--g); margin: 4px 2px 6px; }
+.es-bloco { margin-bottom: 2px; }
+.es-rot { display: flex; justify-content: space-between; align-items: baseline; font: 700 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); margin: 4px 2px 3px; }
+.es-rot b { font: 700 19px var(--num); color: var(--gold); letter-spacing: 0; }
+.es-rot.zero { opacity: .55; } .es-rot.zero b { color: var(--dim); }
+.es-prat { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; padding: 12px 10px 6px; min-height: 92px; margin-bottom: 18px;
+  border: 1px solid rgba(245,196,81,.13); border-bottom: 0;
+  background: radial-gradient(ellipse 75% 90% at 50% 0, rgba(255,226,150,.13), transparent 72%), repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 7px), linear-gradient(180deg, #131a2c, #0a0f1b);
+  box-shadow: inset 0 14px 26px rgba(0,0,0,.55); }
+.es-prat::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: -7px; height: 7px; background: linear-gradient(180deg, #a77d33, #5e4316); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+.es-tro { display: flex; flex-direction: column; align-items: center; width: 52px; }
+.es-tro img { width: 46px; height: 58px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.55)) drop-shadow(0 0 8px rgba(255,214,102,.2)); transition: transform .25s var(--ease); }
+.es-tro:hover img { transform: translateY(-3px) scale(1.06); }
+.es-tro b { font: 700 11px var(--num); letter-spacing: .05em; color: #2b1f06; margin-top: 3px; padding: 0 6px; background: linear-gradient(180deg, #f0d78c, #b48d38); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 2px 4px rgba(0,0,0,.4); }
+.es-tro span { font: 600 10px/1.15 var(--f); color: var(--mut); text-align: center; max-width: 60px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-tro.save b { background: linear-gradient(180deg, #8ff0b6, #2f9e62); color: #04210f; }
+.es-tro.save img { filter: drop-shadow(0 4px 5px rgba(0,0,0,.55)) drop-shadow(0 0 9px rgba(52,210,123,.55)); }
+.es-tro.vice img { filter: grayscale(1) brightness(1.15) drop-shadow(0 4px 5px rgba(0,0,0,.55)); }
+.es-tro.vice b { background: linear-gradient(180deg, #e8edf5, #9aa5b8); color: #1a2030; }
+.es-vazia { padding: 9px 12px; margin-bottom: 14px; color: var(--dim); font-size: 13px; border: 1px dashed var(--line2); }
+
+/* ---------- títulos por ano ---------- */
+.es-anos { display: flex; flex-direction: column; max-height: 720px; overflow-y: auto; padding-right: 4px; }
+.es-ano { display: grid; grid-template-columns: 78px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
+.es-ano:first-child { border-top: 0; }
+.es-ano .y { font: 700 22px/1.1 var(--num); color: var(--gold); }
+.es-ano-i { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: center; padding: 2px 0; }
+.es-ano-i img { width: 26px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+.es-ano-i b { font-size: 14.5px; }
+.es-ano-i small { display: block; font-size: 12px; }
+.es-ano-i em { margin-left: 8px; font-style: normal; font-size: 10px; padding: 0 6px; }
+
+/* ---------- ficha do time ---------- */
+.ficha-time .ft-top.ft2 { grid-template-columns: auto minmax(0, 1fr) minmax(250px, 330px); gap: 24px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tc) 24%, rgba(20,28,44,.92)), rgba(14,20,33,.92) 50%); }
+.ft-meio { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ft2 .ft-nome { display: flex; flex-direction: column; gap: 3px; }
+.ft2 .es-placas { grid-template-columns: repeat(auto-fill, minmax(118px, 150px)); }
+.ft2 .ft-nome h2 { font-size: 34px; text-transform: uppercase; }
+.ft-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ft-kv > div { padding: 6px 10px; background: rgba(255,255,255,.04); border: 1px solid var(--line2); display: flex; flex-direction: column; }
+.ft-kv small { font: 700 10px var(--cond); letter-spacing: .1em; text-transform: uppercase; }
+.ft-kv b { font: 700 24px/1.05 var(--num); }
+.ft-elenco.cartas { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); justify-items: center; }
+.ft-elenco.cartas.sm { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.ft-elenco.cartas .carta { width: 100%; max-width: 176px; }
+.ft-elenco.cartas.sm .carta { max-width: 140px; }
+.ft-elenco.cartas.sm .carta .ct-nota { font-size: 24px; }
+.ft-elenco.cartas.sm .carta .ct-base > b { font-size: 16px; }
+.ft-tgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ft-tgrid > div { display: flex; flex-direction: column; gap: 18px; }
+.ft-tgrid .sec { margin: 0; }
+.ft-campeoes { display: flex; flex-direction: column; margin-top: 10px; }
+.ft-camp { display: grid; grid-template-columns: minmax(110px, .8fr) 1fr 44px; gap: 10px; align-items: center; padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; transition: background .15s; }
+.ft-camp:hover { background: var(--row); }
+.ft-camp-n { display: flex; flex-direction: column; } .ft-camp-n b { font-size: 15px; } .ft-camp-n small { font-size: 11.5px; }
+.ft-camp-t { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.ft-camp-t span { display: inline-flex; align-items: center; gap: 3px; font: 700 15px var(--num); color: var(--gold); }
+.ft-camp-t img { width: 18px; height: 22px; object-fit: contain; }
+.ft-camp-tot { font: 700 24px var(--num); text-align: right; color: var(--txt); }
+.ft-det { max-height: 520px; overflow-y: auto; padding-right: 4px; }
+
+@media (max-width: 1240px) {
+  .pf2-hero { grid-template-columns: auto minmax(280px, 1fr); }
+  .pf2-cnt { grid-column: 1 / -1; }
+}
+

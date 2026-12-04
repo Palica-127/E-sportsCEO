@@ -1,6 +1,7 @@
 import { CSSProperties, useEffect, useRef, useState } from 'react';
-import { ArrowLeftRight, Bell, Briefcase, Building2, CalendarDays, ChevronLeft, ChevronRight, ChevronsRight, Home, Mail, Pause, Award, Search, Settings, Shirt, Trophy, UserCog, Users } from 'lucide-react';
+import { ArrowLeftRight, Bell, Play, Wallet, Briefcase, Building2, CalendarDays, ChevronLeft, ChevronRight, ChevronsRight, Home, Mail, Pause, Award, Search, Settings, Shirt, Trophy, UserCog, Users } from 'lucide-react';
 import { passo, temJogoOrgHoje, dataDe, proximoEvento, fmtData } from '../engine/sim';
+import { moeda } from '../engine/org';
 import { act, useGame } from '../store';
 import { Crest } from './common';
 import { DiaDeJogo } from './DiaDeJogo';
@@ -107,6 +108,7 @@ export function Shell() {
 
   const orgTeam = s.teams[s.orgTeams[s.jogos[0]]!];
   const d = dataDe(s.dia);
+  const dataCurta = `${String(d.getUTCDate()).padStart(2, '0')} ${MES[d.getUTCMonth()]}`;
   const sub = tela === 'time' && arg && s.teams[arg] ? s.teams[arg].nome : tela === 'perfil' && arg && s.players[arg] ? s.players[arg].nick : tela === 'elenco' ? s.org.nome : '';
 
   return (
@@ -117,12 +119,15 @@ export function Shell() {
           <button disabled={pos === 0} onClick={() => setPos(pos - 1)} title="Voltar (Alt+←)"><ChevronLeft size={34} strokeWidth={2.5} /></button>
           <button disabled={pos >= hist.length - 1} onClick={() => setPos(pos + 1)} title="Avançar (Alt+→)"><ChevronRight size={34} strokeWidth={2.5} /></button>
         </div>
-        <div className="top-t"><h1>{TITULO[tela]}{sub && <span> | {sub}</span>}</h1></div>
+        <div className="top-t"><h1>{TITULO[tela]}{sub && <span> / {sub}</span>}</h1><small className="top-sub">{dataCurta} · <b className={s.org.caixa < 0 ? 'neg' : ''}>{moeda(s.org.caixa)}</b></small></div>
         <Busca s={s} />
         {decisoes > 0 && <button className="top-alert" onClick={() => ir('inbox')} title="Decisões pendentes"><Bell size={24} /><span className="badge">{decisoes}</span></button>}
-        <div className="top-date"><b>{SEM[s.dia % 7]},</b><span>{String(d.getUTCDate()).padStart(2, '0')} {MES[d.getUTCMonth()]} {d.getUTCFullYear()}</span><small>{rodando ? 'avançando…' : jogoHoje ? 'dia de jogo!' : prox ? `${prox.txt}: ${fmtData(prox.dia, false).replace(/ \d{4}$/, '')}` : ''}</small></div>
+        <div className="hud">
+          <div className="hud-c caixa"><small><Wallet size={12} /> Caixa</small><b className={s.org.caixa < 0 ? 'neg' : ''}>{moeda(s.org.caixa)}</b></div>
+          <div className="hud-c data"><small>{SEM[s.dia % 7]}</small><b>{dataCurta} {d.getUTCFullYear()}</b><em className={jogoHoje ? 'jogo' : ''}>{rodando ? 'avançando…' : jogoHoje ? 'Dia de jogo!' : prox ? `${prox.txt}: ${fmtData(prox.dia, false).replace(/ \d{4}$/, '')}` : ''}</em></div>
+        </div>
         <div className="go-grp">
-          <button className={'btn go ' + (jogoHoje ? 'jogo' : '')} onClick={umDia} disabled={rodando} title="Avança 1 dia (Espaço)">{jogoHoje ? 'JOGAR' : 'CONTINUAR'}</button>
+          <button className={'btn go ' + (jogoHoje ? 'jogo' : '')} onClick={umDia} disabled={rodando} title="Avança 1 dia (Espaço)">{jogoHoje ? <><Play size={18} fill="currentColor" /> Jogar</> : 'Continuar'}</button>
           <button className={'btn go2 ' + (rodando ? 'run' : '')} onClick={ateEvento} disabled={jogoHoje && !rodando} title="Avança até o próximo compromisso (Shift+Enter)">{rodando ? <Pause size={22} /> : <ChevronsRight size={26} />}</button>
         </div>
       </header>
@@ -131,7 +136,7 @@ export function Shell() {
           {NAV.map((n, i) => n === 'gap' ? <div key={i} className="nav-gap" /> : (
             <button key={n.id} className={tela === n.id || (tela === 'perfil' && n.id === 'elenco') ? 'on' : ''} onClick={() => ir(n.id)}>
               <n.Ico strokeWidth={1.8} />
-              <span className="lbl">{n.nome}</span><span className="lbl-s">{n.curto ?? n.nome}</span>
+              <span className="nav-lbl">{n.nome}</span><span className="lbl-s">{n.curto ?? n.nome}</span>
               {n.id === 'inbox' && naoLidas > 0 && <span className="badge">{naoLidas}</span>}
             </button>
           ))}

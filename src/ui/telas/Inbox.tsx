@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Contexto } from '../Contexto';
 import { ArrowDown, CheckCheck, Gamepad2 } from 'lucide-react';
 import { moeda, resolver } from '../../engine/org';
+import { contrapropostaRenovacao } from '../../engine/mercado';
+import { GAMES } from '../../engine/games';
 import { fmtData } from '../../engine/sim';
 import type { Msg, State } from '../../engine/types';
 import { act, useGame } from '../../store';
@@ -25,6 +27,12 @@ function Termos({ s, m }: { s: State; m: Msg }) {
     const n = s.negs.find(x => x.id === m.dados.neg);
     if (n) linhas.push(['Jogador', s.players[n.pid]?.nick ?? ''], ['Transferência', n.fee ? moeda(n.fee) : 'livre'], ['Salário oferecido', `${moeda(n.sal * 4)}/mês`], ['Contrato', `${n.anos} ano${n.anos > 1 ? 's' : ''} · ${n.papel}`], ...(n.pedido ? [['Pedido', n.etapa === 'clube' ? moeda(n.pedido) : `${moeda(n.pedido * 4)}/mês`] as [string, string]] : []));
   }
+  if (m.dados?.renov && s.players[m.dados.renov.pid]) {
+    const r = m.dados.renov, p = s.players[r.pid];
+    linhas.push(['Jogador', `${p.nick} · ${GAMES[p.game].roleNomes[p.role]}`], ['Nota / idade', `${p.ovr} · ${p.idade} anos`], ['Salário atual', `${moeda(p.sal * 4)}/mês`],
+      ['Salário pedido', `${moeda(r.sal * 4)}/mês`], ['Duração proposta', `${r.anos} ano${r.anos > 1 ? 's' : ''}`], ['Contrato atual até', String(r.ano)],
+      ...(r.ultimo ? [['Mínimo que ele aceita', `${moeda(r.ultimo * 4)}/mês`] as [string, string]] : []), ['Se não renovar', 'sai de graça no fim da temporada']);
+  }
   if (m.cat === 'patrocinio' && m.dados?.semanal) linhas.push(['Valor', `${moeda(m.dados.semanal * 4)}/mês`], ['Duração', `${m.dados.semanas} semanas`], ['Total', moeda(m.dados.semanal * m.dados.semanas)]);
   if (!linhas.length) return null;
   return (
@@ -35,12 +43,28 @@ function Termos({ s, m }: { s: State; m: Msg }) {
   );
 }
 
+/** contraproposta de renovação: o CEO escolhe salário (por mês) e anos */
+function ContraRenov({ m, onRes }: { m: Msg; onRes: (t: string) => void }) {
+  const r = m.dados.renov;
+  const [sal, setSal] = useState<number>(Math.round((r.ultimo ?? r.sal) * 4 / 1000) * 1000);
+  const [anos, setAnos] = useState<number>(r.anos);
+  return (
+    <div className="row" style={{ marginTop: 10, gap: 8, alignItems: 'center' }}>
+      <span className="mut">Salário (R$/mês)</span>
+      <input type="number" value={sal} step={1000} min={0} onChange={e => setSal(Number(e.target.value))} style={{ width: 130 }} aria-label="Salário por mês" />
+      <select value={anos} onChange={e => setAnos(Number(e.target.value))} aria-label="Anos de contrato">{[1, 2, 3].map(a => <option key={a} value={a}>{a} ano{a > 1 ? 's' : ''}</option>)}</select>
+      <button className="btn primary sm" onClick={() => onRes(act(st => contrapropostaRenovacao(st, m.id, Math.round(sal / 4), anos)))}>Enviar contraproposta</button>
+    </div>
+  );
+}
+
 export function Inbox({ abrir, ir }: { abrir?: string; ir: (t: Tela, a?: string) => void }) {
   const s = useGame()!;
   const [filtro, setFiltro] = useState<'todas' | 'decisoes' | 'novas'>('todas');
   const lista = s.inbox.filter(m => filtro === 'todas' || (filtro === 'decisoes' ? m.acoes && !m.resolvida : !m.lida));
   const [sel, setSel] = useState<string | undefined>(abrir ?? s.inbox.find(m => m.acoes && !m.resolvida)?.id ?? s.inbox[0]?.id);
   const [retorno, setRetorno] = useState('');
+  const [contra, setContra] = useState(false);
   const m = s.inbox.find(x => x.id === sel);
   useEffect(() => { if (m && !m.lida) act(() => { m.lida = true; }); }, [sel]);
   const quem = (x: Msg) => (x.dados?.pid && s.players[x.dados.pid] ? x.dados.pid : null);
@@ -55,7 +79,7 @@ export function Inbox({ abrir, ir }: { abrir?: string; ir: (t: Tela, a?: string)
         </div>
         <div className="mail-list">
           {lista.map(x => (
-            <button key={x.id} style={{ ['--c' as string]: CAT[x.cat].cor }} className={'mail-it ' + (x.id === sel ? 'on ' : '') + (x.lida ? '' : 'nova ') + (x.acoes && !x.resolvida ? 'acao' : '')} onClick={() => { setSel(x.id); setRetorno(''); }}>
+            <button key={x.id} style={{ ['--c' as string]: CAT[x.cat].cor }} className={'mail-it ' + (x.id === sel ? 'on ' : '') + (x.lida ? '' : 'nova ') + (x.acoes && !x.resolvida ? 'acao' : '')} onClick={() => { setSel(x.id); setRetorno(''); setContra(false); }}>
               <span className="mi-cat" style={{ ['--c' as string]: CAT[x.cat].cor }}><AvatarMsg s={s} m={x} size={46} /><span className="dot" /></span>
               <span style={{ minWidth: 0 }}>
                 <span className="mi-t"><b>{x.de}</b><small>{x.dia === s.dia ? 'Hoje' : fmtData(x.dia, false)}</small></span>
@@ -91,10 +115,12 @@ export function Inbox({ abrir, ir }: { abrir?: string; ir: (t: Tela, a?: string)
             {m.dados?.tela && <button className="btn sm" onClick={() => ir(m.dados.tela)}>Abrir {m.dados.tela === 'historia' ? 'História' : m.dados.tela}</button>}
             {m.acoes && (
               <div className="md-acoes">
-                {m.resolvida ? <span className="mut">Decisão: {m.resolvida === 'expirou' ? 'a proposta expirou' : m.acoes.find(a => a.id === m.resolvida)?.txt}</span> :
-                  m.acoes.map(a => <button key={a.id} className={'btn ' + (a.tipo === 'bom' ? 'primary' : a.tipo === 'ruim' ? 'danger' : '')} onClick={() => setRetorno(act(st => resolver(st, m.id, a.id)))}>{a.txt}</button>)}
+                {m.resolvida ? <span className="mut">Decisão: {m.resolvida === 'expirou' ? 'a proposta expirou' : m.acoes.find(a => a.id === m.resolvida)?.txt ?? m.resolvida}</span> :
+                  m.acoes.map(a => <button key={a.id} className={'btn ' + (a.tipo === 'bom' ? 'primary' : a.tipo === 'ruim' ? 'danger' : '') + (a.id === 'contra' && contra ? ' on' : '')}
+                    onClick={() => (a.id === 'contra' && m.dados?.renov ? setContra(c => !c) : setRetorno(act(st => resolver(st, m.id, a.id))))}>{a.txt}</button>)}
               </div>
             )}
+            {contra && m.dados?.renov && !m.resolvida && <ContraRenov key={m.id} m={m} onRes={setRetorno} />}
             {retorno && <div className="retorno">{retorno}</div>}
           </>
         ) : <p className="mut">Nenhuma mensagem selecionada.</p>}

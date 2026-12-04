@@ -8,6 +8,7 @@ import { NOME_COMODO } from '../../engine/staff';
 import type { ComodoId, State } from '../../engine/types';
 import { act, useGame } from '../../store';
 import { Bar, Ico3D, Panel } from '../common';
+import { Casa3D } from '../casa3d/Casa3D';
 
 const FOTO = ['casa-mediana', 'casa-grande', 'mansao', 'predio'];
 const GRADE: [number, number][] = [[2, 2], [3, 2], [4, 2], [3, 3]];
@@ -75,7 +76,7 @@ export function SedeTela() {
         <div className="sede-vis">
           <img className="sv-capa" src={`/sede/${FOTO[s.sede.nivel]}.webp`} alt="" onError={e => ((e.target as HTMLImageElement).style.display = 'none')} />
           <div className="sv-t"><b>{T.nome}</b><small>{s.sede.posse === 'compra' ? 'Própria' : 'Alugada'} · {usados(s)}/{T.vagas} cômodos · {nJog}/{QUARTOS[s.sede.nivel]} camas</small></div>
-          <Planta s={s} />
+          <Casa3D s={s} fallback={<Planta s={s} />} />
         </div>
         {s.sede.mudancaAte && s.sede.mudancaAte > s.dia && <div className="alerta meh" style={{ marginTop: 10 }}><b>!</b>Mudança em andamento até {fmtData(s.sede.mudancaAte, false)}: treino atrapalhado.</div>}
         {nJog > QUARTOS[s.sede.nivel] && <div className="alerta bad" style={{ marginTop: 10 }}><b>!</b>Casa lotada: {nJog} jogadores para {QUARTOS[s.sede.nivel]} camas. A moral cai.</div>}

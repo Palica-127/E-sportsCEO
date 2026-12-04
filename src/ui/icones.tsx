@@ -30,6 +30,7 @@ export function ico3dMsg(m: Msg): string {
 /** quem mandou: um clube (escudo), um jogador (retrato), uma pessoa da comissão (rosto) ou uma instituição (ícone 3D) */
 export type Remetente = { tipo: 'time'; id: string } | { tipo: 'jogador'; id: string } | { tipo: 'pessoa'; nome: string } | { tipo: '3d'; n: string };
 export function remetente(s: State, m: Msg): Remetente {
+  if (m.dados?.renov && s.players[m.dados.renov.pid]) return { tipo: 'jogador', id: m.dados.renov.pid }; // empresário fala pelo jogador: mostra a foto dele
   if (m.dados?.venda && s.teams[m.dados.venda.comprador]) return { tipo: 'time', id: m.dados.venda.comprador };
   if (m.dados?.neg) {
     const n = s.negs.find(x => x.id === m.dados.neg);

@@ -209,15 +209,114 @@ export function dispensar(s: State, pid: string): string | null {
 }
 export const custoRescisao = (s: State, p: Player) => Math.round(p.sal * Math.max(4, (p.contrato - anoAtual(s)) * 52 + (52 - Math.floor(dy(s) / 7))) * 0.5);
 
-export function renovar(s: State, pid: string, sal: number, anos: number): { ok: boolean; txt: string } {
+/** menor salário semanal que o jogador aceita para renovar (feliz aceita menos, irritado pede mais) */
+export const minimoRenovacao = (s: State, p: Player) => pedidoSalario(s, p) * (p.moral >= 70 ? 0.9 : p.moral < 45 ? 1.2 : 1);
+
+/** garantido: o CEO aceitou a proposta que o próprio empresário mandou (vale mesmo que a nota tenha mudado desde o e-mail) */
+export function renovar(s: State, pid: string, sal: number, anos: number, garantido = false): { ok: boolean; txt: string } {
   const p = s.players[pid];
-  const ped = pedidoSalario(s, p);
-  const g = p.game;
-  const minimo = ped * (p.moral >= 70 ? 0.9 : p.moral < 45 ? 1.2 : 1);
-  if (sal >= minimo) { p.sal = sal; p.contrato = Math.max(p.contrato, anoAtual(s)) + anos; p.moral = clamp(p.moral + 6, 0, 98); (p.hist ??= []).push({ d: s.dia, t: `Renovou até ${p.contrato}` }); return { ok: true, txt: `${p.nick} renovou até ${p.contrato}.` }; }
+  const minimo = minimoRenovacao(s, p);
+  if (garantido || sal >= minimo) {
+    p.sal = sal; p.contrato = Math.max(p.contrato, anoAtual(s)) + anos; p.moral = clamp(p.moral + 6, 0, 98);
+    (p.hist ??= []).push({ d: s.dia, t: `Renovou até ${p.contrato}` });
+    // e-mail de renovação pendente desse jogador fica resolvido (ex.: renovou pela ficha)
+    for (const m of s.inbox) if (m.dados?.renov?.pid === pid && !m.resolvida) { m.resolvida = `Renovou até ${p.contrato} (${fmt(sal * 4)}/mês).`; m.lida = true; }
+    return { ok: true, txt: `${p.nick} renovou até ${p.contrato}.` };
+  }
   p.moral = clamp(p.moral - 4, 0, 98);
-  void g;
   return { ok: false, txt: `${p.nick} quer pelo menos ${fmt(Math.round(minimo) * 4)}/mês.` };
+}
+
+// ---------- proposta de renovação por e-mail (titulares em último ano de contrato) ----------
+const FIM_TEMP = 340;            // dia do ano em que a temporada acaba e os contratos vencidos saem
+export const DIA_PROPOSTA = FIM_TEMP - 90; // ~3 meses antes
+export const DIA_LEMBRETE = FIM_TEMP - 20; // lembrete se ainda não respondeu
+const r100 = (v: number) => Math.ceil(v / 100) * 100;
+
+/** o que o empresário pede: um pouco acima do mínimo; jovens querem contrato longo, veteranos curto */
+export function propostaRenovacao(s: State, p: Player): { sal: number; anos: number } {
+  const margem = p.idade >= 29 ? 1 : 1.06;
+  return { sal: r100(minimoRenovacao(s, p) * margem), anos: p.idade <= 22 ? 3 : p.idade <= 27 ? 2 : 1 };
+}
+
+function emailRenovacao(s: State, p: Player, msg: Msgr) {
+  const g = p.game;
+  const t = s.teams[p.teamId!];
+  const { sal, anos } = propostaRenovacao(s, p);
+  const fimDia = s.dia - dy(s) + FIM_TEMP;
+  const semReserva = t.elenco.length <= GAMES[g].roles.length;
+  msg({ de: `Empresário de ${p.nick}`, cargo: `Agente · ${GAMES[g].curto}`, cat: 'jogo', game: g, titulo: `Renovação: ${p.nick} quer renovar`,
+    corpo: `O contrato do ${p.nick} (${GAMES[g].roleNomes[p.role]}, nota ${p.ovr}, ${p.idade} anos) termina no fim desta temporada.\n\nHoje ele ganha ${fmt(p.sal * 4)}/mês. Para renovar, pedimos ${fmt(sal * 4)}/mês por ${anos} ano${anos > 1 ? 's' : ''}.\n\nSe não renovarmos até o fim da temporada, ele sai de graça como agente livre.${semReserva ? ' (Hoje o elenco não tem reservas: nesse caso ele cumpriria mais 1 ano no contrato atual.)' : ''}\n\nPode aceitar, fazer uma contraproposta ou deixar ele sair.`,
+    acoes: [{ id: 'aceitar', txt: `Aceitar (${fmt(sal * 4)}/mês · ${anos} ano${anos > 1 ? 's' : ''})`, tipo: 'bom' }, { id: 'contra', txt: 'Fazer contraproposta' }, { id: 'recusar', txt: 'Deixar sair', tipo: 'ruim' }],
+    dados: { pid: p.id, renov: { pid: p.id, ano: p.contrato, sal, anos, tentativas: 0 }, expira: fimDia } });
+}
+
+/** todo dia, entre ~3 meses antes e o fim da temporada: 1 e-mail por titular com contrato acabando + lembrete */
+export function tickRenovacoes(s: State, msg: Msgr) {
+  const d = dy(s);
+  const ano = anoAtual(s);
+  // e-mails pendentes de quem já saiu do elenco ou renovou por fora ficam resolvidos
+  for (const m of s.inbox) {
+    const r = m.dados?.renov;
+    if (!r || m.resolvida) continue;
+    const p = s.players[r.pid];
+    if (!p || !s.teams[p.teamId ?? '']?.org) m.resolvida = 'Ele não está mais no elenco.';
+    else if (p.contrato > r.ano) m.resolvida = `Contrato agora vai até ${p.contrato}.`;
+  }
+  if (d < DIA_PROPOSTA || d >= FIM_TEMP) return;
+  for (const g of s.jogos) {
+    const t = s.teams[s.orgTeams[g] ?? ''];
+    if (!t) continue;
+    for (const p of titulares(s, t)) {
+      if (p.contrato > ano) continue;
+      if (s.inbox.some(m => m.dados?.renov?.pid === p.id && m.dados.renov.ano === p.contrato)) continue; // já mandou
+      emailRenovacao(s, p, msg);
+    }
+  }
+  if (d === DIA_LEMBRETE) {
+    for (const m of s.inbox.filter(x => x.dados?.renov && !x.resolvida && !x.dados.renov.lembrete)) {
+      const p = s.players[m.dados.renov.pid];
+      m.dados.renov.lembrete = true;
+      m.titulo = `Lembrete: ${p.nick} ainda espera a renovação`;
+      m.corpo = `Faltam ${FIM_TEMP - d} dias para o fim da temporada e ainda não tivemos resposta.\n\n${m.corpo}`;
+      m.dia = s.dia; m.lida = false;
+      s.inbox = [m, ...s.inbox.filter(x => x !== m)]; // volta para o topo da caixa
+    }
+  }
+}
+
+/** resposta do CEO ao e-mail de renovação: aceitar / recusar (contraproposta: contrapropostaRenovacao) */
+export function respostaRenovacao(s: State, r: { pid: string; ano: number; sal: number; anos: number }, acao: string): string {
+  const p = s.players[r.pid];
+  const t = s.teams[p?.teamId ?? ''];
+  if (!p || !t?.org) return 'Ele não está mais no elenco.';
+  if (p.contrato > r.ano) return `${p.nick} já renovou até ${p.contrato}.`;
+  if (acao === 'aceitar') return renovar(s, p.id, r.sal, r.anos, true).txt + ` Salário: ${fmt(r.sal * 4)}/mês.`;
+  p.moral = clamp(p.moral - 6, 0, 98);
+  (p.hist ??= []).push({ d: s.dia, t: `A ${s.org.nome} decidiu não renovar o contrato` });
+  return t.elenco.length <= GAMES[t.game].roles.length
+    ? `Combinado: não vamos renovar. Mas o elenco não tem reservas, então ${p.nick} cumpre mais 1 ano se ninguém for contratado até o fim da temporada.`
+    : `Combinado: ${p.nick} não renova e sai de graça no fim da temporada.`;
+}
+
+/** contraproposta (salário semanal, anos). Ele aceita se cobrir o mínimo; senão pede mais. Oferta ofensiva ou 3 recusas encerram a conversa. */
+export function contrapropostaRenovacao(s: State, msgId: string, sal: number, anos: number): string {
+  const m = s.inbox.find(x => x.id === msgId);
+  const r = m?.dados?.renov;
+  if (!m || !r || m.resolvida) return '';
+  const p = s.players[r.pid];
+  if (!p || !s.teams[p.teamId ?? '']?.org) { m.resolvida = 'Ele não está mais no elenco.'; return m.resolvida; }
+  const minimo = minimoRenovacao(s, p);
+  const res = renovar(s, p.id, sal, anos);
+  m.lida = true;
+  if (res.ok) { m.resolvida = `Contraproposta aceita: ${fmt(sal * 4)}/mês por ${anos} ano${anos > 1 ? 's' : ''}.`; return `${res.txt} Contraproposta aceita: ${fmt(sal * 4)}/mês.`; }
+  r.tentativas = (r.tentativas ?? 0) + 1;
+  r.ultimo = Math.round(minimo);
+  if (sal < minimo * 0.6 || r.tentativas >= 3) {
+    m.resolvida = 'O empresário encerrou a conversa.';
+    return `O empresário de ${p.nick} ${sal < minimo * 0.6 ? 'achou a oferta ofensiva' : 'cansou de negociar'} e encerrou a conversa. Ele sai de graça no fim da temporada (ainda dá para tentar renovar pela ficha dele).`;
+  }
+  return `${p.nick} recusou. Ele quer pelo menos ${fmt(Math.round(minimo) * 4)}/mês. Você ainda pode tentar ${3 - r.tentativas} vez${3 - r.tentativas > 1 ? 'es' : ''}.`;
 }
 
 // ---------- IA no mercado ----------
@@ -327,10 +426,12 @@ export function tickMercado(s: State, msg: Msgr, noticia: (t: string) => void) {
   if (JANELAS.some(([a]) => a === d) && s.dia > 0) msg({ de: 'Departamento de esports', cargo: 'Mercado', cat: 'noticia', titulo: 'Janela de transferências aberta', corpo: 'A janela abriu. Dá para contratar jogadores com contrato e vender os seus. Agentes livres podem ser contratados a qualquer momento.' });
   if (JANELAS.some(([, b]) => b + 1 === d)) msg({ de: 'Departamento de esports', cargo: 'Mercado', cat: 'noticia', titulo: 'Janela de transferências fechada', corpo: `A janela fechou. A próxima abre em breve; veja o calendário.` });
   if (janelaAberta(s) && d % 7 === 3) { propostasPelosSeus(s, msg); iaContrata(s, noticia); }
-  // contratos que acabam: aviso no dia 300, saída no fim do ano
+  // titulares com contrato acabando: proposta de renovação por e-mail (~3 meses antes) e lembrete
+  tickRenovacoes(s, msg);
+  // reservas com contrato acabando: só um aviso no dia 300 (os titulares já têm o e-mail do empresário)
   if (d === 300) {
-    const fim = s.jogos.flatMap(g => s.teams[s.orgTeams[g]!]?.elenco ?? []).map(id => s.players[id]).filter(p => p && p.contrato <= anoAtual(s));
-    if (fim.length) msg({ de: 'Departamento de esports', cargo: 'Contratos', cat: 'jogo', titulo: 'Contratos terminando', corpo: `Terminam no fim do ano: ${fim.map(p => p.nick).join(', ')}.\nRenove na ficha de cada jogador (Elenco), ou eles saem de graça.` });
+    const fim = s.jogos.flatMap(g => { const t = s.teams[s.orgTeams[g]!]; return t ? t.elenco.slice(GAMES[g].roles.length) : []; }).map(id => s.players[id]).filter(p => p && p.contrato <= anoAtual(s));
+    if (fim.length) msg({ de: 'Departamento de esports', cargo: 'Contratos', cat: 'jogo', titulo: 'Contratos terminando', corpo: `Reservas com contrato terminando no fim da temporada: ${fim.map(p => p.nick).join(', ')}.\nRenove na ficha de cada jogador (Elenco), ou eles saem de graça.` });
   }
 }
 /** fim de temporada: quem tem contrato vencido sai; a IA renova os seus */

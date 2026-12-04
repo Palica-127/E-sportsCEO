@@ -58,11 +58,11 @@ function Resultados({ ids, onFechar }: { ids: string[]; onFechar: () => void }) 
     <>
       <h2>Resultados do dia <small>{fmtData(s.dia)}</small></h2>
       <div className="res-org">
-        {org.map(m => {
+        {org.map((m, i) => {
           const meu = isOrg(s, m.a) ? 'a' : 'b';
           const venceu = (meu === 'a') === (m.sa! > m.sb!);
           return (
-            <button key={m.id} className={'res-card ' + (venceu ? 'v' : 'd')} style={{ '--g': GAMES[m.game].cor } as CSSProperties} onClick={() => setRever(m.id)}>
+            <button key={m.id} className={'res-card ' + (venceu ? 'v' : 'd')} style={{ '--g': GAMES[m.game].cor, animationDelay: i * 0.12 + 's' } as CSSProperties} onClick={() => setRever(m.id)}>
               <span className="gtag">{GAMES[m.game].curto}</span>
               <span className="rc-t"><Crest link={false} s={s} team={s.teams[m.a]} size={36} />{s.teams[m.a].sigla}</span>
               <span className="rc-s">{m.sa}–{m.sb}</span>

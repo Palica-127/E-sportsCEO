@@ -20,12 +20,12 @@ Enquanto estiver bloqueado, NÃO fique recarregando a página: isso pode aumenta
 
 PASSO 2 — Fazer um teste pequeno (não grava nada)
 -------------------------------------------------
-A Liquipedia exige um contato no programa que acessa a API. Use o seu e-mail ou o link do seu GitHub
-(ex.: https://github.com/Palica-127). Esse contato só vai para a Liquipedia, mais ninguém vê.
+O script já se identifica com um nome genérico ("EsportsCEO-fan-tool/1.0 (offline hobby project)").
+NÃO coloque seu e-mail, nome ou usuário: não é necessário.
 
 No terminal, na pasta do projeto:
 
-    python tools/buscar_liquipedia.py ff --times=LOUD,Fluxo --mostrar --contato=SEU_CONTATO
+    python tools/buscar_liquipedia.py ff --times=LOUD,Fluxo --mostrar
 
 Ele mostra o elenco que encontrou, com função, país, nascimento e nome real. Confira se bate com o site.
 Se algo estiver errado, me mande o que apareceu na tela.
@@ -33,7 +33,7 @@ Se algo estiver errado, me mande o que apareceu na tela.
 
 PASSO 3 — Buscar tudo
 ---------------------
-    python tools/buscar_liquipedia.py ff fifa wr --contato=SEU_CONTATO
+    python tools/buscar_liquipedia.py ff fifa wr
 
 Leva cerca de 20 a 25 minutos por jogo (a Liquipedia só deixa pedir 1 elenco a cada 30 segundos).
 É lento de propósito, deixe rodando.
@@ -44,7 +44,7 @@ O que ele faz:
 
 Quer também os times de CS2 e Dota 2 que ficaram sem elenco confirmado?
 
-    python tools/buscar_liquipedia.py cs2 dota2 --contato=SEU_CONTATO
+    python tools/buscar_liquipedia.py cs2 dota2
 
 (Nesses jogos ele só mexe nos times que as outras fontes não acharam.)
 
@@ -97,8 +97,8 @@ Os times de cada liga, o nome dos campeonatos e o prêmio do campeão ficam em t
 (montado a partir das tabelas de premiação da Liquipedia de 2026). Para aplicar no jogo:
 
     python tools/ligas_reais.py ff wr fifa
-    python tools/buscar_liquipedia.py ff wr --todos --contato=SEU_CONTATO     (elencos reais e logos)
-    python tools/buscar_liquipedia.py fifa --contato=SEU_CONTATO              (EA FC: só logos)
+    python tools/buscar_liquipedia.py ff wr --todos     (elencos reais e logos)
+    python tools/buscar_liquipedia.py fifa              (EA FC: só logos)
     python tools/importar_imagens.py
 
 Jogos já salvos continuam com as ligas antigas; as novas valem para carreiras novas.

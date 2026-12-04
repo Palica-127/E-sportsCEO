@@ -9,7 +9,7 @@ import { CARGOS, cobertura, doCargo, moralSemanal, renovaPool, staffInicial, tec
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
 import { tickMarcaDia, tickMarcaSemana } from './marca';
-import { contratosFimDeAno, post, respostaNeg, respostaVenda, tickMercado } from './mercado';
+import { contratosFimDeAno, post, respostaNeg, respostaRenovacao, respostaVenda, tickMercado } from './mercado';
 
 export const CENARIOS: Record<Cenario, { nome: string; resumo: string; caixa: number; meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; detalhes: string[] }> = {
   nova: {
@@ -372,6 +372,7 @@ export function resolver(s: State, msgId: string, acao: string): string {
   const g = m.game;
   if (m.dados?.neg) return respostaNeg(s, m.dados.neg, acao, mm => msg(s, mm));
   if (m.dados?.venda) return respostaVenda(s, m.dados.venda, acao);
+  if (m.dados?.renov) { if (acao === 'contra') { m.resolvida = undefined; return ''; } return respostaRenovacao(s, m.dados.renov, acao); }
   if (m.dados?.conflito) {
     const [a, b] = m.dados.conflito.map((id: string) => s.players[id]);
     if (acao === 'multar') { a.moral = clamp(a.moral - 8, 0, 98); b.moral = clamp(b.moral - 8, 0, 98); return 'Os dois foram multados. O clima pesou, mas a disciplina ficou clara.'; }

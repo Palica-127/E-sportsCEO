@@ -1,6 +1,24 @@
 Troféus
-- <jogo>-A/B/liga.png: desenhados para o jogo (tools/gerar_trofeus.py), não são os troféus oficiais.
-- dota2-B.png (Aegis of Champions): foto "The International 2018" por Dota 2 The International (Flickr),
-  Wikimedia Commons, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:The_International_2018_(30311589518).jpg
-  (recortada e reduzida).
+- <jogo>-A/B/liga.png sem linha abaixo: desenhados para o jogo (tools/gerar_trofeus.py), não são os troféus oficiais.
+- Fotos recortadas e reduzidas (recorte à mão do contorno; o fundo foi removido):
+
+LICENÇA LIVRE (Wikimedia Commons)
+- dota2-B.png (Aegis of Champions, The International): foto "The International 2018" por Dota 2 The International (Flickr),
+  CC BY 2.0 — https://commons.wikimedia.org/wiki/File:The_International_2018_(30311589518).jpg
+- cs2-A.png (taça da Intel Extreme Masters): foto "IEM Toronto 2014 - cup" por jareed (Flickr), CC BY 2.0 —
+  https://commons.wikimedia.org/wiki/File:IEM_Toronto_2014_-_cup_(15121760731).jpg
+- cs2-B.png (taça do Major de Counter-Strike, PGL Major Kraków 2017): foto por amitbronstein (Flickr), CC BY 2.0 —
+  https://commons.wikimedia.org/wiki/File:PGL_Major_Krak%C3%B3w_2017_-_26.jpg  (o desenho da taça do Major muda a cada edição)
+
+IMAGENS OFICIAIS VIA LIQUIPEDIA (NÃO são licença livre: os donos deram permissão de uso à Liquipedia;
+num projeto público/comercial, peça permissão ou troque pelos desenhos com: python tools/gerar_trofeus.py --todos)
+- valorant-B.png (troféu do VALORANT Champions): foto de Colin Young-Wolff, © Riot Games —
+  https://liquipedia.net/commons/File:VALORANT_Champions_Trophy.jpg
+- r6-B.png (martelo do Six Invitational 2024, girado para ficar em pé): © Ubisoft —
+  https://liquipedia.net/commons/File:Hammer_Trophy_of_the_Six_Invitational_2024.jpg
+- fifa-A.png (troféu da eChampions League 2025): foto de Michal Konkol, © Electronic Arts —
+  https://liquipedia.net/commons/File:EChampions_League_2025_Trophy.jpg
+- ff-B.png (troféu do Free Fire World Series): imagem já recortada, marcada como "fair use" na Liquipedia, © Garena —
+  https://liquipedia.net/commons/File:Trophy_FFWS.png
+
 - ff-A.png: cópia de e.png (Esports World Cup).

@@ -24,3 +24,5 @@ dota2-A	https://liquipedia.net/commons/images/1/10/DreamLeague_2023_icon_darkmod
 dota2-B	https://liquipedia.net/commons/images/0/02/The_International_2026_aegis_allmode.png
 r6-A	https://liquipedia.net/commons/images/7/78/BR6_Major_Symbol_darkmode.png
 r6-B	https://liquipedia.net/commons/images/5/58/Six_Invitational_2026_darkmode.png
+cs2-B	https://liquipedia.net/commons/images/0/0f/PGL_Major_Singapore_2026_icon_darkmode.png
+r6-EU	https://liquipedia.net/commons/images/f/fe/R6_Esports_2025_EML_allmode.png

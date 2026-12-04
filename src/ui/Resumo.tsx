@@ -2,6 +2,7 @@ import { CSSProperties, useEffect, useRef, useState } from 'react';
 import { GAMES } from '../engine/games';
 import type { MapDet, Match, State } from '../engine/types';
 import { Crest } from './common';
+import { isOrg } from '../engine/sim';
 
 export const nomeFase = (m: Match) => m.label;
 const ehFinal = (m: Match) => m.k === 'gf' || m.k === 'f';
@@ -45,7 +46,7 @@ export function Resumo({ s, m, onFim, auto = true }: { s: State; m: Match; onFim
   return (
     <div className="resumo" style={{ '--g': g.cor, '--ca': A.cor, '--cb': B.cor } as CSSProperties}>
       <div className="rs-top">
-        <span className="rs-comp">{s.torneios[m.tor]?.nome} · {nomeFase(m)} · Bo{m.bo}</span>
+        <span className="rs-comp">{!fim && <span className="live-tag">Ao vivo</span>}{s.torneios[m.tor]?.nome} · {nomeFase(m)} · Bo{m.bo}</span>
         {!fim && <div className="rs-ctrl">{[1, 2, 4].map(v => <button key={v} className={'chip sm ' + (v === vel ? 'on' : '')} onClick={() => setVel(v)}>{v}x</button>)}<button className="chip sm" onClick={() => { cancelAnimationFrame(raf.current); setMi(maps.length); }}>Pular ⏭</button></div>}
       </div>
       <div className="rs-board">
@@ -66,6 +67,7 @@ export function Resumo({ s, m, onFim, auto = true }: { s: State; m: Match; onFim
           </ul>
         </>
       )}
+      {fim && (isOrg(s, m.a) || isOrg(s, m.b)) && m.sa != null && (() => { const v = isOrg(s, m.a) === (m.sa! > m.sb!); return <div className={'rs-banner ' + (v ? 'v' : 'd')}>{v ? 'Vitória' : 'Derrota'}</div>; })()}
       {fim && <Final s={s} m={m} onFim={onFim} />}
     </div>
   );

@@ -5,13 +5,11 @@ import type { League, Player, State, Team, Traco } from './types';
 import LOLX from '../data/lolx.json';
 import NOMES from '../data/nomes.json';
 import LOGOS from '../data/logos.LOGOS.json';
+import LOGO_ALIAS_JSON from '../data/logos.alias.json';
 
 const LOGO_SET = new Set<string>(LOGOS as string[]);
-const LOGO_ALIAS: Record<string, string> = {
-  'royal-never-give-up': 'royal-club', 'sk-telecom-t1': 't1', 'g2-esports': 'g2', 'damwon-gaming': 'dplus-kia',
-  'dwg-kia': 'dplus-kia', 'bilibili-gaming': 'blg', 'gen-g-esports': 'gen-g', 'red-canids': 'red-canids-kalunga',
-  'team-falcons': 'falcons', 'team-falcons-apac': 'falcons', 'team-weibo': 'weibo-gaming', 'aurora-gaming': 'aurora',
-};
+// nomes diferentes da mesma org ("G2 Esports" -> g2.webp); também usado por tools/pendencias.mjs
+const LOGO_ALIAS: Record<string, string> = LOGO_ALIAS_JSON;
 
 export function slug(nome: string): string {
   return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

@@ -8,10 +8,14 @@ import { ATRIBUTOS, atributos, valorMercado } from '../../engine/world';
 import { custoRescisao, dispensar, interesse, notaVista, pedidoSalario, renovar } from '../../engine/mercado';
 import { TRACOS } from '../../engine/types';
 import { act, useGame } from '../../store';
-import { Chips, Crest, Estrelas, Flag, Gauge, Linha, Radar, RetratoJogador, NomeTime } from '../common';
+import { Chips, Crest, Estrelas, Flag, Gauge, Linha, Panel, Radar, NomeTime } from '../common';
 import { Proposta } from './Mercado';
 import type { Tela } from '../Shell';
 import { Comparar } from '../Comparar';
+import { CartaJogador } from '../Carta';
+import { timeHist } from '../../engine/historiaReal';
+import { contaTipos, EstanteJogador, PlacasTrofeu, TitulosPorAno } from '../Estante';
+import { passagensReais, premiosDoJogador, titulosDoJogador } from '../../engine/titulosReais';
 
 function reputacao(ovr: number, idade: number, pot: number) {
   if (ovr >= 90) return 'Lenda';
@@ -25,7 +29,7 @@ function reputacao(ovr: number, idade: number, pot: number) {
 export function Perfil({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => void }) {
   const s = useGame()!;
   const p = s.players[pid];
-  const [aba, setAba] = useState<'attr' | 'contrato' | 'carreira' | 'cmp'>('attr');
+  const [aba, setAba] = useState<'attr' | 'titulos' | 'contrato' | 'carreira' | 'cmp'>('attr');
   const [msg, setMsg] = useState('');
   const [prop, setProp] = useState(false);
   const [rsal, setRsal] = useState(() => pedidoSalario(s, p));
@@ -41,57 +45,82 @@ export function Perfil({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => 
   const potE = Math.max(1, Math.min(5, (p.pot - 58) / 8));
   const bio = `${p.nick} tem ${p.idade} anos e joga como ${def.roleNomes[p.role].toLowerCase()} no ${def.nome}. ${t ? `Defende a ${t.nome}` : 'Está sem clube'}${p.jogos ? ` e já disputou ${p.jogos} partidas na carreira${p.mvps ? `, com ${p.mvps} prêmio${p.mvps > 1 ? 's' : ''} de MVP` : ''}` : ''}. Perfil ${TRACOS[p.traco].nome.toLowerCase()}: ${TRACOS[p.traco].desc.toLowerCase()}`;
 
-  return (
-    <div style={{ '--g': def.cor } as CSSProperties}>
-      <div className="tabs">{([['attr', 'Atributos'], ['contrato', 'Contrato'], ['carreira', 'Carreira'], ['cmp', 'Comparar']] as const).map(([k, n]) => <button key={k} className={aba === k ? 'on' : ''} onClick={() => setAba(k)}>{n}</button>)}</div>
-      <div className="perfil">
-        <div className="box">
-          <div className="pf-head">
-            <RetratoJogador s={s} p={p} size={210} />
-            <div>
-              <h2><b>{p.nick}</b></h2>
-              {p.nome && <div className="mut" style={{ marginTop: -4 }}>{p.nome}</div>}
-              <div className="pf-l">{conhece ? <Estrelas v={Math.max(0.5, Math.min(5, (p.ovr - 58) / 8))} size={24} /> : <span className="mut">nota: {nv.txt}</span>}<span className="role" style={{ fontSize: 16 }}>{def.roleNomes[p.role]}</span></div>
-              <div className="pf-l">{t ? <><Crest s={s} team={t} size={26} /><NomeTime s={s} id={t.id} /></> : 'Agente livre'}</div>
-              <div className="pf-l"><Flag nat={p.nat} />{(p.nat ?? '').toUpperCase()} · {p.idade} anos</div>
-              <div className="pf-l"><Chips p={p} titular={t ? titular : false} /></div>
-              {meu && academyDe(s, g) && (
-                <div className="pf-l"><button className="btn sm" onClick={() => setMsg(act(st => moverBase(st, g, p.id)) ?? '')}>{t?.acad ? '⬆ Promover ao time principal' : '⬇ Mandar para a Academy'}</button></div>
-              )}
-              <div className="pf-gauges">
-                <Gauge v={50 + p.forma * 16} label="Forma" size={92} />
-                <Gauge v={p.moral} label="Moral" size={92} />
-                <Gauge v={conhece ? p.ovr : nv.exata ? nv.a : 0} max={100} label="Nota" size={92} txt={conhece ? String(p.ovr) : nv.txt} />
-              </div>
-            </div>
-          </div>
-          <div className="two" style={{ marginTop: 10 }}>
-            <div>
-              <div className="pf-sec"><h4>Função</h4><span className="chip">{def.roles[p.role]} · {def.roleNomes[p.role]}</span></div>
-              <div className="pf-sec"><h4>Potencial</h4>{conhece ? <Estrelas v={potE} size={24} /> : <span className="mut">Mande um olheiro para descobrir.</span>}</div>
-            </div>
-            <div className="pf-sec"><h4>Reputação</h4><span className="badge-rep"><Award />{reputacao(p.ovr, p.idade, p.pot)}</span></div>
-          </div>
-          <div className="pf-sec"><h4>Biografia</h4><p style={{ margin: 0, color: '#d4dae5' }}>{bio}</p></div>
-        </div>
+  const titulos = titulosDoJogador(s, p), premios = premiosDoJogador(p), passagens = passagensReais(p);
+  const cont = contaTipos(titulos);
+  const sigla = (nome: string) => /^SK Telecom/i.test(nome) ? 'SKT' : timeHist(s, g, nome)?.sigla;
+  const nTitSave = titulos.filter(x => x.save).length;
+  const status = t ? `${t.acad ? 'Academy · ' : ''}${titular ? 'Titular' : 'Reserva'}` : 'Agente livre';
 
-        <div>
-          {aba === 'attr' && (
-            <>
-              <section className="sec">
-                <header className="sec-h"><h3><span className="chev">»</span>Atributos</h3></header>
-                <div className="box" style={{ display: 'grid', placeItems: 'center', position: 'relative' }}>
-                  <Radar labels={ATRIBUTOS} vals={conhece ? attrs : attrs.map(() => 60)} size={330} />
-                </div>
-              </section>
-              <section className="sec" style={{ marginTop: 20 }}>
-                <header className="sec-h"><h3><span className="chev">»</span>Evolução da nota</h3></header>
-                <div className="box">{meu ? <Linha vals={p.evo ?? []} w={700} h={110} /> : <p className="mut">Só acompanhamos a evolução dos nossos jogadores.</p>}
-                  <div className="three" style={{ marginTop: 10 }}><div className="kv"><span>Partidas</span><b>{p.jogos}</b></div><div className="kv"><span>MVPs</span><b>{p.mvps}</b></div><div className="kv"><span>Perfil</span><b>{TRACOS[p.traco].nome}</b></div></div>
-                </div>
-              </section>
-            </>
+  return (
+    <div className="pf2" style={{ '--g': def.cor, '--tc': t ? (t.org ? s.org.cor : t.cor) : '#4a5568' } as CSSProperties}>
+      <div className="tabs">{([['attr', 'Visão geral'], ['titulos', `Títulos${titulos.length ? ` (${titulos.length})` : ''}`], ['contrato', 'Contrato'], ['carreira', 'Carreira'], ['cmp', 'Comparar']] as const).map(([k, n]) => <button key={k} className={aba === k ? 'on' : ''} onClick={() => setAba(k)}>{n}</button>)}</div>
+      <section className="pf2-hero">
+        <CartaJogador s={s} p={p} grande nota={conhece ? String(p.ovr) : nv.txt} />
+        <div className="pf2-id">
+          <h2>{p.nick}{p.real && <span className="pf2-real" title="Jogador real">REAL</span>}</h2>
+          {p.nome && <div className="pf2-nome">{p.nome}</div>}
+          <div className="pf2-status">
+            {t ? <><Crest s={s} team={t} size={22} /><NomeTime s={s} id={t.id} /></> : <span>Sem clube</span>}
+            <i>·</i><span className="role">{def.roleNomes[p.role]}</span><i>·</i><span>{p.idade} anos</span><i>·</i><Flag nat={p.nat} /><span>{(p.nat ?? '').toUpperCase()}</span>
+          </div>
+          <div className="pf2-l">{conhece ? <Estrelas v={Math.max(0.5, Math.min(5, (p.ovr - 58) / 8))} size={22} /> : <span className="mut">nota: {nv.txt}</span>}<span className="badge-rep sm"><Award />{reputacao(p.ovr, p.idade, p.pot)}</span></div>
+          <div className="pf2-l"><span className="chip2 meh">{status}</span><Chips p={p} titular={t ? titular : false} /></div>
+          {meu && academyDe(s, g) && (
+            <div className="pf2-l"><button className="btn sm" onClick={() => setMsg(act(st => moverBase(st, g, p.id)) ?? '')}>{t?.acad ? '⬆ Promover ao time principal' : '⬇ Mandar para a Academy'}</button></div>
           )}
+          <div className="pf-gauges">
+            <Gauge v={50 + p.forma * 16} label="Forma" size={84} />
+            <Gauge v={p.moral} label="Moral" size={84} />
+            <Gauge v={conhece ? p.ovr : nv.exata ? nv.a : 0} max={100} label="Nota" size={84} txt={conhece ? String(p.ovr) : nv.txt} />
+          </div>
+        </div>
+        <div className="pf2-cnt">
+          <PlacasTrofeu g={g} cont={cont} extra={[{ n: premios.length, rot: 'Prêmios' }, { n: p.mvps, rot: 'MVPs de partida' }, { n: p.jogos, rot: 'Partidas' }]} />
+          <small className="mut">{titulos.length ? `${titulos.length} título${titulos.length > 1 ? 's' : ''} na carreira${nTitSave ? `, ${nTitSave} nesta carreira` : ''}.` : p.real ? 'Sem títulos de peso registrados nas fontes.' : 'Jogador fictício: os títulos começam nesta carreira.'}</small>
+        </div>
+      </section>
+
+      {aba === 'attr' && (
+        <div className="pf2-grid">
+          <Panel ico="trofeu" title="Estante de troféus" right={titulos.length ? <button className="link" onClick={() => setAba('titulos')}>Lista por ano ›</button> : undefined}>
+            <EstanteJogador g={g} titulos={titulos} premios={premios} soCheias={!titulos.length && !premios.length} sigla={sigla} />
+          </Panel>
+          <div>
+            <section className="sec">
+              <header className="sec-h"><h3><span className="chev">»</span>Atributos</h3></header>
+              <div className="box" style={{ display: 'grid', placeItems: 'center', position: 'relative' }}>
+                <Radar labels={ATRIBUTOS} vals={conhece ? attrs : attrs.map(() => 60)} size={290} />
+              </div>
+            </section>
+            <section className="sec" style={{ marginTop: 18 }}>
+              <header className="sec-h"><h3><span className="chev">»</span>Perfil</h3></header>
+              <div className="box">
+                <div className="three">
+                  <div className="pf-sec" style={{ marginTop: 0 }}><h4>Função</h4><span className="chip">{def.roles[p.role]} · {def.roleNomes[p.role]}</span></div>
+                  <div className="pf-sec" style={{ marginTop: 0 }}><h4>Potencial</h4>{conhece ? <Estrelas v={potE} size={20} /> : <span className="mut">Mande um olheiro.</span>}</div>
+                  <div className="pf-sec" style={{ marginTop: 0 }}><h4>Traço</h4><span className="chip">{TRACOS[p.traco].nome}</span></div>
+                </div>
+                <div className="pf-sec"><h4>Biografia</h4><p style={{ margin: 0, color: '#d4dae5' }}>{bio}</p></div>
+              </div>
+            </section>
+            <section className="sec" style={{ marginTop: 18 }}>
+              <header className="sec-h"><h3><span className="chev">»</span>Evolução da nota</h3></header>
+              <div className="box">{meu ? <Linha vals={p.evo ?? []} w={700} h={100} /> : <p className="mut">Só acompanhamos a evolução dos nossos jogadores.</p>}</div>
+            </section>
+          </div>
+        </div>
+      )}
+      {aba === 'titulos' && (
+        <div className="pf2-grid">
+          <Panel ico="trofeu" title="Estante de troféus"><EstanteJogador g={g} titulos={titulos} premios={premios} sigla={sigla} /></Panel>
+          <Panel title="Títulos por ano">
+            <TitulosPorAno g={g} titulos={titulos} premios={premios} />
+            <p className="mut" style={{ marginTop: 10, fontSize: 12 }}>Títulos reais: Leaguepedia e BrasLOL (LoL), história real do jogo e Liquipedia (outros jogos). Os marcados "nesta carreira" foram ganhos no seu save.</p>
+          </Panel>
+        </div>
+      )}
+      <div className={aba === 'attr' || aba === 'titulos' ? '' : 'pf2-uma'}>
+        <div>
           {aba === 'contrato' && (
             <>
               <section className="sec">
@@ -133,9 +162,20 @@ export function Perfil({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => 
               </section>
             </>
           )}
+          {aba === 'carreira' && passagens.length > 0 && (
+            <section className="sec" style={{ marginBottom: 18 }}>
+              <header className="sec-h"><h3><span className="chev">»</span>Times</h3></header>
+              <div className="box">
+                {passagens.slice().reverse().map((x, i) => (
+                  <div key={i} className="es-ano"><b className="y">{x.ate && x.ate === x.de ? x.de : `${x.de}–${x.ate || 'atual'}`}</b><span><b>{x.time}</b>{x.antes && <small className="mut"> · antes: {x.antes}</small>}</span></div>
+                ))}
+                <p className="mut" style={{ fontSize: 12, marginTop: 8 }}>Passagens reais registradas na Leaguepedia (via BrasLOL) até 2026.</p>
+              </div>
+            </section>
+          )}
           {aba === 'carreira' && (
             <section className="sec">
-              <header className="sec-h"><h3><span className="chev">»</span>Carreira</h3></header>
+              <header className="sec-h"><h3><span className="chev">»</span>Nesta carreira</h3></header>
               <div className="box">
                 <ul className="carreira">{(p.hist ?? []).slice().reverse().map((h, i) => <li key={i}><small>{fmtData(h.d, false)}</small><span>{h.t}</span></li>)}</ul>
                 {!(p.hist ?? []).length && <p className="mut">Nada registrado nesta carreira ainda.</p>}

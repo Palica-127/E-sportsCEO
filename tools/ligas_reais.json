@@ -703,7 +703,8 @@
    },
    "B": {
     "nome": "CS2 Major Championship",
-    "premio_usd": 500000
+    "premio_usd": 500000,
+    "logo": "cs2-B"
    }
   },
   "paginas": {
@@ -743,7 +744,8 @@
      "Asuna",
      "Bestia",
      "Berzerkers"
-    ]
+    ],
+    "logo": "valorant-AM"
    },
    {
     "id": "EM",
@@ -768,7 +770,8 @@
      "Gentle Mates",
      "Eternal Fire",
      "Dos9"
-    ]
+    ],
+    "logo": "valorant-EM"
    },
    {
     "id": "PC",
@@ -793,7 +796,8 @@
      "Sharper Esports",
      "QT DIG",
      "ONSIDE GAMING"
-    ]
+    ],
+    "logo": "valorant-PC"
    }
   ],
   "intl": {
@@ -972,7 +976,8 @@
      "BLATANT GAP",
      "Pannuhuone",
      "Giggioletti"
-    ]
+    ],
+    "logo": "r6-EU"
    },
    {
     "id": "AP",

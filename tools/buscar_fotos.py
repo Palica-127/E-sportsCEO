@@ -17,7 +17,7 @@ Uso:
   python tools/buscar_fotos.py                 # todos os jogos
   python tools/buscar_fotos.py lol cs2         # só alguns
   python tools/buscar_fotos.py --refazer       # ignora o cache e baixa de novo quem já tem foto
-  python tools/buscar_fotos.py dota2 --contato=https://github.com/voce   # contato para a Liquipedia
+  (User-Agent genérico, sem dados pessoais; --contato=... é opcional)
 
 Precisa do Pillow (pip install pillow) e do curl. Atualiza src/data/fotos.json e public/fotos/CREDITOS.txt.
 """
@@ -28,7 +28,7 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / 'src' / 'data'
 DEST = RAIZ / 'public' / 'fotos'
-UA = 'EsportsCEO-hobby-game/1.0 (fan-made esports manager; player portrait importer)'
+UA = 'EsportsCEO-fan-tool/1.0 (offline hobby project)'  # genérico: sem e-mail/nome do dono
 
 LIQUI = {'cs2': 'counterstrike', 'dota2': 'dota2', 'valorant': 'valorant', 'ff': 'freefire',
          'r6': 'rainbowsix', 'fifa': 'easportsfc', 'wr': 'wildrift'}
@@ -244,21 +244,40 @@ def urls_wikidata(g, lista):
 
 # ---------- Liquipedia ----------
 def urls_liquipedia(g, lista):
+    """A Liquipedia não tem a extensão PageImages: lê o campo image= do {{Infobox player}} da página do jogador
+    (usa as páginas já guardadas por tools/buscar_liquipedia.py e pede só as que faltam) e depois a URL do arquivo."""
     wiki = LIQUI[g]
     api = f'https://liquipedia.net/{wiki}/api.php?'
-    achados = {}
     nicks = sorted({n for n, _ in lista})
-    for lote in lotes(nicks, 50):
-        d = get(api + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'redirects': '1', 'prop': 'pageimages',
-                                              'piprop': 'original', 'titles': '|'.join(lote)}), 2.1)
+    arq = RAIZ / 'entrada' / f'.cache_liqui_{g}_jogadores.json'
+    cache = json.loads(arq.read_text(encoding='utf-8')) if arq.exists() else {}
+    textos = {}
+    for n in nicks:
+        c = cache.get(n)
+        if c: textos[n] = (c['titulo'], c['texto'])
+    for lote in lotes([n for n in nicks if n not in textos and n not in cache], 50):
+        d = get(api + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'formatversion': '2', 'redirects': '1', 'prop': 'revisions',
+                                              'rvprop': 'content', 'rvslots': 'main', 'titles': '|'.join(lote)}), 2.1)
         qy = d.get('query', {})
         volta = {}
         for x in qy.get('normalized', []) + qy.get('redirects', []): volta[x['to']] = volta.get(x['from'], x['from'])
-        for pg in qy.get('pages', {}).values():
-            orig = pg.get('original', {}).get('source')
-            if not orig or 'missing' in pg: continue
-            nick = volta.get(pg['title'], pg['title'])
-            achados[chave(nick)] = (orig, f'https://liquipedia.net/{wiki}/' + urllib.parse.quote(pg['title'].replace(' ', '_')))
+        for pg in qy.get('pages', []):
+            if pg.get('missing') or not pg.get('revisions'): continue
+            textos[volta.get(pg['title'], pg['title'])] = (pg['title'], pg['revisions'][0]['slots']['main']['content'])
+    arquivos = {}
+    for n, (tit, txt) in textos.items():
+        if not re.search(r'\{\{\s*Infobox player', txt, re.I): continue
+        m = re.search(r'^\s*\|\s*image\s*=\s*([^|\n}]+)', txt, re.M | re.I)
+        if m and m.group(1).strip(): arquivos[n] = ('File:' + re.sub(r'^(File|Image):', '', m.group(1).strip(), flags=re.I), tit)
+    achados = {}
+    for lote in lotes(sorted({f for f, _ in arquivos.values()}), 50):
+        d = get(api + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'formatversion': '2', 'prop': 'imageinfo',
+                                              'iiprop': 'url', 'titles': '|'.join(lote)}), 2.1)
+        qy = d.get('query', {})
+        volta = {x['to']: x['from'] for x in qy.get('normalized', [])}
+        url = {volta.get(pg['title'], pg['title']): pg['imageinfo'][0]['url'] for pg in qy.get('pages', []) if pg.get('imageinfo')}
+        for n, (f, tit) in arquivos.items():
+            if f in url: achados[chave(n)] = (url[f], f'https://liquipedia.net/{wiki}/' + urllib.parse.quote(tit.replace(' ', '_')))
     return achados
 
 # ---------- páginas de time (vlr.gg / siege.gg): foto de cada titular ----------
@@ -306,7 +325,7 @@ ESPERA = {'vlr': 1.0, 'siegegg': 1.0, 'leaguepedia': 1.0, 'prosettings': 1.5, 'w
 def main():
     global UA
     contato = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--contato=')), None) or os.environ.get('LIQUIPEDIA_CONTATO')
-    if contato: UA = f'EsportsCEO-hobby-game/1.0 (fan-made esports manager; {contato})'  # a Liquipedia pede um contato
+    if contato: UA = f'EsportsCEO-fan-tool/1.0 (offline hobby project; {contato})'  # opcional: o padrão já é aceito
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     refazer = '--refazer' in sys.argv
     DEST.mkdir(parents=True, exist_ok=True)
@@ -357,7 +376,7 @@ def main():
                 salva_lista()
         faltam = sorted({n for n, _ in todos[g] if chave(n) not in fotos})
         if faltam: print(f'[{g}] sem foto ({len(faltam)}): ' + ', '.join(faltam[:60]) + (' ...' if len(faltam) > 60 else ''))
-        cred_arq.write_text('Fotos de jogadores — origem de cada uma (Leaguepedia/Liquipedia: CC BY-SA; Wikimedia Commons: ver a página do arquivo; prosettings.net)\n' +
+        cred_arq.write_text('Fotos de jogadores — origem de cada uma (Leaguepedia: CC BY-SA; Liquipedia: a licença varia por arquivo — muitas são fotos de organizadores com permissão só para a Liquipedia; Wikimedia Commons: ver a página do arquivo; prosettings.net, vlr.gg, siege.gg: sem licença livre)\n' +
                             '\n'.join(f'{k}\t{v}' for k, v in sorted(creditos.items())) + '\n', encoding='utf-8')
 
 if __name__ == '__main__':

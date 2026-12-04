@@ -124,7 +124,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
 
       <div className="pj-grid">
         <section className="pj-box">
-          <h4>» Comparativo</h4>
+          <h4>Comparativo</h4>
           {linha('Força', d.fa.toFixed(1), d.fb.toFixed(1), d.fa, d.fb)}
           {linha('Nota média dos titulares', d.ta.media ? d.ta.media.toFixed(1) : '?', d.tb.media ? d.tb.media.toFixed(1) : '?', d.ta.media || undefined, d.tb.media || undefined)}
           {linha('Campanha no torneio', `${d.ta.camp.v}–${d.ta.camp.d}`, `${d.tb.camp.v}–${d.tb.camp.d}`, d.ta.camp.v - d.ta.camp.d, d.tb.camp.v - d.tb.camp.d)}
@@ -135,7 +135,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
         </section>
 
         <section className="pj-box">
-          <h4>» Últimos confrontos</h4>
+          <h4>Últimos confrontos</h4>
           {d.h2h.length === 0 ? <p className="mut">Primeiro confronto entre os dois.</p> : (
             <>
               <div className="pj-h2h-res">
@@ -161,7 +161,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
       <div className="pj-lineups">
         {([[A, d.ta], [B, d.tb]] as const).map(([t, ld]) => (
           <section key={t.id} className="pj-box">
-            <h4>» {t.nome}{ld.tec ? <small> · Técnico {ld.tec}</small> : null}</h4>
+            <h4>{t.nome}{ld.tec ? <small> · Técnico {ld.tec}</small> : null}</h4>
             <div className="pj-jh"><span>Função</span><span>Jogador</span><span>Nota</span><span>Forma</span><span>{g.placar === 'moba' ? 'KDA' : 'K/D'}</span><span title="Nota média por partida na temporada">Média</span><span>MVPs</span></div>
             {ld.jog.map(j => {
               const p = s.players[j.id];

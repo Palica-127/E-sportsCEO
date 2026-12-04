@@ -39,12 +39,14 @@ JOGO_DE = {}  # chave do nick -> jogos em que ele aparece
 def alvos_jogadores():
     lol = json.loads((DADOS / 'lol.json').read_text(encoding='utf-8'))
     out = json.loads((DADOS / 'outros.json').read_text(encoding='utf-8'))
+    arq = DADOS / 'elencos.json'  # elencos reais pesquisados: o jogo usa estes no lugar da base
+    over = json.loads(arq.read_text(encoding='utf-8')) if arq.exists() else {}
     nicks = {}
     jogos = [('lol', lol)] + list(out.items())
     for g, d in jogos:
         for L in d['leagues'].values():
             for t in L['t1'] + L['t2']:
-                for p in (t['p'] or []):
+                for p in [q for q in over.get(g, {}).get(t['n'], []) if q] + list(t['p'] or []):
                     k = slug(str(p[0])).replace('-', '')
                     nicks[k] = str(p[0]); JOGO_DE.setdefault(k, set()).add(g)
     return nicks

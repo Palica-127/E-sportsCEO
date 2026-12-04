@@ -2,7 +2,7 @@
 """Elencos reais e logos pela API oficial da Liquipedia (Free Fire, EA FC, Wild Rift e o que faltou de outros jogos).
 
 Respeita os termos de uso da API da Liquipedia (https://liquipedia.net/api-terms-of-use):
-  - User-Agent identificado com um contato (obrigatório: --contato=... ou variável LIQUIPEDIA_CONTATO)
+  - User-Agent identificado (genérico; --contato=... é opcional e não deve ter dados pessoais)
   - só action=query (nada de action=parse), no máximo 1 pedido a cada 3 s, gzip, até 50 páginas por pedido
   - tudo fica em cache (entrada/.cache_liqui_*.json): rodar de novo não repete pedidos (--refazer força)
 Se a Liquipedia responder "Rate Limited", o script para na hora, sem insistir.
@@ -256,6 +256,45 @@ def acha_times(g, nomes, rel):
         if t not in achados and t not in acabou: rel.append(f'[{g}] ? {t}: não achei a página do time — elenco mantido (dá para indicar em entrada/liquipedia_alias.json)')
     return achados
 
+# ---------------------------------------------------------------- elencos em páginas de torneio
+def torneios_cfg():
+    """entrada/liquipedia_torneios.json: {"r6": ["Página do torneio", ...]} — a mais recente primeiro"""
+    arq = CACHE / 'liquipedia_torneios.json'
+    return json.loads(arq.read_text(encoding='utf-8')) if arq.exists() else {}
+
+def elencos_de_torneios(g):
+    """{chave do nome do time: [jogadores]} lidos de {{TeamParticipants}}/{{Opponent}} e {{TeamCard}} das páginas de torneio.
+    Serve para times amadores que não têm página própria na Liquipedia (só aparecem nos torneios)."""
+    tits = torneios_cfg().get(g, [])
+    if not tits: return {}
+    pg = paginas(g, tits, 'torneios')
+    res = {}
+    for tit in tits:  # a primeira página da lista tem prioridade
+        txt = (pg.get(tit) or {}).get('texto', '')
+        achou = {}
+        for _, _, _, p in templates(txt, r'Opponent'):
+            nome = limpa(str(p.get(1, '')))
+            if not nome or not p.get('players'): continue
+            js = []
+            for _, _, _, q in templates(p['players'], r'Person'):
+                if NAO_JOGA.search(f"{q.get('role', '')} {q.get('type', '')} {q.get('status', '')}") or re.search(r'subst', str(q.get('role', '')), re.I): continue
+                nick = limpa(str(q.get(1, '')))
+                if nick: js.append({'nick': nick, 'link': limpa(q.get('link')) or nick, 'nat': nat_iso(limpa(q.get('flag'))),
+                                    'nome': None, 'role': limpa(q.get('role', '')), 'fonte': tit})
+            achou[bf.chave(nome)] = js
+        for _, _, _, p in templates(txt, r'TeamCard'):
+            nome = limpa(p.get('team', ''))
+            if not nome: continue
+            js = []
+            for i in range(1, 8):
+                nick = limpa(p.get(f'p{i}', ''))
+                if nick: js.append({'nick': nick, 'link': limpa(p.get(f'p{i}link')) or nick, 'nat': nat_iso(limpa(p.get(f'p{i}flag'))),
+                                    'nome': None, 'role': limpa(p.get(f'pos{i}', '')), 'fonte': tit})
+            achou[bf.chave(nome)] = js
+        for k, js in achou.items():
+            if js and len(js) > len(res.get(k, [])): res[k] = js
+    return res
+
 # ---------------------------------------------------------------- logos
 def logos(g, achados, rel):
     tem = set(json.loads((DADOS / 'logos.LOGOS.json').read_text(encoding='utf-8')))
@@ -264,7 +303,7 @@ def logos(g, achados, rel):
     for t, p in achados.items():
         if bf.slug(t) in tem or any(pasta.glob(bf.slug(t) + '.*')): continue
         ib = infobox(p['texto'], r'Infobox team')
-        arq = ib.get('image') or ib.get('imagedark')
+        arq = ib.get('imagedark') or ib.get('image')  # o jogo tem fundo escuro: versão darkmode primeiro
         if arq: quer[t] = 'File:' + re.sub(r'^(File|Image):', '', arq, flags=re.I).strip()
         else: quer[t] = None
     urls = {}
@@ -327,8 +366,22 @@ def processa(g, saida, rel):
             try: js = elenco_ativo(p['texto']) or elenco_montado(g, p['titulo'], p['texto'])
             except RuntimeError as e: rel.append(f'[{g}] ? {t}: não deu para ler o elenco ({e})'); js = []
             elencos[t] = ordena(g, js, ROLES_N[g])
+        # times sem página (amadores) ou com elenco curto: procura o elenco nas páginas de torneio
+        faltando = [t for t in nomes if len(elencos.get(t, [])) < ROLES_N[g]]
+        if faltando:
+            extra = elencos_de_torneios(g)
+            for t in faltando:
+                js = extra.get(bf.chave(t))
+                if js and len(js) > len(elencos.get(t, [])):
+                    elencos[t] = ordena(g, js, ROLES_N[g])
+                    rel.append(f'[{g}] + {t}: elenco tirado da página de torneio "{js[0]["fonte"]}"')
+        incompletos = {}
         for t, js in list(elencos.items()):
             if len(js) < ROLES_N[g]:
+                if len(js) >= 2:  # incompleto (ex.: fim de temporada): usa os reais e completa com o elenco antigo
+                    incompletos[t] = ROLES_N[g] - len(js)
+                    rel.append(f'[{g}] ~ {t}: só {len(js)} titular(es) na página — completei com {incompletos[t]} do elenco antigo')
+                    continue
                 rel.append(f'[{g}] ? {t}: só {len(js)} titular(es) na página — elenco mantido'); del elencos[t]
         print(f'[{g}] lendo {sum(map(len, elencos.values()))} páginas de jogadores', flush=True)
         pj = paginas(g, [j['link'] for js in elencos.values() for j in js if j['link']], 'jogadores')
@@ -340,10 +393,15 @@ def processa(g, saida, rel):
                 j['nome'] = limpa(ib.get('romanized_name') or ib.get('name') or j['nome'] or '') or None
         if MOSTRAR:
             for t, js in elencos.items():
-                print(f'  {t} ({achados[t]["titulo"]}): ' + ' | '.join(f'{j["nick"]} [{j["role"] or "-"}] {j["nat"] or "?"} {j["nasc"] or "?"} {j["nome"] or ""}' for j in js))
+                print(f'  {t} ({achados[t]["titulo"] if t in achados else "torneio"}): ' + ' | '.join(f'{j["nick"]} [{j["role"] or "-"}] {j["nat"] or "?"} {j["nasc"] or "?"} {j["nome"] or ""}' for j in js))
         else:
             novo = {t: [p + [2] if p else None for p in ps] for t, ps in over.items()}  # o que já estava tem prioridade igual
-            for t, js in elencos.items(): novo[t] = be.monta_time(g, atuais, t, js, rel, ROLES_N[g], prio=2)
+            for t, js in elencos.items():
+                novo[t] = be.monta_time(g, atuais, t, js, rel, ROLES_N[g], prio=2)
+                if t in incompletos:  # vagas que faltaram: jogadores do elenco antigo (prioridade 0 = vaga mantida)
+                    tem = {bf.chave(x[0]) for x in novo[t]}
+                    resto = [q for q in atuais[t] if bf.chave(q[0]) not in tem][:incompletos[t]]
+                    novo[t] += [[q[0], q[1], q[2] if len(q) > 2 else None, q[3] if len(q) > 3 else None, None, 0] for q in resto]
             be.dedup(g, novo, rel)
             saida[g] = novo
             print(f'[{g}] {len(elencos)} elencos reais da Liquipedia', flush=True)
@@ -352,9 +410,8 @@ def processa(g, saida, rel):
 
 def main():
     contato = OPC.get('--contato') or os.environ.get('LIQUIPEDIA_CONTATO')
-    if not contato or contato is True:
-        sys.exit('A Liquipedia exige um contato no User-Agent. Rode com --contato=seu@email.com (ou o link do seu GitHub).')
-    bf.UA = f'EsportsCEO-hobby-game/1.0 (fan-made esports manager; {contato})'
+    # User-Agent genérico (sem e-mail/nome do dono); --contato é opcional
+    bf.UA = 'EsportsCEO-fan-tool/1.0 (offline hobby project' + (f'; {contato})' if contato and contato is not True else ')')
     jogos = ARGS or ['ff', 'fifa', 'wr']
     saida = json.loads(be.SAIDA.read_text(encoding='utf-8')) if be.SAIDA.exists() else {}
     rel = []

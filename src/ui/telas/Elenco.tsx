@@ -9,7 +9,7 @@ import { maxElenco } from '../../engine/mercado';
 import { tecnicoDe } from '../../engine/staff';
 import { act, useGame } from '../../store';
 import { academyDe } from '../../engine/academy';
-import { Bar, Chips, Crest, Estrelas, Flag, Forma, RetratoJogador } from '../common';
+import { Bar, Chips, Crest, Estrelas, Flag, Forma, RetratoJogador, ovrCls } from '../common';
 import type { Tela } from '../Shell';
 
 export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) => void }) {
@@ -38,13 +38,16 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
     setSel(null);
   }
   const Card = ({ p, i }: { p: Player; i: number }) => (
-    <button className={'pcard ' + (i >= nR ? 'mini ' : '') + (sel === p.id ? 'sel' : '')} onClick={() => clicar(p)}>
-      <div className="pc-top"><span className="pc-role">{i < nR ? def.roles[i] : 'Reserva'}<span>{def.roleNomes[p.role]}</span></span></div>
-      <div className="pc-top"><Flag nat={p.nat} />{s.rosto[g] === p.id && <span className="chip2 meh">Rosto da Org</span>}</div>
-      <div className="pc-img"><RetratoJogador s={s} p={p} size={i < nR ? 150 : 110} /></div>
-      <div className="pc-n"><b>{p.nick}</b></div>
+    <button className={'pcard ' + ovrCls(p.ovr) + ' ' + (i >= nR ? 'mini ' : '') + (sel === p.id ? 'sel' : '')} onClick={() => clicar(p)}>
+      <div className="pc-head">
+        <div className="pc-ovr"><b>{p.ovr}</b><span>{i < nR ? def.roles[i] : 'RES'}</span></div>
+        <div className="pc-meta"><Flag nat={p.nat} /><Forma v={p.forma} /></div>
+      </div>
+      {s.rosto[g] === p.id && <span className="chip2 meh pc-rosto">Rosto da Org</span>}
+      <div className="pc-img"><RetratoJogador s={s} p={p} size={i < nR ? 138 : 100} /></div>
+      <div className="pc-n"><b>{p.nick}</b><small>{def.roleNomes[p.role]}</small></div>
       <div className="pc-c"><Chips p={p} titular={i < nR} /></div>
-      <div className="pc-f"><span><Estrelas v={estrelas(p.ovr)} size={13} /><b>{p.ovr}</b></span><span>{p.idade} anos</span><Forma v={p.forma} /></div>
+      <div className="pc-f"><Estrelas v={estrelas(p.ovr)} size={13} /><span>{p.idade} anos</span></div>
     </button>
   );
 

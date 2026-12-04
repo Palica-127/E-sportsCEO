@@ -1,0 +1,1887 @@
+{
+ "valorant": {
+  "Esports World Cup 2025": {
+   "r": [
+    "Boo",
+    "benjyfishy",
+    "MiniBoo",
+    "RieNs",
+    "Wo0t"
+   ],
+   "pagina": "Esports World Cup/2025"
+  },
+  "Esports World Cup 2026": {
+   "r": [
+    "vora",
+    "Asuna",
+    "Cryocells",
+    "Timotino",
+    "bang",
+    "Nbs",
+    "d00mbr0s"
+   ],
+   "pagina": "Esports World Cup/2026"
+  },
+  "VCT 2023 Americas": {
+   "r": [
+    "leaf",
+    "Xeppaa",
+    "Zellsis",
+    "jakee",
+    "runi"
+   ],
+   "pagina": "VCT/2023/Americas League"
+  },
+  "VCT 2023 EMEA": {
+   "r": [
+    "soulcas",
+    "Jamppi",
+    "Redgar",
+    "nAts",
+    "Sayf"
+   ],
+   "pagina": "VCT/2023/EMEA League",
+   "prefixo": true
+  },
+  "VCT 2023 Pacific": {
+   "r": [
+    "mindfreak",
+    "f0rsakeN",
+    "Benkai",
+    "d4v41",
+    "Jinggg"
+   ],
+   "pagina": "VCT/2023/Pacific League"
+  },
+  "VCT 2024 Kickoff Americas": {
+   "r": [
+    "zekken",
+    "Sacy",
+    "TenZ",
+    "johnqt",
+    "Zellsis"
+   ],
+   "pagina": "VCT/2024/Americas League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2024 Kickoff EMEA": {
+   "r": [
+    "Shin",
+    "Magnum",
+    "marteen",
+    "N4RRATE",
+    "tomaszy"
+   ],
+   "pagina": "VCT/2024/EMEA League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2024 Kickoff Pacific": {
+   "r": [
+    "Meteor",
+    "t3xture",
+    "Lakia",
+    "Munchkin",
+    "Karon"
+   ],
+   "pagina": "VCT/2024/Pacific League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2024 Kickoff China": {
+   "r": [
+    "Haodong",
+    "CHICHOO",
+    "nobody",
+    "ZmjjKK",
+    "Smoggy"
+   ],
+   "pagina": "VCT/2024/China League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 1 Americas": {
+   "r": [
+    "Asuna",
+    "bang",
+    "Cryocells",
+    "eeiu",
+    "Boostio"
+   ],
+   "pagina": "VCT/2024/Americas League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 1 EMEA": {
+   "r": [
+    "Boaster",
+    "Derke",
+    "Alfajer",
+    "Leo",
+    "Chronicle"
+   ],
+   "pagina": "VCT/2024/EMEA League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 1 Pacific": {
+   "r": [
+    "mindfreak",
+    "f0rsakeN",
+    "d4v41",
+    "something",
+    "Jinggg"
+   ],
+   "pagina": "VCT/2024/Pacific League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 1 China": {
+   "r": [
+    "Haodong",
+    "CHICHOO",
+    "nobody",
+    "ZmjjKK",
+    "Smoggy"
+   ],
+   "pagina": "VCT/2024/China League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 2 Americas": {
+   "r": [
+    "kiNgg",
+    "Mazino",
+    "aspas",
+    "tex",
+    "C0M"
+   ],
+   "pagina": "VCT/2024/Americas League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 2 EMEA": {
+   "r": [
+    "Boaster",
+    "Derke",
+    "Alfajer",
+    "Chronicle",
+    "hiro"
+   ],
+   "pagina": "VCT/2024/EMEA League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 2 Pacific": {
+   "r": [
+    "Meteor",
+    "t3xture",
+    "Lakia",
+    "Munchkin",
+    "Karon"
+   ],
+   "pagina": "VCT/2024/Pacific League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2025 Kickoff Americas": {
+   "r": [
+    "JonahP",
+    "trent",
+    "valyn",
+    "leaf",
+    "jawgemo"
+   ],
+   "pagina": "VCT/2025/Americas League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2025 Kickoff EMEA": {
+   "r": [
+    "Kicks",
+    "Sayf",
+    "trexx",
+    "Less",
+    "Derke"
+   ],
+   "pagina": "VCT/2025/EMEA League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2025 Kickoff Pacific": {
+   "r": [
+    "MaKo",
+    "Flashback",
+    "free1ng",
+    "HYUNMIN",
+    "BeYN"
+   ],
+   "pagina": "VCT/2025/Pacific League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2025 Kickoff China": {
+   "r": [
+    "CHICHOO",
+    "nobody",
+    "ZmjjKK",
+    "Smoggy",
+    "S1Mon"
+   ],
+   "pagina": "VCT/2025/China League/Kickoff",
+   "prefixo": true
+  },
+  "VCT 2025 Stage 1 EMEA": {
+   "r": [
+    "Boaster",
+    "Alfajer",
+    "Chronicle",
+    "kaajak",
+    "crashies"
+   ],
+   "pagina": "VCT/2025/EMEA League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2025 Stage 1 Pacific": {
+   "r": [
+    "d4v41",
+    "f0rsakeN",
+    "mindfreak",
+    "Jinggg",
+    "something",
+    "PatMen"
+   ],
+   "pagina": "VCT/2025/Pacific League/Stage 1",
+   "prefixo": true
+  },
+  "VCT 2025 Stage 2 EMEA": {
+   "r": [
+    "nAts",
+    "keiko",
+    "kamo",
+    "paTiTek",
+    "trexx"
+   ],
+   "pagina": "VCT/2025/EMEA League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2025 Stage 2 Pacific": {
+   "r": [
+    "d4v41",
+    "f0rsakeN",
+    "something",
+    "Jinggg",
+    "PatMen"
+   ],
+   "pagina": "VCT/2025/Pacific League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2025 Stage 2 China": {
+   "r": [
+    "whzy",
+    "Knight",
+    "Levius",
+    "nephh",
+    "rushia"
+   ],
+   "pagina": "VCT/2025/China League/Stage 2",
+   "prefixo": true
+  },
+  "VCT 2024 Stage 2 China": {
+   "r": [
+    "CHICHOO",
+    "nobody",
+    "ZmjjKK",
+    "Smoggy",
+    "S1Mon"
+   ],
+   "pagina": "VCT/2024/China League/Stage 2",
+   "prefixo": true
+  }
+ },
+ "r6": {
+  "Six Invitational 2017 (Xbox One)": {
+   "r": [
+    "Bosco",
+    "FightiR",
+    "Skys",
+    "England",
+    "LaXInG"
+   ],
+   "pagina": "Six Invitational/2017/One"
+  },
+  "Six Invitational 2017 (PC)": {
+   "r": [
+    "Canadian",
+    "Necrox",
+    "Yung",
+    "KingGeorge",
+    "nvK"
+   ],
+   "pagina": "Six Invitational/2017/PC"
+  },
+  "Six Invitational 2018": {
+   "r": [
+    "Goga",
+    "Fabian",
+    "jOONAS",
+    "Pengu",
+    "SHA77E"
+   ],
+   "pagina": "Six Invitational/2018"
+  },
+  "Six Invitational 2019": {
+   "r": [
+    "Pengu",
+    "jNSzki",
+    "Goga",
+    "Fabian",
+    "Kantoraketti"
+   ],
+   "pagina": "Six Invitational/2019"
+  },
+  "Six Invitational 2020": {
+   "r": [
+    "Thinkingnade",
+    "Bosco",
+    "Rampy",
+    "Fultz",
+    "Canadian"
+   ],
+   "pagina": "Six Invitational/2020"
+  },
+  "Six Invitational 2021": {
+   "r": [
+    "Kamikaze",
+    "Psycho",
+    "julio",
+    "Muzi",
+    "pino"
+   ],
+   "pagina": "Six Invitational/2021"
+  },
+  "Six Invitational 2022": {
+   "r": [
+    "Achieved",
+    "Merc",
+    "Beaulo",
+    "Geometrics",
+    "Chala"
+   ],
+   "pagina": "Six Invitational/2022"
+  },
+  "Esports World Cup 2024": {
+   "r": [
+    "Shaiiko",
+    "BriD",
+    "LikEfac",
+    "Yuzus",
+    "Solotov"
+   ],
+   "pagina": "Esports World Cup/2024"
+  },
+  "Esports World Cup 2025": {
+   "r": [
+    "Savage",
+    "Jume",
+    "Adrian",
+    "Mowwwgli",
+    "NoaUrz"
+   ],
+   "pagina": "Esports World Cup/2025"
+  },
+  "Six Major Paris 2018": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "Six Major Raleigh 2019": {
+   "r": [
+    "ShepparD",
+    "JoyStiCK",
+    "karzheka",
+    "Scyther",
+    "Dan"
+   ],
+   "pagina": "Six Major/2019"
+  },
+  "Six Mexico Major 2021": {
+   "r": null,
+   "pagina": "Six Invitational/2021/Latin America/Open Qualifier/Mexico",
+   "prefixo": true
+  },
+  "Six Sweden Major 2021": {
+   "r": [
+    "Astro",
+    "cameram4n",
+    "Bullet1",
+    "Cyber",
+    "soulz1"
+   ],
+   "pagina": "Six Major/2021/Stage 3"
+  },
+  "Six Charlotte Major 2022": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "Six Jönköping Major 2022": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "Six Berlin Major 2022": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST R6 Major Copenhagen 2023": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST R6 Major Atlanta 2023": {
+   "r": [
+    "HerdsZ",
+    "Kheyze",
+    "Jv92",
+    "FelipoX",
+    "nade"
+   ],
+   "pagina": "BLAST Major/2023/Stage 2"
+  },
+  "BLAST R6 Major Manchester 2024": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST R6 Major Munich 2025": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST R6 Major Salt Lake City 2026": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "RE:L0:AD Rio de Janeiro 2025": {
+   "r": [
+    "FelipoX",
+    "HerdsZ",
+    "Jv92",
+    "Kheyze",
+    "nade"
+   ],
+   "pagina": "Reload/2025"
+  }
+ },
+ "ff": {
+  "Free Fire World Cup 2019 Bangkok": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "Esports World Cup 2024": {
+   "r": [
+    "ONFIRE",
+    "PETER",
+    "ONEMORE",
+    "COZQ",
+    "COUGAR"
+   ],
+   "pagina": "Esports World Cup/2024"
+  },
+  "LBFF 3": {
+   "r": [
+    "Taami",
+    "Antunes22",
+    "Cauan7",
+    "Aranha",
+    "LEAL7",
+    "PÃO7",
+    "Metal"
+   ],
+   "pagina": "Liga Brasileira de Free Fire/Series A/2020/Stage 3"
+  },
+  "LBFF 5": {
+   "r": [
+    "MODESTIA",
+    "KBÇÃO",
+    "DeadGOD",
+    "NANDO9",
+    "GNERALXX"
+   ],
+   "pagina": "Liga Brasileira de Free Fire/Series A/2021/Stage 2"
+  },
+  "LBFF 6": {
+   "r": [
+    "LOBATO4x",
+    "Yago",
+    "PROZIN",
+    "Ruan",
+    "Lapa7",
+    "João7"
+   ],
+   "pagina": "Liga Brasileira de Free Fire/Series A/2021/Stage 3"
+  },
+  "LBFF 7": {
+   "r": [
+    "Will",
+    "Noda",
+    "Lost",
+    "Cauan7",
+    "Kroonos"
+   ],
+   "pagina": "Liga Brasileira de Free Fire/Series A/2022/Stage 1"
+  },
+  "LBFF 8": {
+   "r": [
+    "MODESTIA",
+    "General",
+    "DeadGOD",
+    "NANDO9",
+    "GHOST7"
+   ],
+   "pagina": "Liga Brasileira de Free Fire/Series A/2022/Stage 2"
+  },
+  "LBFF 2023": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  }
+ },
+ "wr": {
+  "WRL Asia 2023 Season 1": {
+   "r": [
+    "KG",
+    "DaT",
+    "Anran9",
+    "Xiaoma",
+    "Uu"
+   ],
+   "pagina": "Wild Rift League Asia/2023/Season 1/Finals"
+  },
+  "WRL Asia 2023 Season 2": {
+   "r": [
+    "KG",
+    "DaT",
+    "Anran9",
+    "Xiaoma",
+    "Uu"
+   ],
+   "pagina": "Wild Rift League Asia/2023/Season 2/Finals",
+   "prefixo": true
+  }
+ },
+ "cs2": {
+  "ESL One Cologne 2014": {
+   "r": [
+    "f0rest",
+    "GeT_RiGhT",
+    "Xizt",
+    "Fifflaren",
+    "friberg"
+   ],
+   "pagina": "ESL/One/2014/Cologne"
+  },
+  "DreamHack Winter 2014": {
+   "r": [
+    "shox",
+    "Happy",
+    "NBK",
+    "kioShiMa",
+    "SmithZz"
+   ],
+   "pagina": "DreamHack/2014/Winter/Europe",
+   "prefixo": true
+  },
+  "IEM Katowice 2016": {
+   "r": [
+    "JW",
+    "flusha",
+    "olofmeister",
+    "KRiMZ",
+    "dennis"
+   ],
+   "pagina": "Intel Extreme Masters/Season X/World Championship"
+  },
+  "IEM Katowice 2017": {
+   "r": [
+    "dupreeh",
+    "device",
+    "Xyp9x",
+    "Kjaerbye",
+    "gla1ve"
+   ],
+   "pagina": "Intel Extreme Masters/Season XI/World Championship"
+  },
+  "IEM Katowice 2018": {
+   "r": [
+    "KRIMZ",
+    "JW",
+    "flusha",
+    "Golden",
+    "Lekr0"
+   ],
+   "pagina": "Intel Extreme Masters/Season XII/World Championship"
+  },
+  "IEM Katowice 2020": {
+   "r": [
+    "flamie",
+    "s1mple",
+    "electronic",
+    "Boombl4",
+    "Perfecto"
+   ],
+   "pagina": "Intel Extreme Masters/Season XIV/World Championship"
+  },
+  "IEM Katowice 2021": {
+   "r": [
+    "nafany",
+    "sh1ro",
+    "interz",
+    "Ax1Le",
+    "Hobbit"
+   ],
+   "pagina": "Intel Extreme Masters/Season XV/World Championship"
+  },
+  "IEM Katowice 2022": {
+   "r": [
+    "broky",
+    "Twistzz",
+    "karrigan",
+    "ropz",
+    "jks"
+   ],
+   "pagina": "Intel Extreme Masters/Season XVI/Katowice"
+  },
+  "IEM Katowice 2023": {
+   "r": [
+    "huNter-",
+    "NiKo",
+    "m0NESY",
+    "jks",
+    "HooXi"
+   ],
+   "pagina": "Intel Extreme Masters/2023/Katowice"
+  },
+  "IEM Katowice 2024": {
+   "r": [
+    "chopper",
+    "magixx",
+    "zont1x",
+    "donk",
+    "sh1ro"
+   ],
+   "pagina": "Intel Extreme Masters/2024/Katowice"
+  },
+  "IEM Cologne 2017": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "IEM Cologne 2018": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "IEM Cologne 2019": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "IEM Cologne 2021": {
+   "r": [
+    "s1mple",
+    "electronic",
+    "Boombl4",
+    "Perfecto",
+    "B1T"
+   ],
+   "pagina": "Intel Extreme Masters/Season XVI/Cologne"
+  },
+  "IEM Cologne 2022": {
+   "r": [
+    "rain",
+    "broky",
+    "Twistzz",
+    "karrigan",
+    "ropz"
+   ],
+   "pagina": "Intel Extreme Masters/Season XVII/Cologne"
+  },
+  "IEM Cologne 2023": {
+   "r": [
+    "huNter-",
+    "NiKo",
+    "m0NESY",
+    "jks",
+    "HooXi"
+   ],
+   "pagina": "Intel Extreme Masters/2023/Cologne"
+  },
+  "IEM Cologne 2024": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "Spinx",
+    "flameZ",
+    "mezii"
+   ],
+   "pagina": "Intel Extreme Masters/2024/Cologne"
+  },
+  "IEM Cologne 2025": {
+   "r": [
+    "chopper",
+    "zont1x",
+    "donk",
+    "sh1ro",
+    "zweih"
+   ],
+   "pagina": "Intel Extreme Masters/2025/Cologne"
+  },
+  "ESL Pro League Season 1": {
+   "r": [
+    "JW",
+    "olofmeister",
+    "KRiMZ",
+    "flusha",
+    "pronax"
+   ],
+   "pagina": "ESL ESEA/Pro League/Season 1/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 2": {
+   "r": [
+    "JW",
+    "flusha",
+    "olofmeister",
+    "KRiMZ",
+    "dennis"
+   ],
+   "pagina": "ESL ESEA/Pro League/Season 2/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 3": {
+   "r": [
+    "FalleN",
+    "fer",
+    "coldzera",
+    "fnx",
+    "TACO"
+   ],
+   "pagina": "ESL/Pro League/Season 3/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 4": {
+   "r": [
+    "n0thing",
+    "shroud",
+    "Skadoodle",
+    "Stewie2K",
+    "autimatic"
+   ],
+   "pagina": "ESL/Pro League/Season 4/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 5": {
+   "r": [
+    "shox",
+    "bodyy",
+    "NBK",
+    "kennyS",
+    "apEX"
+   ],
+   "pagina": "ESL/Pro League/Season 5/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 6": {
+   "r": [
+    "FalleN",
+    "fer",
+    "coldzera",
+    "TACO",
+    "boltz"
+   ],
+   "pagina": "ESL/Pro League/Season 6/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 7": {
+   "r": [
+    "device",
+    "dupreeh",
+    "Xyp9x",
+    "gla1ve",
+    "Magisk"
+   ],
+   "pagina": "ESL/Pro League/Season 7/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 8": {
+   "r": [
+    "device",
+    "dupreeh",
+    "Xyp9x",
+    "gla1ve",
+    "Magisk"
+   ],
+   "pagina": "ESL/Pro League/Season 8/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 9": {
+   "r": [
+    "nitr0",
+    "EliGE",
+    "Twistzz",
+    "NAF",
+    "Stewie2K"
+   ],
+   "pagina": "ESL/Pro League/Season 9/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 10": {
+   "r": [
+    "chrisJ",
+    "ropz",
+    "karrigan",
+    "woxic",
+    "frozen"
+   ],
+   "pagina": "ESL/Pro League/Season 10/Finals",
+   "prefixo": true
+  },
+  "ESL Pro League Season 11": {
+   "r": [
+    "JW",
+    "KRIMZ",
+    "Brollan",
+    "flusha",
+    "Golden"
+   ],
+   "pagina": "ESL/Pro League/Season 11/Europe",
+   "prefixo": true
+  },
+  "ESL Pro League Season 12": {
+   "r": [
+    "device",
+    "dupreeh",
+    "gla1ve",
+    "Magisk",
+    "es3tag"
+   ],
+   "pagina": "ESL/Pro League/Season 12/Europe",
+   "prefixo": true
+  },
+  "ESL Pro League Season 13": {
+   "r": [
+    "stavn",
+    "cadiaN",
+    "TeSeS",
+    "refrezh",
+    "sjuush"
+   ],
+   "pagina": "ESL/Pro League/Season 13",
+   "prefixo": true
+  },
+  "ESL Pro League Season 14": {
+   "r": [
+    "s1mple",
+    "electronic",
+    "Boombl4",
+    "Perfecto",
+    "b1t"
+   ],
+   "pagina": "ESL/Pro League/Season 14",
+   "prefixo": true
+  },
+  "ESL Pro League Season 15": {
+   "r": [
+    "rain",
+    "broky",
+    "Twistzz",
+    "karrigan",
+    "ropz"
+   ],
+   "pagina": "ESL/Pro League/Season 15",
+   "prefixo": true
+  },
+  "ESL Pro League Season 16": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "dupreeh",
+    "Magisk",
+    "Spinx"
+   ],
+   "pagina": "ESL/Pro League/Season 16",
+   "prefixo": true
+  },
+  "ESL Pro League Season 17": {
+   "r": [
+    "rain",
+    "broky",
+    "Twistzz",
+    "karrigan",
+    "ropz"
+   ],
+   "pagina": "ESL/Pro League/Season 17",
+   "prefixo": true
+  },
+  "ESL Pro League Season 18": {
+   "r": [
+    "frozen",
+    "torzsi",
+    "xertioN",
+    "siuhy",
+    "Jimpphat"
+   ],
+   "pagina": "ESL/Pro League/Season 18",
+   "prefixo": true
+  },
+  "ESL Pro League Season 19": {
+   "r": [
+    "torzsi",
+    "xertioN",
+    "siuhy",
+    "Jimpphat",
+    "Brollan"
+   ],
+   "pagina": "ESL/Pro League/Season 19",
+   "prefixo": true
+  },
+  "ESL Pro League Season 20": {
+   "r": [
+    "b1t",
+    "Aleksib",
+    "jL",
+    "iM",
+    "w0nderful"
+   ],
+   "pagina": "ESL/Pro League/Season 20",
+   "prefixo": true
+  },
+  "ESL Pro League Season 21": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "ESL/Pro League/Season 21",
+   "prefixo": true
+  },
+  "BLAST Premier Spring Final 2020 (Europa)": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST Premier Fall Final 2020": {
+   "r": [
+    "apEX",
+    "RpK",
+    "ZywOo",
+    "shox",
+    "misutaaa"
+   ],
+   "pagina": "BLAST/Premier/2020/Fall/Regular Season"
+  },
+  "BLAST Premier Global Final 2020": {
+   "r": [
+    "flamie",
+    "s1mple",
+    "electronic",
+    "Boombl4",
+    "Perfecto"
+   ],
+   "pagina": "BLAST/Premier/2020/Global Final",
+   "prefixo": true
+  },
+  "BLAST Premier Spring Final 2021": {
+   "r": [
+    "nafany",
+    "sh1ro",
+    "interz",
+    "Ax1Le",
+    "Hobbit"
+   ],
+   "pagina": "BLAST/Premier/2021/Spring"
+  },
+  "BLAST Premier Fall Final 2021": {
+   "r": [
+    "s1mple",
+    "electroNic",
+    "Boombl4",
+    "Perfecto",
+    "b1t"
+   ],
+   "pagina": "BLAST/Premier/2021/Fall"
+  },
+  "BLAST Premier World Final 2021": {
+   "r": [
+    "s1mple",
+    "electroNic",
+    "Boombl4",
+    "Perfecto",
+    "b1t"
+   ],
+   "pagina": "BLAST/Premier/2021/World Final"
+  },
+  "BLAST Premier Spring Final 2022": {
+   "r": [
+    "s1mple",
+    "electroNic",
+    "Perfecto",
+    "b1t",
+    "sdy"
+   ],
+   "pagina": "BLAST/Premier/2022/Spring"
+  },
+  "BLAST Premier Fall Final 2022": {
+   "r": [
+    "stavn",
+    "cadiaN",
+    "TeSeS",
+    "sjuush",
+    "jabbi"
+   ],
+   "pagina": "BLAST/Premier/2022/Fall"
+  },
+  "BLAST Premier World Final 2022": {
+   "r": [
+    "huNter-",
+    "NiKo",
+    "m0NESY",
+    "jks",
+    "HooXi"
+   ],
+   "pagina": "BLAST/Premier/2022/World Final"
+  },
+  "BLAST Premier Spring Final 2023": {
+   "r": [
+    "stavn",
+    "cadiaN",
+    "TeSeS",
+    "sjuush",
+    "jabbi"
+   ],
+   "pagina": "BLAST/Premier/2023/Spring"
+  },
+  "BLAST Premier Fall Final 2023": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "Spinx",
+    "flameZ",
+    "mezii"
+   ],
+   "pagina": "BLAST/Premier/2023/Fall"
+  },
+  "BLAST Premier World Final 2023": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "Spinx",
+    "flameZ",
+    "mezii"
+   ],
+   "pagina": "BLAST/Premier/2023/World Final"
+  },
+  "BLAST Premier Spring Final 2024": {
+   "r": [
+    "chopper",
+    "magixx",
+    "zont1x",
+    "donk",
+    "sh1ro"
+   ],
+   "pagina": "BLAST/Premier/2024/Spring"
+  },
+  "BLAST Premier Fall Final 2024": {
+   "r": [
+    "huNter-",
+    "NiKo",
+    "m0NESY",
+    "malbsMd",
+    "Snax"
+   ],
+   "pagina": "BLAST/Premier/2024/Fall"
+  },
+  "BLAST Premier World Final 2024": {
+   "r": [
+    "huNter-",
+    "NiKo",
+    "m0NESY",
+    "malbsMd",
+    "Snax"
+   ],
+   "pagina": "BLAST/Premier/2024/World Final"
+  },
+  "BLAST Open Lisbon 2025": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "BLAST/Open/2025/Spring"
+  },
+  "BLAST Open London 2025": {
+   "r": [
+    "huNter-",
+    "malbsMd",
+    "HeavyGod",
+    "SunPayus",
+    "matys"
+   ],
+   "pagina": "BLAST/Open/2025/Fall"
+  },
+  "BLAST Open Rotterdam 2026": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "BLAST/Open/2026/Spring"
+  },
+  "BLAST Bounty 2025 Season 1": {
+   "r": [
+    "chopper",
+    "magixx",
+    "zont1x",
+    "donk",
+    "sh1ro"
+   ],
+   "pagina": "BLAST/Bounty/2025/Spring",
+   "prefixo": true
+  },
+  "BLAST Rivals 2025 Season 1": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "BLAST/Rivals/2025/Spring",
+   "prefixo": true
+  },
+  "BLAST Bounty 2025 Season 2": {
+   "r": [
+    "chopper",
+    "zont1x",
+    "donk",
+    "sh1ro",
+    "zweih"
+   ],
+   "pagina": "BLAST/Bounty/2025/Fall",
+   "prefixo": true
+  },
+  "IEM Cologne 2026": {
+   "r": [
+    "NiKo",
+    "TeSeS",
+    "kyxsan",
+    "m0NESY",
+    "kyousuke",
+    "karrigan"
+   ],
+   "pagina": "Intel Extreme Masters/2026/Cologne",
+   "prefixo": true
+  },
+  "IEM Katowice 2025": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "Intel Extreme Masters/2025/Katowice",
+   "prefixo": true
+  },
+  "IEM Kraków 2026": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "Intel Extreme Masters/2026/Kraków",
+   "prefixo": true
+  },
+  "ESL Pro League Season 22": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "ESL/Pro League/Season 22",
+   "prefixo": true
+  },
+  "ESL Pro League Season 23": {
+   "r": [
+    "b1t",
+    "Aleksib",
+    "iM",
+    "w0nderful",
+    "makazze"
+   ],
+   "pagina": "ESL/Pro League/Season 23",
+   "prefixo": true
+  },
+  "BLAST Rivals 2025 Season 2": {
+   "r": [
+    "yuurih",
+    "KSCERATO",
+    "FalleN",
+    "molodoy",
+    "YEKINDAR"
+   ],
+   "pagina": "BLAST/Rivals/2025/Fall",
+   "prefixo": true
+  },
+  "BLAST Bounty 2026 Season 1": {
+   "r": [
+    "BELCHONOKK",
+    "Jame",
+    "nota",
+    "xiELO",
+    "zweih"
+   ],
+   "pagina": "BLAST/Bounty/2026/Winter",
+   "prefixo": true
+  },
+  "BLAST Rivals 2026 Season 1": {
+   "r": [
+    "apEX",
+    "ZywOo",
+    "flameZ",
+    "mezii",
+    "ropz"
+   ],
+   "pagina": "BLAST/Rivals/2026/Spring",
+   "prefixo": true
+  }
+ },
+ "dota2": {
+  "The Frankfurt Major 2015": {
+   "r": null,
+   "pagina": "ESL One/Frankfurt/2015",
+   "prefixo": true
+  },
+  "The Shanghai Major 2016": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "The Manila Major 2016": {
+   "r": null,
+   "pagina": "ESL One/Manila/2016",
+   "prefixo": true
+  },
+  "The Kiev Major 2017": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "ESL One Hamburg 2017": {
+   "r": [
+    "RAMZES666",
+    "No[o]ne",
+    "9pasha",
+    "Lil",
+    "Solo"
+   ],
+   "pagina": "ESL One/Hamburg/2017"
+  },
+  "ESL One Katowice 2018": {
+   "r": [
+    "RAMZES666",
+    "No[o]ne",
+    "9pasha",
+    "RodjER",
+    "Solo"
+   ],
+   "pagina": "ESL One/Katowice/2018"
+  },
+  "EPICENTER XL": {
+   "r": [
+    "Ame",
+    "Somnus丶M",
+    "Chalice",
+    "fy",
+    "xNova"
+   ],
+   "pagina": "EPICENTER/2018"
+  },
+  "ESL One Birmingham 2018": {
+   "r": [
+    "RAMZES666",
+    "No[o]ne-",
+    "9pasha",
+    "RodjER",
+    "Solo"
+   ],
+   "pagina": "ESL One/Birmingham/2018"
+  },
+  "China Dota2 Supermajor": {
+   "r": [
+    "MATUMBAMAN",
+    "Miracle-",
+    "MinD_ContRoL",
+    "GH",
+    "KuroKy"
+   ],
+   "pagina": "Supermajor/2018"
+  },
+  "DreamLeague Season 11": {
+   "r": [
+    "Paparazi灬",
+    "Ori",
+    "Yang",
+    "Fade",
+    "Dy"
+   ],
+   "pagina": "DreamLeague/Season 11/China",
+   "prefixo": true
+  },
+  "EPICENTER Major 2019": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 13": {
+   "r": [
+    "MATUMBAMAN",
+    "Nisha",
+    "zai",
+    "YapzOr",
+    "Puppey"
+   ],
+   "pagina": "DreamLeague/Season 13",
+   "prefixo": true
+  },
+  "ESL One Germany 2020": {
+   "r": [
+    "m`iCKe",
+    "qojqva",
+    "Boxi",
+    "Taiga",
+    "iNSaNiA"
+   ],
+   "pagina": "ESL One/Germany/2020"
+  },
+  "ESL One Summer 2021": {
+   "r": [
+    "23savage",
+    "Karl",
+    "Kuku",
+    "Xepher",
+    "Whitemon"
+   ],
+   "pagina": "ESL One/Summer/2021"
+  },
+  "ESL One Fall 2021": {
+   "r": [
+    "Skiter",
+    "Nine",
+    "33",
+    "Sneyking",
+    "Fata"
+   ],
+   "pagina": "ESL One/Fall/2021"
+  },
+  "DreamLeague Season 21": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 22": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 23": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 24": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 25": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 26": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "BLAST Slam V": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 27": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "DreamLeague Season 28": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "PGL Wallachia Season 7": {
+   "r": null,
+   "pagina": "PGL/Wallachia/7",
+   "prefixo": true
+  },
+  "DreamLeague Season 29": {
+   "r": null,
+   "pagina": null,
+   "prefixo": true
+  },
+  "Riyadh Masters 2022": {
+   "r": [
+    "Ame",
+    "NothingToSay",
+    "Faith_bian",
+    "XinQ",
+    "y`"
+   ],
+   "pagina": "Riyadh Masters/2022",
+   "prefixo": true
+  },
+  "Riyadh Masters 2023": {
+   "r": [
+    "Yatoro",
+    "Larl",
+    "Collapse",
+    "Mira",
+    "Miposhka"
+   ],
+   "pagina": "Riyadh Masters/2023",
+   "prefixo": true
+  },
+  "Esports World Cup 2025": {
+   "r": [
+    "Yatoro",
+    "Larl",
+    "Collapse",
+    "rue",
+    "Miposhka"
+   ],
+   "pagina": "Esports World Cup/2025",
+   "prefixo": true
+  },
+  "Esports World Cup 2026": {
+   "r": [
+    "Satanic",
+    "No[o]ne-",
+    "Noticed",
+    "9Class",
+    "Dukalis"
+   ],
+   "pagina": "Esports World Cup/2026",
+   "prefixo": true
+  },
+  "The Boston Major 2016": {
+   "r": [
+    "N0tail",
+    "ana",
+    "s4",
+    "JerAx",
+    "Fly"
+   ],
+   "pagina": "Boston Major/2016",
+   "prefixo": true
+  },
+  "DreamLeague Season 8": {
+   "r": [
+    "Ace",
+    "MidOne",
+    "Fata",
+    "YapzOr",
+    "Puppey"
+   ],
+   "pagina": "DreamLeague/Season 8",
+   "prefixo": true
+  },
+  "The Bucharest Major": {
+   "r": [
+    "RAMZES666",
+    "No[o]ne",
+    "9pasha",
+    "RodjER",
+    "Solo"
+   ],
+   "pagina": "PGL/Bucharest Major/2018",
+   "prefixo": true
+  },
+  "Dota 2 Asia Championships 2018": {
+   "r": [
+    "Mushi",
+    "Moon",
+    "iceiceice",
+    "Jabz",
+    "ninjaboogie"
+   ],
+   "pagina": "Dota 2 Asia Championships/2018",
+   "prefixo": true
+  },
+  "MDL Changsha Major": {
+   "r": [
+    "Ame",
+    "Somnus丶M",
+    "Chalice",
+    "fy",
+    "xNova"
+   ],
+   "pagina": "Mars Dota 2 League/Changsha Major/2018",
+   "prefixo": true
+  },
+  "The Kuala Lumpur Major": {
+   "r": [
+    "RAMZeS666",
+    "No[o]ne-",
+    "9pasha",
+    "RodjER",
+    "Solo"
+   ],
+   "pagina": "PGL/Kuala Lumpur Major",
+   "prefixo": true
+  },
+  "The Chongqing Major": {
+   "r": [
+    "Nisha",
+    "MidOne",
+    "zai",
+    "YapzOr",
+    "Puppey"
+   ],
+   "pagina": "Chongqing Major/2019",
+   "prefixo": true
+  },
+  "MDL Disneyland Paris Major": {
+   "r": [
+    "Nisha",
+    "MidOne",
+    "zai",
+    "YapzOr",
+    "Puppey"
+   ],
+   "pagina": "Mars Dota 2 League/Disneyland Paris Major",
+   "prefixo": true
+  },
+  "MDL Chengdu Major": {
+   "r": [
+    "Gabbi",
+    "Armel",
+    "kpii",
+    "TIMS",
+    "March"
+   ],
+   "pagina": "Mars Dota 2 League/Chengdu Major/2019",
+   "prefixo": true
+  },
+  "ONE Esports Singapore Major 2021": {
+   "r": [
+    "flyfly",
+    "Emo",
+    "JT-",
+    "Kaka",
+    "Oli"
+   ],
+   "pagina": "ONE Esports/Singapore Major/2021",
+   "prefixo": true
+  },
+  "WePlay AniMajor": {
+   "r": [
+    "Ame",
+    "NothingToSay",
+    "Faith_bian",
+    "XinQ",
+    "y`"
+   ],
+   "pagina": "WePlay/AniMajor/2021",
+   "prefixo": true
+  },
+  "ESL One Stockholm Major 2022": {
+   "r": [
+    "Yuragi",
+    "bzm",
+    "ATF",
+    "Taiga",
+    "Ceb"
+   ],
+   "pagina": "ESL One/Stockholm/2022",
+   "prefixo": true
+  },
+  "PGL Arlington Major 2022": {
+   "r": [
+    "Yatoro",
+    "TORONTOTOKYO",
+    "Collapse",
+    "Mira",
+    "Miposhka"
+   ],
+   "pagina": "PGL/Arlington Major/2022",
+   "prefixo": true
+  },
+  "ESL One Malaysia 2022": {
+   "r": [
+    "Yuragi",
+    "bzm",
+    "ATF",
+    "Taiga",
+    "Chuvash"
+   ],
+   "pagina": "ESL One/Malaysia/2022",
+   "prefixo": true
+  },
+  "The Lima Major 2023": {
+   "r": [
+    "dyrachyo",
+    "Quinn",
+    "Ace",
+    "tOfu",
+    "Seleri"
+   ],
+   "pagina": "Lima Major/2023",
+   "prefixo": true
+  },
+  "DreamLeague Season 19": {
+   "r": [
+    "dyrachyo",
+    "Quinn",
+    "Ace",
+    "tOfu",
+    "Seleri"
+   ],
+   "pagina": "DreamLeague/Season 19",
+   "prefixo": true
+  },
+  "ESL One Berlin Major 2023": {
+   "r": [
+    "dyrachyo",
+    "Quinn",
+    "Ace",
+    "tOfu",
+    "Seleri"
+   ],
+   "pagina": "ESL One/Berlin Major/2023",
+   "prefixo": true
+  },
+  "DreamLeague Season 20": {
+   "r": [
+    "dyrachyo",
+    "Quinn",
+    "Ace",
+    "tOfu",
+    "Seleri"
+   ],
+   "pagina": "DreamLeague/Season 20",
+   "prefixo": true
+  },
+  "The Bali Major 2023": {
+   "r": [
+    "dyrachyo",
+    "Quinn",
+    "Ace",
+    "tOfu",
+    "Seleri"
+   ],
+   "pagina": "Bali Major/2023",
+   "prefixo": true
+  },
+  "ESL One Kuala Lumpur 2023": {
+   "r": [
+    "Lou",
+    "Xm",
+    "Xxs",
+    "XinQ",
+    "天命"
+   ],
+   "pagina": "ESL One/Kuala Lumpur/2023",
+   "prefixo": true
+  },
+  "ESL One Birmingham 2024": {
+   "r": [
+    "skiter",
+    "Malr1ne",
+    "ATF",
+    "Cr1t-",
+    "Sneyking",
+    "SumaiL"
+   ],
+   "pagina": "ESL One/Birmingham/2024",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 1": {
+   "r": [
+    "Yatoro",
+    "Larl",
+    "Collapse",
+    "Mira",
+    "Miposhka"
+   ],
+   "pagina": "PGL/Wallachia/1",
+   "prefixo": true
+  },
+  "BLAST Slam I": {
+   "r": [
+    "Pure",
+    "gpk~",
+    "MieRo",
+    "Save-",
+    "Kataomi`"
+   ],
+   "pagina": "BLAST/SLAM/1",
+   "prefixo": true
+  },
+  "ESL One Bangkok 2024": {
+   "r": [
+    "Crystallis",
+    "No[o]ne-",
+    "DM",
+    "9Class",
+    "Dukalis"
+   ],
+   "pagina": "ESL One/Bangkok/2024",
+   "prefixo": true
+  },
+  "BLAST Slam II": {
+   "r": [
+    "dyrachyo",
+    "bzm",
+    "33",
+    "Saksa",
+    "Whitemon"
+   ],
+   "pagina": "BLAST/SLAM/2",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 3": {
+   "r": [
+    "miCKe",
+    "Nisha",
+    "SaberLight",
+    "Boxi",
+    "Insania"
+   ],
+   "pagina": "PGL/Wallachia/3",
+   "prefixo": true
+  },
+  "ESL One Raleigh 2025": {
+   "r": [
+    "Satanic",
+    "No[o]ne-",
+    "DM",
+    "9Class",
+    "Dukalis"
+   ],
+   "pagina": "ESL One/Raleigh/2025",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 4": {
+   "r": [
+    "miCKe",
+    "Nisha",
+    "SaberLight",
+    "Boxi",
+    "Insania"
+   ],
+   "pagina": "PGL/Wallachia/4",
+   "prefixo": true
+  },
+  "BLAST Slam III": {
+   "r": [
+    "Crystallis",
+    "bzm",
+    "33",
+    "Saksa",
+    "Whitemon"
+   ],
+   "pagina": "BLAST/SLAM/3",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 5": {
+   "r": [
+    "Pure",
+    "gpk~",
+    "MieRo",
+    "Save-",
+    "Kataomi"
+   ],
+   "pagina": "PGL/Wallachia/5",
+   "prefixo": true
+  },
+  "BLAST Slam IV": {
+   "r": [
+    "Pure",
+    "bzm",
+    "33",
+    "Ari",
+    "Whitemon"
+   ],
+   "pagina": "BLAST/SLAM/4",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 6": {
+   "r": [
+    "Crystallis",
+    "MidOne",
+    "BOOM",
+    "yamich",
+    "kaori",
+    "Ghost"
+   ],
+   "pagina": "PGL/Wallachia/6",
+   "prefixo": true
+  },
+  "BLAST Slam VI": {
+   "r": [
+    "miCKe",
+    "Nisha",
+    "Ace",
+    "Boxi",
+    "tOfu"
+   ],
+   "pagina": "BLAST/SLAM/6",
+   "prefixo": true
+  },
+  "ESL One Birmingham 2026": {
+   "r": [
+    "Pure",
+    "bzm",
+    "33",
+    "Ari",
+    "Whitemon"
+   ],
+   "pagina": "ESL One/Birmingham/2026",
+   "prefixo": true
+  },
+  "PGL Wallachia Season 8": {
+   "r": [
+    "Kiritych~",
+    "gpk~",
+    "MieRo",
+    "Save-",
+    "Kataomi"
+   ],
+   "pagina": "PGL/Wallachia/8",
+   "prefixo": true
+  },
+  "BLAST Slam VII": {
+   "r": [
+    "watson",
+    "CHIRA_JUNIOR",
+    "DM",
+    "Saksa",
+    "Malady"
+   ],
+   "pagina": "BLAST/SLAM/7",
+   "prefixo": true
+  }
+ }
+}
