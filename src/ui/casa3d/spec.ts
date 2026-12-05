@@ -9,7 +9,7 @@ import type { ComodoId, State } from '../../engine/types';
 export type TipoComodo = Exclude<ComodoId, 'quartos'>;
 export interface ComodoSpec { id: TipoComodo; nome: string; nivel: number; obra: boolean; ate?: string; cor: string }
 export interface JogoSpec { id: string; curto: string; cor: string; kit: number; titulares: number }
-export interface PessoaSpec { cor: string; jogo: number; titular: boolean; semente: number; nick: string }
+export interface PessoaSpec { cor: string; jogo: number; titular: boolean; semente: number; nick: string; base?: boolean }
 export interface CasaSpec {
   nivel: number;
   nome: string;
@@ -43,13 +43,13 @@ export function montaSpec(s: State): CasaSpec {
     const G = GAMES[g];
     const t = s.teams[s.orgTeams[g]!];
     jogos.push({ id: g, curto: G.curto, cor: G.cor, kit: Math.max(0, Math.min(3, s.kits[g]?.nivel ?? 0)), titulares: Math.min(G.roles.length, t?.elenco.length ?? 0) });
-    const poe = (ids: string[], cor: string, nTit: number) => ids.forEach((pid, i) => {
+    const poe = (ids: string[], cor: string, nTit: number, base = false) => ids.forEach((pid, i) => {
       const p = s.players[pid];
-      pessoas.push({ cor, jogo: j, titular: i < nTit, semente: semente(pid), nick: p?.nick ?? '' });
+      pessoas.push({ cor, jogo: j, titular: i < nTit, semente: semente(pid), nick: p?.nick ?? '', ...(base ? { base } : {}) });
     });
     if (t) poe(t.elenco, t.cor || s.org.cor, G.roles.length);
     const a = academyDe(s, g);
-    if (a) poe(a.elenco, a.cor || s.org.cor, 0);
+    if (a) poe(a.elenco, a.cor || s.org.cor, 0, true);
   });
   return { nivel, nome: SEDES[nivel].nome, vagas: SEDES[nivel].vagas, camas: QUARTOS[nivel], comodos, jogos, pessoas, corOrg: s.org.cor, sigla: s.org.sigla };
 }

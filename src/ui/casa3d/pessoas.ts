@@ -63,6 +63,7 @@ export function sentado(b: Lote, x: number, z: number, ry: number, p: PessoaSpec
   }
   tronco(b, v, ySeat + 0.02, 0.02);
   cabeca(b, v, ySeat + 0.8, 0, fone);
+  b.pessoas.push({ pos: b.ponto(0, ySeat + 0.7, 0), p });
   b.desempilha();
 }
 
@@ -78,6 +79,7 @@ export function emPe(b: Lote, x: number, z: number, ry: number, p: PessoaSpec, y
   }
   tronco(b, v, 0.8);
   cabeca(b, v, 1.58);
+  b.pessoas.push({ pos: b.ponto(0, 1.35, 0), p });
   b.desempilha();
 }
 
@@ -88,11 +90,12 @@ export function deitado(b: Lote, x: number, y: number, z: number, ry: number, p:
   b.esf(0.15, 0, 0.12, 0, v.pele);
   b.esf(0.16, 0, 0.14, -0.04, v.cabelo, 'f', 1, 0.8, 1);
   b.esf(0.3, 0, 0.06, 0.75, mistura(v.camisa, 0xffffff, 0.25), 'f', 1.05, 0.55, 2.3);
+  b.pessoas.push({ pos: b.ponto(0, 0.15, 0.3), p });
   b.desempilha();
 }
 
 // ---------- andando (animado) ----------
-export interface Andante { grupo: THREE.Group; passo(t: number, dt: number): void }
+export interface Andante { grupo: THREE.Group; p: PessoaSpec; passo(t: number, dt: number): void }
 
 export function criaAndante(p: PessoaSpec, pts: [number, number][], mats: { f: THREE.Material; l: THREE.Material }, fase: number): Andante {
   const v = visual(p);
@@ -137,5 +140,5 @@ export function criaAndante(p: PessoaSpec, pts: [number, number][], mats: { f: T
   };
   grupo.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = false; } });
   passo(0, 0);
-  return { grupo, passo };
+  return { grupo, p, passo };
 }

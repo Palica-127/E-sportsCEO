@@ -1,6 +1,7 @@
 // Junta centenas de caixas/cilindros/esferas em poucas malhas (uma por tipo de material).
 // É o que deixa a casa leve no celular: a cena inteira vira meia dúzia de "desenhos" na placa de vídeo.
 import * as THREE from 'three';
+import type { PessoaSpec } from './spec';
 
 /** f = fosco, l = liso/brilhante, e = emissivo (telas e LEDs), v = vidro, j = janela (acende à noite) */
 export type Canal = 'f' | 'l' | 'e' | 'v' | 'j';
@@ -24,6 +25,8 @@ export class Lote {
   private ac: Record<Canal, Acum> = { f: new Acum(), l: new Acum(), e: new Acum(), v: new Acum(), j: new Acum() };
   private pilha: THREE.Matrix4[] = [];
   m = new THREE.Matrix4();
+  /** bonecos desenhados neste lote: ponto da cabeça + quem é (para a dica ao passar o mouse) */
+  pessoas: { pos: [number, number, number]; p: PessoaSpec }[] = [];
 
   /** entra num sistema de coordenadas local (posição + giro em torno do eixo vertical) */
   empilha(x: number, y: number, z: number, ry = 0) {

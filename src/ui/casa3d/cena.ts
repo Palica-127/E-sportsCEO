@@ -35,7 +35,7 @@ export interface Cena3D {
   destroi(): void;
 }
 
-interface AndarObj { grupo: THREE.Group; interior: THREE.Group; laje: THREE.Group; altos: Record<Lado, THREE.Group>; infos: InfoComodo[]; andantes: Andante[]; luzes: { x: number; z: number; cor: number }[] }
+interface AndarObj { grupo: THREE.Group; interior: THREE.Group; laje: THREE.Group; altos: Record<Lado, THREE.Group>; infos: InfoComodo[]; pessoas: Lote['pessoas']; andantes: Andante[]; luzes: { x: number; z: number; cor: number }[] }
 interface Casa { grupo: THREE.Group; andares: AndarObj[]; telhado: THREE.Group; agua: THREE.Texture | null; raio: number; w: number; d: number; nivel: number }
 
 function mulberry(seed: number) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -244,7 +244,7 @@ export function criaCena(host: HTMLElement, spec0: CasaSpec, aoFalhar: () => voi
       for (const m of LLaje.malhas(mats)) laje.add(m);
       for (const l of LADOS) for (const m of LAlto[l].malhas(mats)) { m.castShadow = false; altos[l].add(m); }
       lotesInt.push(LInt);
-      andares.push({ grupo: g, interior, laje, altos, infos, andantes: [], luzes });
+      andares.push({ grupo: g, interior, laje, altos, infos, pessoas: [], andantes: [], luzes });
       grupo.add(g);
     });
 
@@ -276,7 +276,7 @@ export function criaCena(host: HTMLElement, spec0: CasaSpec, aoFalhar: () => voi
       else { mobilia(t.tipo, amb, t.camas); if (t.obra === 'reforma') obraReforma(amb); }
       b.desempilha();
     }
-    lotesInt.forEach((L, i) => { for (const m of L.malhas(mats)) andares[i].interior.add(m); });
+    lotesInt.forEach((L, i) => { andares[i].pessoas = L.pessoas; for (const m of L.malhas(mats)) andares[i].interior.add(m); });
 
     // 3) terreno
     const terreno = criaTerreno(spec.nivel, def, pisos, mats, matPiso, corOrg, mulberry(77 + spec.nivel));
@@ -409,7 +409,9 @@ export function criaCena(host: HTMLElement, spec0: CasaSpec, aoFalhar: () => voi
     controls.update();
   }
 
+  let specAtual = spec0;
   function instala(spec: CasaSpec, manterCamera: boolean) {
+    specAtual = spec;
     const antigo = casa as Casa | undefined;
     if (antigo) descarta(antigo.grupo);
     casa = monta(spec);
@@ -430,20 +432,46 @@ export function criaCena(host: HTMLElement, spec0: CasaSpec, aoFalhar: () => voi
     raio.setFromCamera(ndc, camera);
     plano.constant = -(andarAtual * ALT);
     const A = casa.andares[andarAtual];
+    const hx = ev.clientX - r.left, hy = ev.clientY - r.top;
+    const quem = pessoaSob(A, hx, hy, r.width, r.height);
+    if (quem) {
+      destaque.visible = false;
+      const G = specAtual.jogos[quem.jogo];
+      const papel = quem.base ? 'Academy' : quem.titular ? 'Titular' : 'Reserva';
+      mostraDica(quem.nick || 'Jogador', [G?.curto, papel].filter(Boolean).join(' · '), quem.cor, hx, hy, r.width);
+      canvas.style.cursor = 'pointer';
+      return;
+    }
     const info = raio.ray.intersectPlane(plano, hit) ? A.infos.find(i => hit.x >= i.x0 && hit.x <= i.x1 && hit.z >= i.z0 && hit.z <= i.z1) : undefined;
     if (!info) { destaque.visible = false; elDica.classList.remove('on'); canvas.style.cursor = 'grab'; return; }
     destaque.visible = true;
     destaque.position.set((info.x0 + info.x1) / 2, andarAtual * ALT + 0.03, (info.z0 + info.z1) / 2);
     destaque.scale.set(info.x1 - info.x0 - 0.1, 1, info.z1 - info.z0 - 0.1);
     matDestaque.color.set(info.cor);
-    elDica.innerHTML = '';
-    const b = document.createElement('b'); b.textContent = info.titulo; elDica.appendChild(b);
-    if (info.sub) { const s = document.createElement('small'); s.textContent = info.sub; elDica.appendChild(s); }
-    elDica.style.setProperty('--c', info.cor);
-    const hx = ev.clientX - r.left, hy = ev.clientY - r.top;
-    elDica.style.transform = `translate(${Math.min(hx + 16, r.width - 230)}px, ${Math.max(8, hy - 54)}px)`;
-    elDica.classList.add('on');
+    mostraDica(info.titulo, info.sub, info.cor, hx, hy, r.width);
     canvas.style.cursor = 'pointer';
+  }
+  function mostraDica(titulo: string, sub: string, cor: string, hx: number, hy: number, w: number) {
+    elDica.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = titulo; elDica.appendChild(b);
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; elDica.appendChild(s); }
+    elDica.style.setProperty('--c', cor);
+    elDica.style.transform = `translate(${Math.min(hx + 16, w - elDica.offsetWidth - 8)}px, ${Math.max(8, hy - 54)}px)`;
+    elDica.classList.add('on');
+  }
+  /** boneco mais perto do mouse (na tela), até ~28 px da cabeça/tronco */
+  const vp = new THREE.Vector3();
+  function pessoaSob(A: AndarObj, hx: number, hy: number, w: number, h: number) {
+    let melhor: CasaSpec['pessoas'][number] | null = null, dMin = 28;
+    const testa = (p: CasaSpec['pessoas'][number]) => {
+      vp.project(camera);
+      if (vp.z > 1) return;
+      const d = Math.hypot(((vp.x + 1) / 2) * w - hx, ((1 - vp.y) / 2) * h - hy);
+      if (d < dMin) { dMin = d; melhor = p; }
+    };
+    for (const q of A.pessoas) { vp.set(q.pos[0], q.pos[1], q.pos[2]); A.grupo.localToWorld(vp); testa(q.p); }
+    for (const an of A.andantes) { vp.set(0, 1.3, 0); an.grupo.localToWorld(vp); testa(an.p); }
+    return melhor as CasaSpec['pessoas'][number] | null;
   }
   const aoMover = (ev: PointerEvent) => { if (baixou && Math.hypot(ev.clientX - baixou[0], ev.clientY - baixou[1]) > 5) arrastando = true; aponta(ev); };
   const aoBaixar = (ev: PointerEvent) => { baixou = [ev.clientX, ev.clientY]; arrastando = false; };
