@@ -1,0 +1,57 @@
+# Revisão de dezembro: eSports CEO
+
+Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, `[~]` corrigido e falta testar, `[x]` corrigido e testado, `[?]` depende do dono.
+
+**Situação:** código revisado com mais de 80 carreiras simuladas, de 5 a 12 anos. O calendário e os elencos estão coerentes; os pontos fracos são a proteção do save, o dinheiro sem limite e o mundo que envelhece. Teste no navegador em andamento; nada corrigido ainda.
+
+## Graves
+
+- [ ] **G1.** Dinheiro infinito, até sem fazer nada: os fãs crescem em porcentagem toda semana, sem teto. Com 8 jogos, chega a trilhões no 4º ano. `src/engine/org.ts:252`, `:275`, `:527`; `mercado.ts:174`
+- [ ] **G2.** Eventos com ingresso em toda partida, sem cansar o público: a "Org em crise" termina o 1º ano com R$ 50 milhões ou mais. `src/engine/marca.ts:100-171`
+- [ ] **G3.** Não nascem jogadores novos: a partir de 2031 não há ninguém com até 20 anos, e quem repõe elenco é sempre brasileiro, até na Coreia. `legado.ts:103-137`, `org.ts:219-226`, `mercado.ts:184-192`
+- [ ] **G4.** Importar um arquivo ruim apaga a carreira boa, e o jogo não abre mais. `src/store.ts:23`, `src/ui/telas/OrgTela.tsx:18-24`
+- [ ] **G5.** O salvamento falha sem avisar: armazenamento cheio, duas abas abertas (a antiga vence) e save estragado. `src/store.ts:11-55`
+- [ ] **G6.** Elenco vazio trava o calendário: quando o último jogador se aposenta, o dia não avança. `match.ts:101`, `:172`, `:218`; `world.ts:165`; `legado.ts:128`
+
+## Médios
+
+- [?] **M1.** Não há demissão nem falência, embora o texto prometa (P1). `org.ts:276`, `:535`
+- [ ] **M2.** A meta da diretoria nunca muda nem é conferida. `org.ts:66`, `:484`
+- [ ] **M3.** As contas não fecham: sede, obras, kits, staff, transferências e empréstimos não entram no resultado da semana.
+- [ ] **M4.** Títulos de split aparecem com o ano errado na ficha. `titulosReais.ts:27`, `comp.ts:133`
+- [?] **M5.** Vagas vazias em times reais (T1, G2, NAVI, Hanwha Life e outros) são preenchidas com jogador inventado (P3). `games.ts:46`
+- [ ] **M6.** A tela fica em branco ao voltar para o perfil de quem se aposentou. `Perfil.tsx:35`
+- [ ] **M7.** Responder mensagem de quem já se aposentou dá erro. `org.ts:371`, `mercado.ts:151`
+- [ ] **M8.** Contraproposta de clube não vence e vale até com a janela fechada. `mercado.ts:115`, `:142`
+- [ ] **M9.** Renovar não tem limite: contrato até 2059. `mercado.ts:216`
+- [ ] **M10.** Prometer chances dá moral sem limite e nunca é cobrado. `Perfil.tsx:152`, `staff.ts:179`
+- [ ] **M11.** Os prêmios anuais não usam os nomes das regras do projeto (Golden Crown, Golden Rifle e outros). `legado.ts:76`
+- [ ] **M12.** "Time do ano" da elite pode ser da segunda divisão. `legado.ts:41`, `:57`
+- [ ] **M13.** Versão para PC: abre duas vezes ao mesmo tempo; a tela inicial não tem "Importar". `desktop/main.cjs`, `Setup.tsx`
+- [ ] **M14.** Travadinha ao salvar: cada ação regrava a carreira inteira. `store.ts:35`
+
+## Leves
+
+- [ ] **L1.** O extra de salário do Rosto da Org entra duas vezes, e o e-mail mostra menos. `mercado.ts:174`, `:178`, `:410`
+- [?] **L2.** Veteranos começam com títulos sorteados, que entram em Lendas e no Hall da Fama (P5). `world.ts:147`, `historiaReal.ts:133`
+- [ ] **L3.** Contrato da comissão técnica nunca vence. `staff.ts:104`
+- [ ] **L4.** Jogar fora da função não tira força. `world.ts:165`
+- [ ] **L5.** A temporada começa um dia mais cedo a cada ano. `sim.ts:16`
+- [ ] **L6.** A barra de espaço avança o dia com janela de proposta aberta. `Shell.tsx:97`
+- [ ] **L7.** Siglas iguais na mesma liga e apelidos inventados repetidos. `world.ts:25`, `:62`
+- [ ] **L8.** Cache antigo do site nunca é limpo. `public/sw.js`
+
+## Sugestões grandes (não serão feitas agora)
+
+- Demissão, falência e ultimato da diretoria, com metas novas por temporada.
+- Vários espaços de save.
+- Custos que crescem junto com a organização.
+- Atualizar o Electron da versão para PC.
+
+## Perguntas para o dono
+
+- **P1.** Quer poder ser demitido ou falir? Fim de jogo ou só punição?
+- **P2.** Os prêmios "Golden" vão para o melhor do mundo ou para o melhor da liga da sua organização?
+- **P3.** Quem ocupa as vagas vazias dos times reais? Pode usar os nomes antigos da base?
+- **P4.** Uma organização gigante pode ficar muito rica no fim, ou deve ter sempre algum aperto?
+- **P5.** Os títulos sorteados dos veteranos devem sair?
