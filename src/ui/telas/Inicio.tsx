@@ -4,7 +4,7 @@ import { GAMES, GameId, logoLigaOutros } from '../../engine/games';
 import { calendario, inicioAno, nomeIntl } from '../../engine/comp';
 import { probSerie } from '../../engine/match';
 import { moeda } from '../../engine/org';
-import { riscos } from '../../engine/diretoria';
+import { confiancaPct, riscos } from '../../engine/diretoria';
 import { anoDe, fmtData, isOrg, jogosDoDia, ligaDoTime, proximosJogosOrg, torneioDaLiga } from '../../engine/sim';
 import { avisoEscalacao, forca, titulares } from '../../engine/world';
 import { janelaAberta, maxElenco } from '../../engine/mercado';
@@ -59,6 +59,9 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
   const [gR, setGR] = useState<GameId>(s.jogos[0]);
   const decisoes = s.inbox.filter(m => m.acoes && !m.resolvida);
   const itens = faixa(s);
+  // a faixa mostra até 7: o último que passou, os que estão rolando e os próximos (nunca menos de 5, se houver)
+  const perto = itens.filter(i => i.dia <= s.dia + 120), agora = perto.findIndex(i => i.atual || i.dia >= s.dia);
+  const naFaixa = perto.slice(Math.min(Math.max(0, (agora < 0 ? perto.length : agora) - 1), Math.max(0, perto.length - 5))).slice(0, 7);
   const proxIntl = itens.find(i => i.dia > s.dia && !i.nome.includes(' S'));
   const g0 = s.jogos[0];
   const t0 = s.teams[s.orgTeams[g0]!];
@@ -96,8 +99,8 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
           <div>{decisoes.length ? <><b>{decisoes.length} decis{decisoes.length > 1 ? 'ões' : 'ão'} pendente{decisoes.length > 1 ? 's' : ''}</b><span>Responda na caixa de <strong>mensagens</strong>.</span></> : <><b>Nada pendente</b><span>Você pode <strong>avançar</strong> para o próximo dia.</span></>}</div>
         </div>
         <div className="faixa-comp">
-          {itens.filter(i => i.dia <= s.dia + 120).slice(0, 7).map((i, k) => (
-            <div key={i.id} style={{ display: 'contents' }}>
+          <div className="fc-lista">{naFaixa.map((i, k) => (
+            <div key={i.id} className="fc-grupo">
               {k > 0 && <span className="fc-dot" />}
               <div className={'fc-item ' + (i.atual ? 'atual' : '')} style={{ '--g': GAMES[i.g].cor } as CSSProperties} onClick={() => i.tor && ir('competicoes', i.tor)} title={i.nome}>
                 <div className="fc-logo">{i.logo ? <img src={i.logo} alt={i.nome} /> : <Trophy size={34} color={GAMES[i.g].cor} />}</div>
@@ -105,7 +108,7 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
                 <small>{i.nome}</small>
               </div>
             </div>
-          ))}
+          ))}</div>
           {proxIntl && <div className="fc-prox"><div><b>{proxIntl.nome}</b><span>{Math.max(1, Math.round((proxIntl.dia - s.dia) / 30))} {Math.round((proxIntl.dia - s.dia) / 30) > 1 ? 'meses' : 'mês'}</span></div></div>}
         </div>
       </div>
@@ -179,7 +182,7 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
               <b>{s.diretoria.meta}</b>
               {(s.diretoria.prazo ?? 0) > anoDe(s.dia) && <small>Prazo: fim de {s.diretoria.prazo}</small>}
               {s.diretoria.ultima && <small>Meta de {s.diretoria.ultima.ano}: {s.diretoria.ultima.ok ? 'cumprida' : 'não cumprida'}</small>}
-              <div className="conf"><span>Confiança</span><Bar v={s.diretoria.confianca} /><b>{Math.round(s.diretoria.confianca)}%</b></div>
+              <div className="conf"><span>Confiança</span><Bar v={confiancaPct(s)} /><b>{confiancaPct(s)}%</b></div>
               <div className="kv"><span>Caixa</span><b className={s.org.caixa < 0 ? 'neg' : ''}>{moeda(s.org.caixa)}</b></div>
             </div>
           </Panel>

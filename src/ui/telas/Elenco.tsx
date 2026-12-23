@@ -55,11 +55,12 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
 
   return (
     <div style={{ '--g': def.cor } as CSSProperties}>
-      <div className="tabs">{s.jogos.map(x => <button key={x} className={x === g ? 'on' : ''} onClick={() => { setG(x); setSel(null); setBase(false); }}>{GAMES[x].nome}</button>)}
-        {ac && <span className="seg base-seg"><button className={!base ? 'on' : ''} onClick={() => setBase(false)}>Principal</button><button className={base ? 'on' : ''} onClick={() => setBase(true)}>Academy</button></span>}</div>
+      <div className="tabs">{s.jogos.map(x => <button key={x} className={x === g ? 'on' : ''} onClick={() => { setG(x); setSel(null); setBase(false); }}>{GAMES[x].nome}</button>)}</div>
       {base && ac && <div className="alerta ok" style={{ marginBottom: 12 }}><b>!</b>A Academy joga a {L.nome} e não pode subir. Abra a ficha de um jovem para promovê-lo ao principal.</div>}
       <section className="sec">
-        <header className="sec-h"><h3><span className="chev">»</span>Informações do time</h3></header>
+        <header className="sec-h"><h3><span className="chev">»</span>Informações do time</h3>
+          {ac && <span className="seg"><button className={!base ? 'on' : ''} onClick={() => setBase(false)}>Principal</button><button className={base ? 'on' : ''} onClick={() => setBase(true)}>Academy</button></span>}
+        </header>
         <div className="team-info">
           <div className="ti-logo"><Crest s={s} team={t} size={92} /></div>
           <div>

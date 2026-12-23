@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { lerCarreira } from '../src/carreira';
 import { camas, moradores } from '../src/engine/academy';
-import { REGRAS_FIM as R, resumoCarreira, riscos, valoresAcordo, vigiaSemanal } from '../src/engine/diretoria';
+import { REGRAS_FIM as R, confiancaPct, resumoCarreira, riscos, valoresAcordo, vigiaSemanal } from '../src/engine/diretoria';
 import { GAMES, GameId, PREMIO_MUNDO, rawLeagues } from '../src/engine/games';
 import { LIMIAR_HALL, pontosCarreira, premiosDoAno } from '../src/engine/legado';
 import { lendas } from '../src/engine/historiaReal';
@@ -41,6 +41,16 @@ describe('demissão', () => {
     s.diretoria.confianca = R.confSalvo; semana(s);
     expect(s.diretoria.ultimato).toBeUndefined(); for (let i = 0; i < 40; i++) semana(s); expect(s.fim).toBeUndefined();
   });
+  it('o número da tela é o mesmo que a regra compara, nos limites de 12%, 25% e 30%', () => {
+    const com = (c: number, ultimato: boolean) => { const s = carreira(); s.org.caixa = -1; s.dia = 700; s.diretoria.confianca = c; if (ultimato) s.diretoria.ultimato = { desde: s.dia - 175, ate: s.dia + 7, lembrou: true }; return s; };
+    for (const [c, salvo] of [[24.4, false], [24.49, false], [24.5, true], [24.7, true], [25, true]] as const) {
+      const s = com(c, true), tela = confiancaPct(s); expect(riscos(s).find(r => r.tipo === 'demissao')!.txt).toContain(`Hoje está em ${tela}%`);
+      semana(s); expect(!s.fim, `${c} aparece como ${tela}%`).toBe(salvo); expect(tela >= R.confSalvo).toBe(salvo);
+      if (s.fim) expect(s.fim.confianca).toBeLessThan(R.confSalvo);
+    }
+    for (const [c, ult] of [[12, true], [12.4, true], [12.5, false], [13, false]] as const) { const s = com(c, false); semana(s); expect(!!s.diretoria.ultimato, String(c)).toBe(ult); expect(confiancaPct(s) <= R.confUltimato).toBe(ult); }
+    for (const [c, av] of [[30, true], [30.4, true], [30.5, false], [31, false]] as const) { const s = com(c, false); expect(riscos(s).some(r => r.tipo === 'demissao'), String(c)).toBe(av); semana(s); expect(avisos(s).includes('demissao-aviso'), String(c)).toBe(av); }
+  });
   it('na primeira temporada não há ultimato', () => {
     const s = carreira(); s.diretoria.confianca = 0;
     for (let i = 0; i < 50; i++) semana(s);
@@ -78,6 +88,13 @@ describe('fim de carreira', () => {
     expect(r.v + r.d).toBe(Object.values(s.matches).filter(m => m.sa != null && [m.a, m.b].includes(s.orgTeams.lol!)).length); expect(r.idolos.length).toBeGreaterThan(0);
     const l = lerCarreira(JSON.stringify(s)); expect('ok' in l && l.ok.fim!.motivo).toBe('demissao');
   });
+});
+
+it('maior caixa de fim de ano: nunca negativo, e vazio para quem quebrou antes de fechar um ano', () => {
+  const s = carreira(3); s.org.caixa = -2e6; s.temporadas = []; expect(resumoCarreira(s).maiorCaixa).toBeNull();
+  const t = (ano: number, caixa: number) => ({ ano, caixa, jogos: {} }) as unknown as NonNullable<State['temporadas']>[number];
+  s.temporadas = [t(2026, -3e5)]; expect(resumoCarreira(s).maiorCaixa).toBeNull();
+  s.temporadas = [t(2026, 8e5), t(2027, 3e5)]; expect(resumoCarreira(s).maiorCaixa).toBe(8e5);
 });
 
 describe('org rica', () => {
@@ -144,6 +161,13 @@ describe('elencos reais', () => {
     for (const g of ['lol', 'valorant'] as GameId[]) {
       const v = new Map<string, string>();
       for (const L of Object.values(rawLeagues(g))) for (const t of [...L.t1, ...L.t2]) for (const p of t.p ?? []) if (p) { const k = String(p[0]).toLowerCase(); expect(v.get(k), `${p[0]}: ${v.get(k)} e ${t.n}`).toBeUndefined(); v.set(k, t.n); }
+    }
+  });
+  it('a mesma pessoa (nome real e país) não está em dois times, em nenhum jogo', () => {
+    const homonimos = ['lingyo']; // Wang Jie de 2008; o Hope, também Wang Jie, é de 2000 (Leaguepedia, 23/12/2026)
+    for (const g of Object.keys(GAMES) as GameId[]) {
+      const v = new Map<string, string>();
+      for (const L of Object.values(rawLeagues(g))) for (const t of [...L.t1, ...L.t2]) for (const p of t.p ?? []) if (p?.[4] && !homonimos.includes(String(p[0]))) { const k = `${String(p[4]).toLowerCase().replace(/[^\p{L}]/gu, '')}/${p[3]}`; expect(v.get(k), `${g}: ${p[4]} em ${v.get(k)} e ${t.n}`).toBeUndefined(); v.set(k, t.n); }
     }
   });
   it('cada vaga preenchida tem fonte e está no time certo', () => {

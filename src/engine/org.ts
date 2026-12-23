@@ -9,7 +9,7 @@ import { CARGOS, cobertura, doCargo, moralSemanal, avisaContratosStaff, DIA_CONT
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
 import { tickMarcaDia, tickMarcaSemana } from './marca';
-import { respostaAcordo, vigiaSemanal } from './diretoria';
+import { confiancaPct, respostaAcordo, vigiaSemanal } from './diretoria';
 import { cobraPromessas, contratosFimDeAno, post, prometerChances, respostaNeg, respostaRenovacao, respostaVenda, tickMercado } from './mercado';
 
 export const CENARIOS: Record<Cenario, { nome: string; resumo: string; caixa: number; meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; detalhes: string[] }> = {
@@ -564,12 +564,12 @@ export function confereMeta(s: State) {
     : D.metaId === 'mundo' || (exigente && s.org.cenario === 'investidor') ? 'titulo' : 'playoffs';
   D.meta = METAS[D.metaId]; D.prazo = ano + 1;
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: ok ? 'Meta cumprida' : 'Meta não cumprida',
-    corpo: `Meta de ${ano}: ${feita.toLowerCase()}. ${ok ? 'Cumprida, parabéns.' : 'Não chegamos lá.'} Confiança da diretoria: ${Math.round(D.confianca)}% (${dc > 0 ? '+' : ''}${dc}).\n\nMeta para ${ano + 1}: ${D.meta.toLowerCase()}.` });
+    corpo: `Meta de ${ano}: ${feita.toLowerCase()}. ${ok ? 'Cumprida, parabéns.' : 'Não chegamos lá.'} Confiança da diretoria: ${confiancaPct(s)}% (${dc > 0 ? '+' : ''}${dc}).\n\nMeta para ${ano + 1}: ${D.meta.toLowerCase()}.` });
 }
 
 function novaTemporada(s: State) {
   const ano = anoDe(s.dia);
-  msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: `Temporada ${ano}`, corpo: `Começa a temporada ${ano}. Meta: ${s.diretoria.meta.toLowerCase()}. Confiança atual da diretoria: ${Math.round(s.diretoria.confianca)}%.` });
+  msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: `Temporada ${ano}`, corpo: `Começa a temporada ${ano}. Meta: ${s.diretoria.meta.toLowerCase()}. Confiança atual da diretoria: ${confiancaPct(s)}%.` });
 }
 
 const PREMIO: Record<string, number> = { split: 200000, d2: 50000, acesso: 0, fs: 500000, msi: 2000000, ewc: 1500000, worlds: 4000000, intlA: 800000, intlB: 2000000 };
@@ -623,7 +623,7 @@ export function aoFimTorneioOrg(s: State, tor: Torneio) {
   s.diretoria.confianca = clamp(s.diretoria.confianca + dc, 0, 100);
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', game: g,
     titulo: fase === 'CAMPEÃ' ? `🏆 ${s.org.nome} CAMPEÃ do ${tor.nome}!` : `${GAMES[g].curto}: ${tor.nome} encerrado`,
-    corpo: `${tor.nome}: ${fase === 'CAMPEÃ' ? 'campeã' : fase.toLowerCase()}.${premio ? `\nPremiação: ${moeda(premio)}.` : ''}\n\nConfiança da diretoria: ${Math.round(s.diretoria.confianca)}% (${dc >= 0 ? '+' : ''}${String(dc).replace('.', ',')}).`, dados: { tor: tor.id, fase, premio, rep, dc } });
+    corpo: `${tor.nome}: ${fase === 'CAMPEÃ' ? 'campeã' : fase.toLowerCase()}.${premio ? `\nPremiação: ${moeda(premio)}.` : ''}\n\nConfiança da diretoria: ${confiancaPct(s)}% (${dc >= 0 ? '+' : ''}${String(dc).replace('.', ',')}).`, dados: { tor: tor.id, fase, premio, rep, dc } });
 }
 
 /** CEO intervém: troca titular e reserva */

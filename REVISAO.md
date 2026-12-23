@@ -84,6 +84,18 @@ Bandeiras novas: pacote flag-icons (licença MIT).
 
 Não testado: venda concluída, eventos com ingresso na tela, lotes da loja, empréstimos, envio de logo, versão .exe e outros navegadores.
 
+### Teste das decisões do dono (23/12/2026)
+
+- [x] **N21.** Demitido com "25%" na tela quando a regra pedia 25%. A tela arredondava e a regra usava decimais. Agora as duas usam o mesmo número, em 12%, 25% e 30%.
+- [x] **N22.** Wild Rift: "Y1ze" e "Yize" eram a mesma pessoa em dois times. Ficou só na Thunder Gaming (Liquipedia). A vaga na Xing Ou Wan é de um jogador inventado.
+- [x] **N23.** VALORANT: DetonatioN FocusMe e Rex Regum Qeon atualizados pelo vlr.gg. O xavi8k saiu da Global Esports.
+- [x] **N24.** Com 8 jogos em 1440, o botão Academy sumia. Foi para o cabeçalho "Informações do time".
+- [x] **N25.** Tela final mostrava "maior caixa de fim de ano" negativo. Sem ano fechado no azul, mostra "Nenhum fim de ano no azul".
+- [x] **N26.** Sede em 1440: a dica "Arraste para girar" encostava no nome do prédio. Foi para baixo, acima dos botões.
+- [x] **N27.** Início em 1440: a faixa de campeonatos escondia o próximo torneio. Agora mostra só os logos que cabem inteiros, a partir dos que estão rolando.
+- [ ] **N28.** VALORANT: o vlr.gg não confirma tex e Verno (MIBR), koalanoob e nerve (FURIA) nem chloric (Natus Vincere). Ficaram como estavam.
+- [ ] **N29.** Wild Rift: a Liquipedia diz que o Yezi saiu da Thunder Gaming em 02/12/2025. LoL: a Leaguepedia põe o lingyo na Bilibili Gaming; no jogo está na LGD Youth.
+
 ## Sugestões grandes (não serão feitas agora)
 
 - Vários espaços de save.

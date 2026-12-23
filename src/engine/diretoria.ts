@@ -20,6 +20,9 @@ export const REGRAS_FIM = {
 };
 const R = REGRAS_FIM;
 
+/** a confiança como aparece na tela. As regras comparam este mesmo número: quem vê 25% tem 25% */
+export const confiancaPct = (s: State) => Math.round(s.diretoria.confianca);
+
 const aviso = (s: State, m: Pick<Msg, 'titulo' | 'corpo' | 'cat'> & { de: string; cargo: string; tipo: string }) =>
   msg(s, { de: m.de, cargo: m.cargo, cat: m.cat, titulo: m.titulo, corpo: m.corpo, acoes: [{ id: 'ciente', txt: 'Entendi', tipo: 'bom' }], dados: { ultimato: m.tipo } });
 const CONSELHO = { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria' as const };
@@ -36,9 +39,9 @@ export function riscos(s: State): Risco[] {
       txt: s.org.caixa < 0 ? `Caixa no vermelho há ${v.sem} semana${v.sem > 1 ? 's' : ''}. Com mais ${falta} assim, a organização quebra.` : `Caixa positivo de novo. Faltam ${R.semLimpar - v.bom} semana${R.semLimpar - v.bom > 1 ? 's' : ''} assim para sair do risco.` });
   }
   if (D.ultimato) out.push({ tipo: 'demissao', grave: true, semanas: semanas(D.ultimato.ate - s.dia), titulo: 'Seu cargo está em jogo',
-    txt: `A confiança precisa chegar a ${R.confSalvo}% até ${fmtData(D.ultimato.ate, false)}. Hoje está em ${Math.round(D.confianca)}%.` });
-  else if (D.confianca <= R.confAviso) out.push({ tipo: 'demissao', grave: false, semanas: null, titulo: 'Diretoria insatisfeita',
-    txt: `Confiança em ${Math.round(D.confianca)}%. Se cair para ${R.confUltimato}% ou menos, vem um ultimato.` });
+    txt: `A confiança precisa chegar a ${R.confSalvo}% até ${fmtData(D.ultimato.ate, false)}. Hoje está em ${confiancaPct(s)}%.` });
+  else if (confiancaPct(s) <= R.confAviso) out.push({ tipo: 'demissao', grave: false, semanas: null, titulo: 'Diretoria insatisfeita',
+    txt: `Confiança em ${confiancaPct(s)}%. Se cair para ${R.confUltimato}% ou menos, vem um ultimato.` });
   return out;
 }
 
@@ -62,26 +65,26 @@ function contasDoMes(s: State) {
 function vigiaConfianca(s: State) {
   const D = s.diretoria;
   if (D.ultimato) {
-    if (D.confianca >= R.confSalvo) {
+    if (confiancaPct(s) >= R.confSalvo) {
       delete D.ultimato; D.avisado = true;
-      msg(s, { ...CONSELHO, titulo: 'Ultimato retirado', corpo: `A confiança voltou para ${Math.round(D.confianca)}%. Seu cargo está garantido por enquanto. Continue assim.` });
+      msg(s, { ...CONSELHO, titulo: 'Ultimato retirado', corpo: `A confiança voltou para ${confiancaPct(s)}%. Seu cargo está garantido por enquanto. Continue assim.` });
     } else if (s.dia >= D.ultimato.ate) encerra(s, 'demissao');
     else if (!D.ultimato.lembrou && D.ultimato.ate - s.dia <= R.semLembrete * 7) {
       D.ultimato.lembrou = true;
       aviso(s, { ...CONSELHO, tipo: 'demissao-lembrete', titulo: `Último aviso: ${semanas(D.ultimato.ate - s.dia)} semanas para reagir`,
-        corpo: `O prazo do ultimato termina em ${fmtData(D.ultimato.ate)}. A confiança está em ${Math.round(D.confianca)}% e precisa chegar a ${R.confSalvo}%.\n\nSe não chegar, você será demitido e a carreira termina.\n\n${COMO_SUBIR}` });
+        corpo: `O prazo do ultimato termina em ${fmtData(D.ultimato.ate)}. A confiança está em ${confiancaPct(s)}% e precisa chegar a ${R.confSalvo}%.\n\nSe não chegar, você será demitido e a carreira termina.\n\n${COMO_SUBIR}` });
     }
     return;
   }
-  if (D.confianca >= R.confAviso + 10) { delete D.avisado; return; }
-  if (D.confianca <= R.confUltimato && s.dia >= R.carencia) {
+  if (confiancaPct(s) >= R.confAviso + 10) { delete D.avisado; return; }
+  if (confiancaPct(s) <= R.confUltimato && s.dia >= R.carencia) {
     D.ultimato = { desde: s.dia, ate: s.dia + R.semUltimato * 7 }; D.avisado = true;
     aviso(s, { ...CONSELHO, tipo: 'demissao', titulo: 'Ultimato da diretoria',
-      corpo: `A confiança caiu para ${Math.round(D.confianca)}%. Você tem ${R.semUltimato} semanas, até ${fmtData(D.ultimato.ate)}, para levar a confiança a ${R.confSalvo}%.\n\nSe não conseguir, será demitido e a carreira termina.\n\n${COMO_SUBIR}` });
-  } else if (D.confianca <= R.confAviso && !D.avisado) {
+      corpo: `A confiança caiu para ${confiancaPct(s)}%. Você tem ${R.semUltimato} semanas, até ${fmtData(D.ultimato.ate)}, para levar a confiança a ${R.confSalvo}%.\n\nSe não conseguir, será demitido e a carreira termina.\n\n${COMO_SUBIR}` });
+  } else if (confiancaPct(s) <= R.confAviso && !D.avisado) {
     D.avisado = true;
     aviso(s, { ...CONSELHO, tipo: 'demissao-aviso', titulo: 'A diretoria está insatisfeita',
-      corpo: `A confiança caiu para ${Math.round(D.confianca)}%. Ainda não há prazo, mas se chegar a ${R.confUltimato}% ou menos daremos um ultimato${s.dia < R.carencia ? ' depois da primeira temporada' : ''}.\n\n${COMO_SUBIR}` });
+      corpo: `A confiança caiu para ${confiancaPct(s)}%. Ainda não há prazo, mas se chegar a ${R.confUltimato}% ou menos daremos um ultimato${s.dia < R.carencia ? ' depois da primeira temporada' : ''}.\n\n${COMO_SUBIR}` });
   }
 }
 
@@ -131,13 +134,13 @@ export function respostaAcordo(s: State, acao: string): string {
 
 /** acabou: o mundo fica guardado para a tela de resumo */
 export function encerra(s: State, motivo: 'demissao' | 'falencia') {
-  s.fim = { motivo, dia: s.dia, caixa: s.org.caixa, confianca: Math.round(s.diretoria.confianca) };
+  s.fim = { motivo, dia: s.dia, caixa: s.org.caixa, confianca: confiancaPct(s) };
   s.fase = 'fim';
 }
 
 export interface ResumoCarreira {
   temporadas: number; v: number; d: number; titulos: { ano: number; nome: string; game: State['jogos'][number]; elite: boolean }[]; vices: number;
-  premios: { ano: number; nick: string; txt: string }[]; maiorCaixa: number; idolos: { pid: string; nick: string; game: State['jogos'][number]; titulos: number; anos: number }[];
+  premios: { ano: number; nick: string; txt: string }[]; maiorCaixa: number | null; idolos: { pid: string; nick: string; game: State['jogos'][number]; titulos: number; anos: number }[];
 }
 /** trajetória do CEO, para a tela final */
 export function resumoCarreira(s: State): ResumoCarreira {
@@ -153,11 +156,12 @@ export function resumoCarreira(s: State): ResumoCarreira {
     ...Object.values(s.players).map(p => ({ pid: p.id, nick: p.nick, game: p.game, titulos: p.titulosOrg ?? 0, anos: p.orgAnos ?? 0 })),
     ...(s.hall ?? []).filter(h => !s.players[h.pid]).map(h => ({ pid: h.pid, nick: h.nick, game: h.game, titulos: h.titulosOrg, anos: h.orgAnos })),
   ].filter(x => x.titulos || x.anos);
+  const azul = (s.temporadas ?? []).map(t => t.caixa).filter(c => c > 0); // só anos fechados com caixa positivo
   return {
     temporadas: anoDe(s.dia) - anoDe(0) + 1, v, d,
     titulos: s.hist.filter(h => ehDaOrg(s, h)).map(h => ({ ano: h.ano, nome: h.nome, game: h.game, elite: h.kind !== 'd2' })),
     vices: s.hist.filter(h => ehDaOrg(s, h, 'vice')).length,
-    premios, maiorCaixa: Math.max(s.org.caixa, ...(s.temporadas ?? []).map(t => t.caixa)),
+    premios, maiorCaixa: azul.length ? Math.max(...azul) : null,
     idolos: gente.sort((a, b) => b.titulos - a.titulos || b.anos - a.anos).slice(0, 5),
   };
 }

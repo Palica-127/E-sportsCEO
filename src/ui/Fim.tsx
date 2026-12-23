@@ -35,7 +35,7 @@ export function Fim() {
           {kpi(elite, 'da elite ou internacionais')}
           {kpi(`${r.v}V ${r.d}D`, `${r.v + r.d ? Math.round(100 * r.v / (r.v + r.d)) : 0}% de vitórias`)}
           {kpi(r.premios.length, 'prêmios individuais')}
-          {kpi(moeda(r.maiorCaixa), 'maior caixa de fim de ano')}
+          {r.maiorCaixa == null ? kpi('Nenhum', 'fim de ano no azul') : kpi(moeda(r.maiorCaixa), 'maior caixa de fim de ano')}
         </div>
         <div className="fim-cols">
           <Panel title="Temporadas">
