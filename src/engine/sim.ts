@@ -6,7 +6,7 @@ import { GAMES, GameId } from './games';
 import { clamp, ri } from './rng';
 import type { Match, State, Torneio } from './types';
 import { simulaSerie } from './match';
-import { escalarAuto, salario } from './world';
+import { completaElenco, escalarAuto, salario, titulares } from './world';
 import { aoFimTorneioOrg, aoClassificarOrg, tickOrg, msg } from './org';
 import { contratosFimDeAno, post } from './mercado';
 import { FIM_TEMPORADA, Ganchos, LinhaRR, anoDe, avancaTorneio, calendario, criaAcesso, criaIntl, criaSplit, iniciaTorneio, inicioAno, tabelaRR } from './comp';
@@ -167,7 +167,7 @@ function simulaDia(s: State, dia: number, comDetalhe: boolean) {
     if (m.sa != null) continue;
     const daOrg = isOrg(s, m.a) || isOrg(s, m.b);
     if (daOrg && !comDetalhe) continue;
-    for (const id of [m.a, m.b]) { const t = s.teams[id]; if (!t.org || !t.manual) escalarAuto(s, t); }
+    for (const id of [m.a, m.b]) { const t = s.teams[id]; if (!t.org && titulares(s, t).length < GAMES[t.game].roles.length) completaElenco(s, t); else if (!t.org || !t.manual) escalarAuto(s, t); }
     simulaSerie(s, m, daOrg);
     const ac = s.teams[m.a].acad ? m.a : s.teams[m.b].acad ? m.b : null;
     if (ac) {

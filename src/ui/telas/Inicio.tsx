@@ -5,7 +5,7 @@ import { calendario, inicioAno, nomeIntl } from '../../engine/comp';
 import { probSerie } from '../../engine/match';
 import { moeda } from '../../engine/org';
 import { anoDe, fmtData, isOrg, jogosDoDia, ligaDoTime, proximosJogosOrg, torneioDaLiga } from '../../engine/sim';
-import { forca, titulares } from '../../engine/world';
+import { avisoEscalacao, forca, titulares } from '../../engine/world';
 import { janelaAberta, maxElenco } from '../../engine/mercado';
 import { useGame } from '../../store';
 import { Alerta, Bar, Crest, Panel, RetratoJogador, pct, NomeTime } from '../common';
@@ -48,12 +48,12 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
   const alertas: { tipo: 'ok' | 'meh' | 'bad'; el: ReactElement }[] = [];
   for (const g of s.jogos) {
     const t = s.teams[s.orgTeams[g]!];
-    const nR = GAMES[g].roles.length;
-    if (t.elenco.length < nR) alertas.push({ tipo: 'bad', el: <>Menos de <strong>{nR} jogadores</strong> no {GAMES[g].curto}!</> });
-    const tristes = t.elenco.map(id => s.players[id]).filter(p => p.moral < 45).length;
+    const falta = avisoEscalacao(s, t);
+    if (falta) alertas.push({ tipo: 'bad', el: <><strong>{GAMES[g].curto}:</strong> {falta}</> });
+    const tristes = t.elenco.map(id => s.players[id]).filter(p => p && p.moral < 45).length;
     if (tristes) alertas.push({ tipo: 'meh', el: <><strong>{tristes} jogador{tristes > 1 ? 'es' : ''}</strong> insatisfeito{tristes > 1 ? 's' : ''} no {GAMES[g].curto}.</> });
   }
-  const promessas = s.jogos.flatMap(g => s.teams[s.orgTeams[g]!].elenco).filter(id => (s.players[id].prometido ?? 0) > s.dia).length;
+  const promessas = s.jogos.flatMap(g => s.teams[s.orgTeams[g]!].elenco).filter(id => (s.players[id]?.prometido ?? 0) > s.dia).length;
   if (promessas) alertas.push({ tipo: 'meh', el: <>Há <strong>promessas</strong> pendentes para cumprir.</> });
   if (s.org.caixa < 0) alertas.push({ tipo: 'bad', el: <>Caixa <strong>negativo</strong>: a diretoria está de olho.</> });
   const obras = Object.values(s.sede.comodos).filter(c => c?.obraAte && c.obraAte > s.dia).length;
@@ -100,7 +100,7 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
               {tit0.map(p => <button key={p.id} onClick={() => ir('perfil', p.id)} title={p.nick}><RetratoJogador s={s} p={p} size={72} /></button>)}
               {Array.from({ length: Math.max(0, GAMES[g0].roles.length - tit0.length) }, (_, i) => <span key={i} className="vago">+</span>)}
             </div>
-            {tit0.every(p => p.moral >= 50 && p.forma > -1)
+            {tit0.length > 0 && tit0.every(p => p.moral >= 50 && p.forma > -1)
               ? <Alerta tipo="ok">Todos os jogadores estão em <strong>boa condição</strong>!</Alerta>
               : <Alerta tipo="meh">Alguns titulares estão com <strong>forma ou moral</strong> baixa.</Alerta>}
             <div className="kv"><span>Elenco</span><b>{s.jogos.map(g => `${GAMES[g].curto} ${s.teams[s.orgTeams[g]!].elenco.length}/${maxElenco(g)}`).join(' · ')}</b></div>

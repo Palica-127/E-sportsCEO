@@ -4,7 +4,7 @@ import { GAMES, GameId } from '../../engine/games';
 import { trocar, voltarAuto } from '../../engine/org';
 import { ligaDoTime } from '../../engine/sim';
 import type { Player } from '../../engine/types';
-import { estrelas, forca } from '../../engine/world';
+import { avisoEscalacao, estrelas, forca, problemasEscalacao } from '../../engine/world';
 import { maxElenco } from '../../engine/mercado';
 import { tecnicoDe } from '../../engine/staff';
 import { act, useGame } from '../../store';
@@ -23,7 +23,8 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
   const def = GAMES[g];
   const nR = def.roles.length;
   const L = ligaDoTime(s, t.id);
-  const ps = t.elenco.map(id => s.players[id]);
+  const ps = t.elenco.map(id => s.players[id]).filter(Boolean);
+  const improv = new Set(problemasEscalacao(s, t).fora.map(p => p.id)), aviso = avisoEscalacao(s, t);
   const tit = ps.slice(0, nR), res = ps.slice(nR);
   const f = forca(s, t);
   const fisico = Math.round(Math.min(100, Math.max(0, 70 + tit.reduce((a, p) => a + p.forma, 0) / Math.max(1, tit.length) * 10)));
@@ -44,6 +45,7 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
         <div className="pc-meta"><Flag nat={p.nat} /><Forma v={p.forma} /></div>
       </div>
       {s.rosto[g] === p.id && <span className="chip2 meh pc-rosto">Rosto da Org</span>}
+      {improv.has(p.id) && <span className="chip2 bad pc-rosto">Improvisado</span>}
       <div className="pc-img"><RetratoJogador s={s} p={p} size={i < nR ? 138 : 100} /></div>
       <div className="pc-n"><b>{p.nick}</b><small>{def.roleNomes[p.role]}</small></div>
       <div className="pc-c"><Chips p={p} titular={i < nR} /></div>
@@ -61,7 +63,7 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
         <div className="team-info">
           <div className="ti-logo"><Crest s={s} team={t} size={92} /></div>
           <div>
-            <h2>{t.nome} <small>#{rank} no ranking mundial · {L.nome}</small></h2>
+            <h2>{t.nome} <small>{rank ? `#${rank} no ranking mundial · ` : ''}{L.nome}</small></h2>
             <Estrelas v={Math.max(0.5, Math.min(5, (f - 62) / 5))} size={22} />
             <div className="mut" style={{ marginTop: 6 }}>Técnico: <b style={{ color: '#fff' }}>{tecnicoDe(s, g)?.nome ?? 'sem técnico'}</b> · Força {f.toFixed(1)}</div>
           </div>
@@ -81,7 +83,8 @@ export function Elenco({ jogo, ir }: { jogo?: string; ir: (t: Tela, a?: string) 
             <button className={'btn sm ' + (modo ? 'primary' : '')} onClick={() => { setModo(!modo); setSel(null); }}><ArrowLeftRight size={15} /> {modo ? 'Concluir trocas' : 'Trocar posições'}</button>
           </div>
         </header>
-        {modo && <p className="mut">Clique em dois jogadores para trocar de lugar. Isso coloca a escalação no manual.</p>}
+        {modo && <p className="mut">Clique em dois jogadores para trocar de lugar. Quem joga fora da própria função rende menos. Isso coloca a escalação no manual.</p>}
+        {aviso && <div className="alerta bad"><b>!</b><span>{aviso} <button className="link" onClick={() => ir('mercado')}>Procurar jogadores ›</button></span></div>}
         <div className="cards">{tit.map((p, i) => <Card key={p.id} p={p} i={i} />)}</div>
       </section>
       <section className="sec" style={{ marginTop: 22 }}>

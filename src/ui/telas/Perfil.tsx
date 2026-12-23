@@ -28,13 +28,37 @@ function reputacao(ovr: number, idade: number, pot: number) {
 
 export function Perfil({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => void }) {
   const s = useGame()!;
+  return s.players[pid] ? <PerfilAtivo pid={pid} ir={ir} /> : <Aposentado pid={pid} />;
+}
+
+/** quem já parou não existe mais no mundo; o que sobra é o registro do Hall ou das lendas da org */
+function Aposentado({ pid }: { pid: string }) {
+  const s = useGame()!;
+  const e = s.hall?.find(x => x.pid === pid);
+  if (!e) return <Panel ico="trofeu" title="Fora de atividade"><p>Esse jogador já se aposentou e não está mais no jogo.</p></Panel>;
+  return (
+    <Panel ico="trofeu" title={`${e.nick}: aposentado`}>
+      <div className="kv-tab">
+        <div className="kv"><span>Jogo e função</span><b>{GAMES[e.game].nome} · {GAMES[e.game].roleNomes[e.role]}</b></div>
+        <div className="kv"><span>Parou em</span><b>{e.ano}, aos {e.idade} anos</b></div>
+        <div className="kv"><span>Último time</span><b>{e.ultimoTime}</b></div>
+        <div className="kv"><span>Títulos</span><b>{e.titulos}{e.titulosOrg ? ` (${e.titulosOrg} pela sua org)` : ''}</b></div>
+        <div className="kv"><span>Partidas e MVPs</span><b>{e.jogos} partidas, {e.mvps} MVPs</b></div>
+        <div className="kv"><span>Melhor nota</span><b>{e.pico}</b></div>
+        {e.premios.length > 0 && <div className="kv"><span>Prêmios</span><b>{e.premios.join(', ')}</b></div>}
+      </div>
+    </Panel>
+  );
+}
+
+function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => void }) {
+  const s = useGame()!;
   const p = s.players[pid];
   const [aba, setAba] = useState<'attr' | 'titulos' | 'contrato' | 'carreira' | 'cmp'>('attr');
   const [msg, setMsg] = useState('');
   const [prop, setProp] = useState(false);
   const [rsal, setRsal] = useState(() => pedidoSalario(s, p));
   const [ranos, setRanos] = useState(2);
-  if (!p) return <p className="mut">Jogador não encontrado.</p>;
   const t = s.teams[p.teamId ?? ''];
   const meu = !!t?.org;
   const g = p.game, def = GAMES[g];

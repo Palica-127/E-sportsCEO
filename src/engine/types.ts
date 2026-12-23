@@ -67,6 +67,7 @@ export interface Neg {
   resp: number; // dia da resposta
   pedido?: number; // contraproposta do clube (taxa) ou do jogador (salário)
   rival?: string; // time rival na disputa
+  time?: string | null; // clube do jogador quando a conversa começou
   rosto?: boolean;
   msg?: string;
 }
@@ -138,6 +139,7 @@ export interface Match {
   sb?: number;
   mvp?: string;
   det?: MapDet[];
+  wo?: boolean; // um dos times não tinha ninguém para jogar
 }
 
 export type SpecId = 'de6' | 'de8' | 'de4' | 'se4' | 'ko8' | 'gsl4' | 'bo';

@@ -5,7 +5,7 @@ import { notaVista } from '../engine/mercado';
 import { fmtData, isOrg, jogosDoTorneio } from '../engine/sim';
 import { tecnicoDe } from '../engine/staff';
 import type { Match, Player, State, Team } from '../engine/types';
-import { forca, titulares } from '../engine/world';
+import { avisoEscalacao, forca, titulares } from '../engine/world';
 import { Crest, Flag, RetratoJogador, Ult, pct } from './common';
 import { nomeFase } from './Resumo';
 
@@ -64,10 +64,10 @@ function lado(s: State, m: Match, t: Team): LadoDados {
     }
   }
   const g = GAMES[t.game];
-  const jog = ts.map((p, i) => {
+  const jog = ts.map(p => {
     const r = st[p.id];
     const kda = !r ? '—' : g.placar === 'moba' ? ((r.k + r.a) / Math.max(1, r.d)).toFixed(1) : (r.k / Math.max(1, r.d)).toFixed(2);
-    return { id: p.id, role: g.roles[i] ?? '', nota: ve(p).txt, forma: p.forma, moral: p.moral, kda, media: r ? (r.nota / r.n).toFixed(1) : '—', mvps: p.mvps };
+    return { id: p.id, role: g.roles[p.role] ?? '', nota: ve(p).txt, forma: p.forma, moral: p.moral, kda, media: r ? (r.nota / r.n).toFixed(1) : '—', mvps: p.mvps };
   });
   const tec = t.org ? tecnicoDe(s, t.game)?.nome ?? null : null;
   return { rank, media, camp, ult, seq, tec, jog };
@@ -85,6 +85,7 @@ export function preDados(s: State, m: Match): PreDados {
 }
 
 const seta = (f: number) => (f >= 1.5 ? '▲▲' : f >= 0.5 ? '▲' : f <= -1.5 ? '▼▼' : f <= -0.5 ? '▼' : '●');
+const noRank = (r: number) => (r ? `#${r} no ranking` : 'fora do ranking'); // times da Challengers não entram no ranking mundial
 const clsF = (f: number) => (f >= 0.5 ? 'up' : f <= -0.5 ? 'down' : 'eq');
 
 export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: {
@@ -98,6 +99,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
     return <div className="pj-cmp"><b className={melhor === 'a' ? 'best' : ''}>{va}</b><span>{rot}</span><b className={melhor === 'b' ? 'best' : ''}>{vb}</b></div>;
   };
   const tor = s.torneios[m.tor];
+  const aviso = avisoEscalacao(s, meuA ? A : B);
   const fav = d.pa >= 0.5 ? A : B;
   return (
     <div className="pj" style={{ '--g': g.cor, '--ca': A.cor, '--cb': B.cor } as CSSProperties}>
@@ -108,8 +110,9 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
         {total > 1 && <span className="pj-n">Partida {n} de {total}</span>}
       </div>
 
+      {aviso && <div className="alerta bad" role="alert"><b>!</b><span>{aviso}</span></div>}
       <div className="pj-board">
-        <div className="pj-team"><Crest link={false} s={s} team={A} size={88} /><b>{A.nome}</b><small>#{d.ta.rank} no ranking · {d.ta.camp.v}V {d.ta.camp.d}D</small>{meuA && <em>SUA ORG</em>}</div>
+        <div className="pj-team"><Crest link={false} s={s} team={A} size={88} /><b>{A.nome}</b><small>{noRank(d.ta.rank)} · {d.ta.camp.v}V {d.ta.camp.d}D</small>{meuA && <em>SUA ORG</em>}</div>
         <div className="pj-mid">
           <div className="pj-pct"><b>{d.pa > 0.995 ? ">99%" : d.pa < 0.005 ? "<1%" : pct(d.pa)}</b><span>chance de vitória</span><b>{d.pa < 0.005 ? ">99%" : d.pa > 0.995 ? "<1%" : pct(1 - d.pa)}</b></div>
           <div className="pj-bar"><i style={{ width: d.pa * 100 + '%' }} /></div>
@@ -119,7 +122,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
           </div>
           <small className="mut">Favorito: <b>{fav.nome}</b>{Math.abs(d.pa - 0.5) < 0.07 ? ' (jogo equilibrado)' : ''}</small>
         </div>
-        <div className="pj-team"><Crest link={false} s={s} team={B} size={88} /><b>{B.nome}</b><small>#{d.tb.rank} no ranking · {d.tb.camp.v}V {d.tb.camp.d}D</small>{!meuA && isOrg(s, m.b) && <em>SUA ORG</em>}</div>
+        <div className="pj-team"><Crest link={false} s={s} team={B} size={88} /><b>{B.nome}</b><small>{noRank(d.tb.rank)} · {d.tb.camp.v}V {d.tb.camp.d}D</small>{!meuA && isOrg(s, m.b) && <em>SUA ORG</em>}</div>
       </div>
 
       <div className="pj-grid">
@@ -129,7 +132,7 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
           {linha('Nota média dos titulares', d.ta.media ? d.ta.media.toFixed(1) : '?', d.tb.media ? d.tb.media.toFixed(1) : '?', d.ta.media || undefined, d.tb.media || undefined)}
           {linha('Campanha no torneio', `${d.ta.camp.v}–${d.ta.camp.d}`, `${d.tb.camp.v}–${d.tb.camp.d}`, d.ta.camp.v - d.ta.camp.d, d.tb.camp.v - d.tb.camp.d)}
           {linha('Mapas', `${d.ta.camp.mv}–${d.ta.camp.md}`, `${d.tb.camp.mv}–${d.tb.camp.md}`, d.ta.camp.mv - d.ta.camp.md, d.tb.camp.mv - d.tb.camp.md)}
-          {linha('Ranking mundial', `#${d.ta.rank}`, `#${d.tb.rank}`, -d.ta.rank, -d.tb.rank)}
+          {linha('Ranking mundial', d.ta.rank ? `#${d.ta.rank}` : 'Fora', d.tb.rank ? `#${d.tb.rank}` : 'Fora', d.ta.rank && d.tb.rank ? -d.ta.rank : undefined, -d.tb.rank)}
           <div className="pj-cmp"><Ult r={d.ta.ult} /><span>Últimos 5</span><Ult r={d.tb.ult} /></div>
           <div className="pj-cmp small"><b>{d.ta.seq || '—'}</b><span>Sequência</span><b>{d.tb.seq || '—'}</b></div>
         </section>

@@ -1,5 +1,5 @@
 // Montagem do mundo: times, jogadores e ligas a partir dos dados reais.
-import { GAMES, GameId, rawLeagues, RawTeam } from './games';
+import { GAMES, GAME_IDS, GameId, rawLeagues, RawTeam } from './games';
 import { HasSeed, hashStr, pick, ri, rnd, clamp, weighted } from './rng';
 import type { League, Player, State, Team, Traco } from './types';
 import LOLX from '../data/lolx.json';
@@ -71,6 +71,23 @@ export function geraNick(s: HasSeed, cc: string): string {
   return n.slice(0, Math.max(3, Math.ceil(n.length * 0.6))).toUpperCase();
 }
 
+// nicks reais das nossas próprias listas: um jogador inventado nunca recebe um deles
+let reais: Set<string> | null = null;
+function nicksReais(): Set<string> {
+  if (!reais) {
+    reais = new Set();
+    for (const g of GAME_IDS) for (const L of Object.values(rawLeagues(g))) for (const t of [...L.t1, ...L.t2]) for (const p of t.p ?? []) if (p) reais.add(String(p[0]).toLowerCase());
+  }
+  return reais;
+}
+/** nick inventado que ninguém usa nesse jogo (nem gente em atividade, nem do Hall, nem jogador real) */
+export function nickNovo(s: State, g: GameId, cc: string): string {
+  const livre = (n: string) => { const k = n.toLowerCase(); return !nicksReais().has(k) && !Object.values(s.players).some(p => p.game === g && p.nick.toLowerCase() === k) && !s.hall?.some(h => h.game === g && h.nick.toLowerCase() === k); };
+  let n = '';
+  for (let i = 0; i < 12; i++) { n = geraNick(s, cc); if (livre(n)) return n; }
+  for (let i = 2; ; i++) if (livre(n + i)) return n + i;
+}
+
 export function novoId(s: State, pre: string): string {
   return pre + (s.nextId++).toString(36);
 }
@@ -80,7 +97,7 @@ export function criaJogador(s: State, o: Partial<Player> & { game: GameId; role:
   const pot = o.pot ?? clamp(Math.round(o.ovr + Math.max(0, 25 - idade) * (0.6 + rnd(s) * 1.4)), o.ovr, 97);
   const p: Player = {
     id: novoId(s, 'p'), nick: o.nick, game: o.game, role: o.role, ovr: o.ovr, pot, idade,
-    nat: o.nat ?? null, teamId: o.teamId ?? null, sal: o.sal ?? salario(o.ovr), contrato: o.contrato ?? 2028 + ri(s, 0, 1),
+    nat: o.nat ?? null, teamId: o.teamId ?? null, sal: o.sal ?? salario(o.ovr), contrato: o.contrato ?? 2028 + Math.floor(s.dia / 364) + ri(s, 0, 1),
     forma: 0, moral: ri(s, 58, 74), traco: o.traco ?? pick(s, TRACOS), real: o.real ?? false, jogos: 0, mvps: 0,
     ...(o.nome ? { nome: o.nome } : {}),
   };
@@ -112,7 +129,7 @@ function criaTime(s: State, g: GameId, region: string, tier: 1 | 2, raw: RawTeam
       p = criaJogador(s, { game: g, role: r, ovr, nick: String(rp[0]), idade: rp[2] ? Number(rp[2]) : undefined, nat: natDe(rp[3], String(rp[0]), g), teamId: t.id, real: true, ...(rp[4] ? { nome: String(rp[4]) } : {}) });
     } else {
       const cc = sorteiaPais(s, cl);
-      p = criaJogador(s, { game: g, role: r, ovr: tier === 1 ? ri(s, 70, 76) : ri(s, 63, 71), nick: geraNick(s, cc), nat: cc.toLowerCase(), teamId: t.id });
+      p = criaJogador(s, { game: g, role: r, ovr: tier === 1 ? ri(s, 70, 76) : ri(s, 63, 71), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), teamId: t.id });
     }
     t.elenco.push(p.id);
   }
@@ -120,7 +137,7 @@ function criaTime(s: State, g: GameId, region: string, tier: 1 | 2, raw: RawTeam
   for (let k = 0; k < 2; k++) {
     const cc = sorteiaPais(s, cl);
     const titular = s.players[t.elenco[k % nR]];
-    const p = criaJogador(s, { game: g, role: ri(s, 0, nR - 1), ovr: clamp(titular.ovr - ri(s, 5, 11), 55, 85), nick: geraNick(s, cc), nat: cc.toLowerCase(), teamId: t.id, idade: ri(s, 17, 23) });
+    const p = criaJogador(s, { game: g, role: ri(s, 0, nR - 1), ovr: clamp(titular.ovr - ri(s, 5, 11), 55, 85), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), teamId: t.id, idade: ri(s, 17, 23) });
     t.elenco.push(p.id);
   }
   return t;
@@ -136,12 +153,13 @@ export function criaJogo(s: State, g: GameId) {
       s.leagues[L.id] = L;
     }
   }
+  siglasUnicas(s);
   // agentes livres de cada região (para peneira e reposição)
   for (const rid of Object.keys(rawLeagues(g))) {
     const cl = natCluster(g, rid);
     for (let k = 0; k < 20; k++) {
       const cc = sorteiaPais(s, cl);
-      criaJogador(s, { game: g, role: k % GAMES[g].roles.length, ovr: ri(s, 60, 72), nick: geraNick(s, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 26) });
+      criaJogador(s, { game: g, role: k % GAMES[g].roles.length, ovr: ri(s, 60, 72), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 26) });
     }
   }  // currículo inicial dos veteranos (para o Hall da Fama não começar vazio)
   for (const p of Object.values(s.players)) {
@@ -152,6 +170,39 @@ export function criaJogo(s: State, g: GameId) {
     p.jogos = Math.max(p.jogos, anos * ri(s, 25, 45));
     p.pico = p.ovr + (p.idade > 27 ? Math.min(6, p.idade - 27) : 0);
   }
+}
+
+/** siglas iguais na mesma região confundem o placar: a org fica com a dela, o outro time muda a sua */
+export function siglasUnicas(s: State) {
+  const usadas = new Map<string, Set<string>>();
+  for (const t of Object.values(s.teams).sort((a, b) => Number(!!b.org) - Number(!!a.org) || a.tier - b.tier)) {
+    const k = t.game + t.region, u = usadas.get(k) ?? new Set<string>();
+    usadas.set(k, u);
+    if (u.has(t.sigla) && !t.org) {
+      const l = t.nome.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toUpperCase();
+      const op = [l.slice(0, 3), l.slice(0, 4), ...[...l.slice(1)].map(c => t.sigla.slice(0, 2) + c), ...[...l.slice(1)].map(c => t.sigla.slice(0, 3) + c), ...Array.from({ length: 9 }, (_, i) => t.sigla.slice(0, 2) + (i + 2))];
+      t.sigla = op.find(x => x.length >= 2 && !u.has(x)) ?? t.sigla;
+    }
+    u.add(t.sigla);
+  }
+}
+
+// ---------- reposição de elenco ----------
+const daRegiao = (t: Team, p: Player) => !!N.pesos?.[natCluster(t.game, t.region)]?.[(p.nat ?? '').toUpperCase()];
+/** contrata quem falta em cada função: agente livre (de preferência da região do time) ou, sem ninguém, um jovem novo */
+export function completaElenco(s: State, t: Team) {
+  const nR = GAMES[t.game].roles.length;
+  for (let r = 0; r < nR; r++) {
+    if (t.elenco.some(id => s.players[id]?.role === r)) continue;
+    const nota = (p: Player) => p.ovr - (daRegiao(t, p) ? 0 : 8);
+    let p = Object.values(s.players).filter(p => p.game === t.game && !p.teamId && p.role === r).sort((a, b) => nota(b) - nota(a))[0];
+    if (!p) {
+      const cc = sorteiaPais(s, natCluster(t.game, t.region));
+      p = criaJogador(s, { game: t.game, role: r, ovr: ri(s, 60, 66), nick: nickNovo(s, t.game, cc), nat: cc.toLowerCase(), idade: ri(s, 17, 20) });
+    }
+    p.teamId = t.id; p.contrato = Math.max(p.contrato, 2028 + Math.floor(s.dia / 364)); t.elenco.push(p.id);
+  }
+  escalarAuto(s, t);
 }
 
 export function titulares(s: State, t: Team): Player[] {
@@ -165,9 +216,31 @@ export function reservas(s: State, t: Team): Player[] {
 export function forca(s: State, t: Team): number {
   const ts = titulares(s, t);
   if (!ts.length) return 50;
-  const m = ts.reduce((a, p) => a + p.ovr + p.forma * 0.8 + (p.moral - 65) / 15, 0) / ts.length;
+  const { vagas, fora } = problemasEscalacao(s, t);
+  const m = (ts.reduce((a, p) => a + notaJogo(p), 0) - fora.length * PENA_FUNCAO + vagas.length * NOTA_VAGA) / (ts.length + vagas.length);
   return Math.round((m + bonusEstrutura(s, t)) * 10) / 10;
 }
+const notaJogo = (p: Player) => p.ovr + p.forma * 0.8 + (p.moral - 65) / 15;
+/** quanto um jogador rende a menos fora da sua função, e a nota com que uma vaga sem ninguém entra na conta */
+export const PENA_FUNCAO = 6, NOTA_VAGA = 45;
+/** o que está errado na escalação: funções sem ninguém e titulares improvisados.
+ *  Não depende da ordem do elenco: em cada função o melhor daquela função é o dono; quem sobra está improvisado. */
+export function problemasEscalacao(s: State, t: Team): { vagas: number[]; fora: Player[]; descobertas: number[] } {
+  const ts = titulares(s, t), dono = new Set<number>(), fora: Player[] = [];
+  for (const p of ts.slice().sort((a, b) => notaJogo(b) - notaJogo(a))) if (dono.has(p.role)) fora.push(p); else dono.add(p.role);
+  const descobertas = GAMES[t.game].roles.map((_, r) => r).filter(r => !dono.has(r));
+  return { fora, descobertas, vagas: descobertas.slice(fora.length) };
+}
+/** frase para avisar o jogador antes da partida; null se o time está completo */
+export function avisoEscalacao(s: State, t: Team): string | null {
+  const { vagas, fora, descobertas } = problemasEscalacao(s, t), g = GAMES[t.game];
+  if (!t.elenco.some(id => s.players[id])) return 'Não há nenhum jogador no elenco: a partida será perdida por W.O.';
+  if (!descobertas.length) return null;
+  const f = descobertas.map(r => g.roleNomes[r].toLowerCase()).join(', ');
+  const n = g.roles.length - vagas.length;
+  return `Sem ninguém de ofício em: ${f}. ${vagas.length ? `O time entra com ${n} de ${g.roles.length} jogadores` : ''}${vagas.length && fora.length ? ' e ' : ''}${fora.length ? `${fora.map(p => p.nick).join(', ')} ${fora.length > 1 ? 'jogam improvisados' : 'joga improvisado'}` : ''}. A força do time cai bastante.`;
+}
+
 /** comissão técnica, sala de treino e periféricos. Times da IA têm uma estrutura padrão pela divisão */
 export function bonusEstrutura(s: State, t: Team): number {
   if (!t.org) return t.tier === 1 ? 2 : 1;
@@ -190,11 +263,17 @@ export function escalarAuto(s: State, t: Team) {
   const usados = new Set<string>();
   const tit: string[] = [];
   const nota = (p: Player) => p.ovr + p.forma * 0.8 + (p.moral - 65) / 15;
+  // primeiro o dono de cada função; só depois improvisa nas que ficaram vazias
   for (let r = 0; r < n; r++) {
-    const c = todos.filter(p => !usados.has(p.id)).sort((x, y) => (y.role === r ? 1 : 0) * 100 + nota(y) - ((x.role === r ? 1 : 0) * 100 + nota(x)))[0];
-    if (c) { usados.add(c.id); tit.push(c.id); }
+    const c = todos.filter(p => p.role === r).sort((x, y) => nota(y) - nota(x))[0];
+    if (c) { usados.add(c.id); tit[r] = c.id; }
   }
-  t.elenco = [...tit, ...todos.filter(p => !usados.has(p.id)).sort((a, b) => b.ovr - a.ovr).map(p => p.id)];
+  for (let r = 0; r < n; r++) {
+    if (tit[r]) continue;
+    const c = todos.filter(p => !usados.has(p.id)).sort((x, y) => nota(y) - nota(x))[0];
+    if (c) { usados.add(c.id); tit[r] = c.id; }
+  }
+  t.elenco = [...tit.filter(Boolean), ...todos.filter(p => !usados.has(p.id)).sort((a, b) => b.ovr - a.ovr).map(p => p.id)];
 }
 
 /** atributos derivados da nota (radar da ficha): variam por jogador de forma estável */

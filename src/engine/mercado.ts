@@ -4,7 +4,7 @@ import { mudaHype } from './marca';
 import { GAMES, GameId } from './games';
 import { chance, clamp, pick, ri, rnd } from './rng';
 import type { Neg, Player, State, Team } from './types';
-import { escalarAuto, forca, novoId, salario, titulares, valorMercado } from './world';
+import { completaElenco, escalarAuto, forca, novoId, salario, titulares, valorMercado } from './world';
 import { doCargo, tecnicoDe } from './staff';
 
 const anoAtual = (s: State) => 2027 + Math.floor(s.dia / 364);
@@ -85,7 +85,7 @@ export function abrirNeg(s: State, pid: string, o: { fee: number; sal: number; a
   if (t.elenco.length >= maxElenco(g)) return `Elenco cheio (máximo ${maxElenco(g)}). Dispense ou venda alguém.`;
   if (s.negs.some(n => n.pid === pid && (n.etapa === 'clube' || n.etapa === 'jogador'))) return 'Já existe negociação aberta com ele.';
   if (s.org.caixa < o.fee) return 'Caixa insuficiente para essa proposta.';
-  const n: Neg = { id: novoId(s, 'n'), pid, game: g, etapa: p.teamId ? 'clube' : 'jogador', fee: p.teamId ? o.fee : 0, sal: o.sal, anos: o.anos, papel: o.papel, resp: s.dia + ri(s, 1, 3), rosto: o.rosto };
+  const n: Neg = { id: novoId(s, 'n'), pid, game: g, etapa: p.teamId ? 'clube' : 'jogador', fee: p.teamId ? o.fee : 0, sal: o.sal, anos: o.anos, papel: o.papel, resp: s.dia + ri(s, 1, 3), rosto: o.rosto, time: p.teamId };
   s.negs.push(n);
   if (!s.alvos.includes(pid)) s.alvos.push(pid);
   return null;
@@ -102,12 +102,25 @@ function rivalDe(s: State, p: Player): Team | null {
   return cands.length ? pick(s, cands) : null;
 }
 
+export const PRAZO_NEG = 7;
+/** último dia da janela aberta agora */
+function fimJanela(s: State): number { const d = dy(s), j = JANELAS.find(([a, b]) => d >= a && d <= b); return j ? s.dia - d + j[1] : s.dia; }
+/** a conversa perdeu o sentido? (janela fechou antes de o clube aceitar, ou o jogador mudou de time) */
+function negCaiu(s: State, n: Neg, p: Player): string | null {
+  if (s.teams[p.teamId ?? '']?.org) return `${p.nick} já é seu jogador.`;
+  if (n.time !== undefined && n.time !== p.teamId) return `${p.nick} mudou de time enquanto vocês conversavam. Faça uma nova proposta se ainda quiser contratar.`;
+  if (n.etapa === 'clube' && p.teamId && !janelaAberta(s)) return `A janela de transferências fechou antes do acordo pelo ${p.nick}.`;
+  return null;
+}
+
 function respondeNegs(s: State, msg: Msgr) {
   for (const n of s.negs) {
     if ((n.etapa !== 'clube' && n.etapa !== 'jogador') || n.resp > s.dia || n.pedido != null) continue;
     const p = s.players[n.pid];
     if (!p) { n.etapa = 'cancelada'; continue; }
     const time = p.teamId ? s.teams[p.teamId] : null;
+    const fim = negCaiu(s, n, p);
+    if (fim) { n.etapa = 'cancelada'; msg({ de: 'Departamento de esports', cargo: 'Contratações', cat: 'jogo', game: n.game, titulo: `Negociação encerrada: ${p.nick}`, corpo: fim }); continue; }
     if (n.etapa === 'clube' && time) {
       let val = valorClube(s, p);
       if (!n.rival && p.ovr >= 72 && chance(s, 0.25)) { const r = rivalDe(s, p); if (r) { n.rival = r.nome; val = Math.round(Math.max(val, n.fee) * 1.15 / 1000) * 1000; } }
@@ -115,8 +128,8 @@ function respondeNegs(s: State, msg: Msgr) {
       else if (n.fee >= val * 0.7) {
         n.pedido = val;
         msg({ de: time.nome, cargo: 'Diretoria do clube', cat: 'jogo', game: n.game, titulo: `Contraproposta por ${p.nick}`,
-          corpo: `Recebemos sua oferta de ${fmt(n.fee)} pelo ${p.nick}, mas só liberamos por ${fmt(val)}.${n.rival ? `\n\nO ${n.rival} também está na disputa.` : ''}`,
-          acoes: [{ id: 'aceitar', txt: `Pagar ${fmt(val)}`, tipo: 'bom' }, { id: 'desistir', txt: 'Desistir', tipo: 'ruim' }], dados: { neg: n.id } });
+          corpo: `Recebemos sua oferta de ${fmt(n.fee)} pelo ${p.nick}, mas só liberamos por ${fmt(val)}. A resposta vale por ${PRAZO_NEG} dias e só enquanto a janela estiver aberta.${n.rival ? `\n\nO ${n.rival} também está na disputa.` : ''}`,
+          acoes: [{ id: 'aceitar', txt: `Pagar ${fmt(val)}`, tipo: 'bom' }, { id: 'desistir', txt: 'Desistir', tipo: 'ruim' }], dados: { neg: n.id, expira: Math.min(s.dia + PRAZO_NEG, fimJanela(s)) } });
       } else { n.etapa = 'cancelada'; msg({ de: time.nome, cargo: 'Diretoria do clube', cat: 'jogo', game: n.game, titulo: `Proposta por ${p.nick} recusada`, corpo: `${fmt(n.fee)} não chega perto do que o ${p.nick} vale para nós. Nem vamos contrapropor.` }); }
       continue;
     }
@@ -132,8 +145,8 @@ function respondeNegs(s: State, msg: Msgr) {
       if (n.sal >= ped * 0.75) {
         n.pedido = ped;
         msg({ de: `Empresário de ${p.nick}`, cargo: 'Agente', cat: 'jogo', game: n.game, titulo: `${p.nick} pede mais salário`,
-          corpo: `O ${p.nick} topa vir, mas quer ${fmt(ped * 4)} por mês (${fmt(ped)}/semana), contrato de ${n.anos} ano${n.anos > 1 ? 's' : ''} como ${n.papel}.`,
-          acoes: [{ id: 'aceitar', txt: 'Aceitar o salário', tipo: 'bom' }, { id: 'desistir', txt: 'Desistir', tipo: 'ruim' }], dados: { neg: n.id } });
+          corpo: `O ${p.nick} topa vir, mas quer ${fmt(ped * 4)} por mês (${fmt(ped)}/semana), contrato de ${n.anos} ano${n.anos > 1 ? 's' : ''} como ${n.papel}. A resposta vale por ${PRAZO_NEG} dias.`,
+          acoes: [{ id: 'aceitar', txt: 'Aceitar o salário', tipo: 'bom' }, { id: 'desistir', txt: 'Desistir', tipo: 'ruim' }], dados: { neg: n.id, expira: s.dia + PRAZO_NEG } });
       } else { n.etapa = 'cancelada'; msg({ de: `Empresário de ${p.nick}`, cargo: 'Agente', cat: 'jogo', game: n.game, titulo: `${p.nick} recusa o salário`, corpo: `A proposta ficou muito abaixo do que ele ganha hoje. Negociação encerrada.` }); }
     }
   }
@@ -143,6 +156,9 @@ export function respostaNeg(s: State, negId: string, acao: string, msg: Msgr): s
   const n = s.negs.find(x => x.id === negId);
   if (!n || n.pedido == null) return '';
   if (acao === 'desistir') { n.etapa = 'cancelada'; return 'Negociação encerrada.'; }
+  const p = s.players[n.pid];
+  const fim = p ? negCaiu(s, n, p) : 'O jogador não está mais em atividade.';
+  if (fim) { n.etapa = 'cancelada'; return fim; }
   if (n.etapa === 'clube') {
     if (s.org.caixa < n.pedido) { n.etapa = 'cancelada'; return 'Caixa insuficiente. Negociação encerrada.'; }
     n.fee = n.pedido; n.pedido = undefined; n.etapa = 'jogador'; n.resp = s.dia + 1;
@@ -180,16 +196,8 @@ function fechar(s: State, n: Neg, msg: Msgr): string {
   return `${p.nick} contratado!`;
 }
 
-/** time da IA que perdeu jogador repõe com agente livre da mesma função */
-export function repoe(s: State, t: Team) {
-  const nR = GAMES[t.game].roles.length;
-  for (let r = 0; r < nR; r++) {
-    if (t.elenco.some(id => s.players[id]?.role === r)) continue;
-    const livre = Object.values(s.players).filter(p => p.game === t.game && !p.teamId && p.role === r).sort((a, b) => b.ovr - a.ovr)[0];
-    if (livre) { livre.teamId = t.id; t.elenco.push(livre.id); }
-  }
-  escalarAuto(s, t);
-}
+/** time que perdeu jogador repõe a função que ficou vazia */
+export const repoe = completaElenco;
 
 // ---------- seus jogadores: venda, dispensa, renovação ----------
 export function dispensar(s: State, pid: string): string | null {
@@ -338,7 +346,7 @@ function propostasPelosSeus(s: State, msg: Msgr) {
   }
 }
 export function respostaVenda(s: State, d: { pid: string; comprador: string; oferta: number }, acao: string): string {
-  const p = s.players[d.pid], c = s.teams[d.comprador], t = s.teams[p.teamId ?? ''];
+  const p = s.players[d.pid], c = s.teams[d.comprador], t = s.teams[p?.teamId ?? ''];
   if (!p || !c || !t?.org) return '';
   if (acao === 'recusar') { if (p.traco === 'ambicioso') p.moral = clamp(p.moral - 12, 0, 98); return 'Proposta recusada.'; }
   let valor = d.oferta;
@@ -420,6 +428,8 @@ export function post(s: State, txt: string, tom: 'bom' | 'ruim' | 'neutro') {
 
 /** rotina diária do mercado */
 export function tickMercado(s: State, msg: Msgr, noticia: (t: string) => void) {
+  // contrapropostas de saves antigos vinham sem prazo
+  for (const m of s.inbox) if (m.dados?.neg && m.acoes && !m.resolvida && !m.dados.expira) m.dados.expira = s.dia + PRAZO_NEG;
   relatorios(s, msg);
   respondeNegs(s, msg);
   const d = dy(s);

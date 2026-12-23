@@ -20,8 +20,15 @@ function comb(n: number, k: number) { let r = 1; for (let i = 1; i <= k; i++) r 
 
 export function simulaSerie(s: State, m: Match, detalhe: boolean) {
   const A = s.teams[m.a], B = s.teams[m.b];
-  const fa = forca(s, A), fb = forca(s, B);
   const need = Math.ceil(m.bo / 2);
+  // time sem nenhum jogador perde por W.O.; o calendário nunca para (sem ninguém dos dois lados, passa o primeiro)
+  const temA = titulares(s, A).length > 0, temB = titulares(s, B).length > 0;
+  if (!temA || !temB) {
+    m.wo = true; m.sa = temA || !temB ? need : 0; m.sb = need - m.sa;
+    for (const [t, v] of [[A, m.sa > m.sb], [B, m.sb > m.sa]] as const) t.ult = [...t.ult, v ? 'V' : 'D'].slice(-5) as ('V' | 'D')[];
+    return;
+  }
+  const fa = forca(s, A), fb = forca(s, B);
   let wa = 0, wb = 0;
   const dets: MapDet[] = [];
   const mapasUsados: string[] = [];

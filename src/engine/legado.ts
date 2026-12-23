@@ -2,7 +2,7 @@ import { GAMES, GameId } from './games';
 import { clamp, rnd } from './rng';
 import type { HallEntry, Player, Premiado, PremioAno, State } from './types';
 import { forca } from './world';
-import { lanca, moeda, msg, repoeElenco } from './org';
+import { encerraPendencias, lanca, moeda, msg, repoeElenco } from './org';
 import { anoDe, isOrg, ligaDoTime, noticia } from './sim';
 import { tecnicoDe } from './staff';
 import { mudaHype } from './marca';
@@ -129,7 +129,7 @@ export function aposentadorias(s: State) {
     s.alvos = s.alvos.filter(id => id !== p.id);
     delete s.conhecido[p.id];
     for (const n of s.negs) if (n.pid === p.id && n.etapa !== 'fechada') n.etapa = 'cancelada';
-    for (const m of s.inbox) if (m.dados?.pid === p.id) m.resolvida = 'O jogador se aposentou.';
+    encerraPendencias(s, p.id, 'O jogador se aposentou.');
     for (const g of Object.keys(s.rosto) as GameId[]) if (s.rosto[g] === p.id) delete s.rosto[g];
     delete s.players[p.id];
   }

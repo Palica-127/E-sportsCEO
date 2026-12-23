@@ -3,7 +3,7 @@ import { GAMES, GameId, premioReal } from './games';
 import { chance, clamp, pick, ri, rnd, shuffle } from './rng';
 import type { Candidato, Cenario, Msg, Player, State, Team, Torneio } from './types';
 import { TRACOS } from './types';
-import { criaJogador, criaJogo, escalarAuto, forca, geraNick, novoId, salario, titulares, valorMercado } from './world';
+import { avisoEscalacao, completaElenco, criaJogador, criaJogo, escalarAuto, forca, nickNovo, siglasUnicas, novoId, salario, titulares, valorMercado } from './world';
 import { DIAS_ANO, anoDe, diaDoAno, diaSemana, noticia } from './sim';
 import { CARGOS, cobertura, doCargo, moralSemanal, renovaPool, staffInicial, tecnicoDe, treinoMensal } from './staff';
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
@@ -88,6 +88,7 @@ export function assumirCarreira(s: State, cfg: CarreiraCfg) {
     if (cfg.cenario !== 'nova') for (const pid of t.elenco) s.players[pid].contrato = Math.max(s.players[pid].contrato, 2028);
     antigos[g] = antigo;
   }
+  siglasUnicas(s);
   staffInicial(s);
   sedeInicial(s);
   for (const g of s.jogos) {
@@ -134,7 +135,7 @@ export function montaPeneira(s: State, g: GameId, region: string, slotTeam: stri
   // talentos da solo queue (jovens com potencial)
   for (let k = 0; k < Math.max(4, nR * 2); k++) {
     const cc = pick(s, ['BR', 'BR', 'AR', 'KR', 'US', 'FR', 'CN']);
-    const p = criaJogador(s, { game: g, role: k % nR, ovr: ri(s, 62, 69), nick: geraNick(s, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 19), traco: chance(s, 0.4) ? 'talentoso' : undefined });
+    const p = criaJogador(s, { game: g, role: k % nR, ovr: ri(s, 62, 69), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 19), traco: chance(s, 0.4) ? 'talentoso' : undefined });
     p.pot = clamp(p.ovr + ri(s, 8, 20), p.ovr, 92);
     cand.push({ pid: p.id, luvas: Math.round(salario(p.ovr) * 1 / 1000) * 1000, multa: 0, faixa: faixa(p), motivo: 'Destaque da solo queue' });
   }
@@ -216,16 +217,7 @@ export function confirmarPeneira(s: State): string | null {
 }
 
 /** time da IA que perdeu jogador contrata um agente livre da mesma função */
-export function repoeElenco(s: State, t: Team) {
-  const nR = GAMES[t.game].roles.length;
-  for (let r = 0; r < nR; r++) {
-    if (t.elenco.some(id => s.players[id]?.role === r)) continue;
-    const livre = Object.values(s.players).filter(p => p.game === t.game && !p.teamId && p.role === r).sort((a, b) => b.ovr - a.ovr)[0];
-    const p = livre ?? criaJogador(s, { game: t.game, role: r, ovr: ri(s, 62, 70), nick: geraNick(s, 'BR'), nat: 'br' });
-    p.teamId = t.id; t.elenco.push(p.id);
-  }
-  escalarAuto(s, t);
-}
+export const repoeElenco = completaElenco;
 
 // ---------- finanças ----------
 export function lanca(s: State, tipo: 'rec' | 'desp', cat: string, v: number) {
@@ -365,9 +357,22 @@ function eventoBootcamp(s: State) {
     dados: { custo } });
 }
 
+/** jogadores de quem a mensagem trata */
+function citados(s: State, m: Msg): string[] {
+  const d = m.dados ?? {};
+  return [d.pid, d.sair, d.venda?.pid, d.renov?.pid, ...(d.conflito ?? []), d.neg && s.negs.find(n => n.id === d.neg)?.pid].filter(x => typeof x === 'string');
+}
+/** o jogador saiu do mundo ou da org: decisões pendentes sobre ele são encerradas */
+export function encerraPendencias(s: State, pid: string, motivo: string) {
+  for (const m of s.inbox) if (m.acoes && !m.resolvida && citados(s, m).includes(pid)) { m.resolvida = motivo; m.lida = true; }
+}
+
 export function resolver(s: State, msgId: string, acao: string): string {
   const m = s.inbox.find(x => x.id === msgId);
   if (!m || m.resolvida) return '';
+  if (citados(s, m).some(id => !s.players[id])) { m.lida = true; return m.resolvida = 'O jogador não está mais em atividade.'; }
+  const naOrg = (id: string) => !!s.teams[s.players[id].teamId ?? '']?.org;
+  if ((m.dados?.sair || m.dados?.conflito) && !citados(s, m).every(naOrg)) { m.lida = true; return m.resolvida = 'O jogador não está mais no elenco.'; }
   m.resolvida = acao; m.lida = true;
   const g = m.game;
   if (m.dados?.neg) return respostaNeg(s, m.dados.neg, acao, mm => msg(s, mm));
@@ -436,7 +441,13 @@ export function tickOrg(s: State) {
   for (const p of s.patro.filter(x => x.ate <= s.dia)) msg(s, { de: p.marca, cargo: 'Patrocínio', cat: 'patrocinio', titulo: `Fim do contrato com a ${p.marca}`, corpo: 'O contrato de patrocínio chegou ao fim.' });
   s.patro = s.patro.filter(x => x.ate > s.dia);
   // propostas expiradas
-  for (const m of s.inbox) if (m.acoes && !m.resolvida && m.dados?.expira && m.dados.expira < s.dia) { m.resolvida = 'expirou'; }
+  for (const m of s.inbox) if (m.acoes && !m.resolvida && m.dados?.expira && m.dados.expira < s.dia) { m.resolvida = 'expirou'; const n = m.dados.neg && s.negs.find(x => x.id === m.dados.neg); if (n && n.pedido != null) n.etapa = 'cancelada'; }
+  // elenco com função vazia: o técnico avisa antes da partida (no máximo um aviso a cada 4 semanas por jogo)
+  if (diaSemana(s.dia) === 0 && s.fase === 'jogo') for (const g of s.jogos) {
+    const t = s.teams[s.orgTeams[g]!], av = t && avisoEscalacao(s, t);
+    if (av && !s.inbox.some(m => m.dados?.falta === g && m.dia > s.dia - 28)) msg(s, { de: tecnicoDe(s, g)?.nome ?? 'Departamento de esports', cargo: `Técnico · ${GAMES[g].curto}`, cat: 'tecnico', game: g, titulo: `${GAMES[g].curto}: elenco incompleto`,
+      corpo: `CEO, ${av.charAt(0).toLowerCase() + av.slice(1)}\n\nAgentes livres podem ser contratados a qualquer momento, em Transferências.`, dados: { falta: g } });
+  }
   // eventos
   if (s.dia === 3 || s.dia === 12 || (dy % 21 === 10)) ofertaPatrocinio(s);
   if (diaSemana(s.dia) === 1 && s.org.caixa < 400_000 && s.fase === 'jogo') ofertaAporte(s);

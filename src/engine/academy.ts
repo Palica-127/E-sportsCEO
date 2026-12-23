@@ -1,7 +1,7 @@
 import { GAMES, GameId } from './games';
 import { clamp, ri, rnd } from './rng';
 import type { State, Team } from './types';
-import { criaJogador, escalarAuto, forca, geraNick, natCluster, salario, sorteiaPais } from './world';
+import { criaJogador, escalarAuto, forca, nickNovo, natCluster, salario, sorteiaPais } from './world';
 import { lanca, moeda, msg, noticia2, repoeElenco } from './org';
 import { anoDe } from './sim';
 import { QUARTOS } from './staff';
@@ -44,7 +44,7 @@ export function abrirAcademy(s: State, g: GameId): string | null {
   const nR = GAMES[g].roles.length, cl = natCluster(g, main.region);
   for (let k = 0; k < nR + 2; k++) {
     const cc = sorteiaPais(s, cl);
-    const p = criaJogador(s, { game: g, role: k % nR, ovr: ri(s, 58, 66), nick: geraNick(s, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 19) });
+    const p = criaJogador(s, { game: g, role: k % nR, ovr: ri(s, 58, 66), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 19) });
     p.pot = clamp(p.ovr + ri(s, 10, 24), p.ovr, 93);
     p.teamId = fraco.id; p.sal = salario(p.ovr); p.contrato = anoDe(s.dia) + 2;
     (p.hist ??= []).push({ d: s.dia, t: `Entrou na base da ${s.org.nome}` });
@@ -105,7 +105,7 @@ function repoeAcademy(s: State, g: GameId) {
   for (let r = 0; r < nR; r++) {
     if (ac.elenco.some(id => s.players[id]?.role === r)) continue;
     const cc = sorteiaPais(s, natCluster(g, ac.region));
-    const p = criaJogador(s, { game: g, role: r, ovr: ri(s, 57, 63), nick: geraNick(s, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 18) });
+    const p = criaJogador(s, { game: g, role: r, ovr: ri(s, 57, 63), nick: nickNovo(s, g, cc), nat: cc.toLowerCase(), idade: ri(s, 16, 18) });
     p.pot = clamp(p.ovr + ri(s, 10, 22), p.ovr, 92); p.teamId = ac.id; p.sal = salario(p.ovr); p.contrato = anoDe(s.dia) + 2;
     ac.elenco.push(p.id);
   }
