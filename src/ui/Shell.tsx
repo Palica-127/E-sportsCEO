@@ -60,6 +60,7 @@ export function Shell() {
   const [rodando, setRodando] = useState(false);
   const [diaJogo, setDiaJogo] = useState(false);
   const run = useRef(false);
+  const peloTeclado = useRef(false);
   const atual = hist[pos];
   const tela = atual.t, arg = atual.a;
   const naoLidas = s.inbox.filter(m => !m.lida).length;
@@ -86,24 +87,29 @@ export function Shell() {
     if (run.current) { run.current = false; return; }
     if (jogoHoje) { setDiaJogo(true); return; }
     run.current = true; setRodando(true);
-    while (run.current) {
+    try { while (run.current && !document.querySelector('.overlay')) {
       const r = act(st => passo(st));
       if (r === 'jogo') { setDiaJogo(true); break; }
       if (r === 'decisao') { ir('inbox'); break; }
       await new Promise(res => setTimeout(res, 160));
-    }
-    run.current = false; setRodando(false);
+    } } finally { run.current = false; setRodando(false); }
   }
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (diaJogo || (e.target as HTMLElement).closest('input,textarea,select')) return;
+      if (e.key === 'Tab') peloTeclado.current = true;
+      const alvo = e.target as HTMLElement;
+      // com uma janela aberta (dia de jogo, proposta, contratação) os atalhos não avançam o tempo
+      if (diaJogo || document.querySelector('.overlay') || alvo.closest('input,textarea,select')) return;
+      // quem navega com Tab usa Espaço para apertar o botão focado; com o mouse, Espaço segue avançando o dia
+      if (e.code === 'Space' && peloTeclado.current && alvo.closest('button,a,[role=link]')) return;
       if (e.code === 'Space') { e.preventDefault(); umDia(); }
       if (e.code === 'Enter' && e.shiftKey) { e.preventDefault(); ateEvento(); }
       if (e.altKey && e.code === 'ArrowLeft' && pos > 0) setPos(pos - 1);
       if (e.altKey && e.code === 'ArrowRight' && pos < hist.length - 1) setPos(pos + 1);
     };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    const mouse = () => { peloTeclado.current = false; };
+    window.addEventListener('keydown', k); window.addEventListener('pointerdown', mouse);
+    return () => { window.removeEventListener('keydown', k); window.removeEventListener('pointerdown', mouse); };
   });
 
   const orgTeam = s.teams[s.orgTeams[s.jogos[0]]!];

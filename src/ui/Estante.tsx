@@ -39,7 +39,7 @@ export function EstanteJogador({ g, titulos, premios, soCheias, sigla }: { g: Ga
   const ind = premios.map(x => ({ ano: x.ano, img: trofeuPremio(x.nome), titulo: `${x.nome} ${x.ano}${x.save ? ' (nesta carreira)' : ''}`, sub: x.nome.replace(/^MVP · /, '').replace(/ · .*$/, '').slice(0, 18), save: x.save }));
   const vis = soCheias ? linhas.filter(l => l.itens.length) : linhas;
   return (
-    <div className="estante">
+    <div className="es-lista">
       {vis.map(l => <Prateleira key={l.nome} rotulo={l.nome} itens={l.itens} />)}
       {(!soCheias || ind.length > 0) && <Prateleira rotulo="Prêmios individuais" itens={ind} />}
       {soCheias && !vis.length && !ind.length && <div className="es-vazia">Nenhum título ainda. A estante enche com os títulos reais e com os conquistados nesta carreira.</div>}

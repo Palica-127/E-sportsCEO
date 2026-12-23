@@ -2,7 +2,7 @@ import { CSSProperties, useState } from 'react';
 import { GAMES } from '../engine/games';
 import { fmtData, isOrg, jogarDia, jogosDoDia } from '../engine/sim';
 import { act, useGame } from '../store';
-import { Crest } from './common';
+import { Crest, useEsc } from './common';
 import { Resumo } from './Resumo';
 import { PreDados, PreJogo, preDados } from './PreJogo';
 
@@ -26,13 +26,15 @@ export function DiaDeJogo({ onFechar }: { onFechar: () => void }) {
     if (idx + 1 < pre.length) { setIdx(idx + 1); setFase('pre'); } else setFase('res');
   }
   const atual = pre[idx] ? s.matches[pre[idx].id] : null;
+  const podeDepois = idx === 0 && !jaJogou && s.diaJogo?.dia !== s.dia;
+  useEsc(fase === 'pre' && podeDepois ? onFechar : undefined);
 
   return (
     <div className="overlay">
       <div className={'modal dia ' + (fase === 'pre' ? 'largo' : '')}>
         {fase === 'pre' && atual && (
           <PreJogo s={s} m={atual} d={pre[idx]} n={idx + 1} total={pre.length}
-            onAssistir={() => escolher(true)} onSimular={() => escolher(false)} onDepois={idx === 0 && !jaJogou && s.diaJogo?.dia !== s.dia ? onFechar : undefined} />
+            onAssistir={() => escolher(true)} onSimular={() => escolher(false)} onDepois={podeDepois ? onFechar : undefined} />
         )}
         {fase === 'play' && atual && (
           <>

@@ -100,3 +100,14 @@ describe('contraproposta de clube', () => {
     expect(m.resolvida).toBe('expirou'); expect(n.etapa).toBe('cancelada');
   });
 });
+
+it('proposta não aceita salário nem valor negativo, e comprar a casa em que já mora não é mudança', async () => {
+  const { abrirNeg } = await import('../src/engine/mercado'); const { mudarSede } = await import('../src/engine/sede');
+  const { novoEstado, assumirCarreira } = await import('../src/engine/org');
+  const s = novoEstado(5, ['lol']); assumirCarreira(s, { nome: 'P', sigla: 'PPP', cor: '#fff', cenario: 'nova', regioes: { lol: 'CBLOL' }, times: {} });
+  const livre = Object.values(s.players).find(p => !p.teamId)!;
+  expect(abrirNeg(s, livre.id, { fee: 0, sal: -5, anos: 2, papel: 'titular' })).toMatch(/salário/);
+  expect(abrirNeg(s, livre.id, { fee: 0, sal: NaN, anos: 2, papel: 'titular' })).toMatch(/salário/);
+  s.org.caixa = 50_000_000; expect(mudarSede(s, s.sede.nivel, 'compra')).toBeNull(); expect(s.sede.mudancaAte).toBeUndefined();
+  expect(mudarSede(s, 2, 'aluguel')).toBeNull(); expect(s.sede.mudancaAte).toBe(s.dia + 7);
+});

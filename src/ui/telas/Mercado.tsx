@@ -6,7 +6,7 @@ import { fmtData } from '../../engine/sim';
 import { valorMercado } from '../../engine/world';
 import { abrirNeg, candidatosRosto, convidarRosto, exigenciasRosto, interesse, janelaAberta, maxElenco, notaVista, pedidoSalario, proximaJanela, valorClube } from '../../engine/mercado';
 import { act, useGame } from '../../store';
-import { Crest, EstrelasNota, Flag, Ovr, Panel, RetratoJogador, NomeTime } from '../common';
+import { Crest, EstrelasNota, Flag, Ovr, Panel, RetratoJogador, NomeTime, useEsc } from '../common';
 import type { Tela } from '../Shell';
 
 export function Proposta({ pid, onFechar }: { pid: string; onFechar: () => void }) {
@@ -19,6 +19,7 @@ export function Proposta({ pid, onFechar }: { pid: string; onFechar: () => void 
   const [anos, setAnos] = useState(2);
   const [papel, setPapel] = useState<'titular' | 'reserva'>('titular');
   const [erro, setErro] = useState('');
+  useEsc(onFechar);
   const t = p.teamId ? s.teams[p.teamId] : null;
   function enviar() {
     const e = act(st => abrirNeg(st, pid, { fee, sal: Math.round(sal / 4), anos, papel }));
@@ -30,8 +31,8 @@ export function Proposta({ pid, onFechar }: { pid: string; onFechar: () => void 
         <h2>Proposta <small>{p.nick}</small></h2>
         <div className="fi-h"><RetratoJogador s={s} p={p} size={70} /><div><b style={{ fontSize: 20 }}>{p.nick}</b><div className="mut">{GAMES[p.game].roleNomes[p.role]} · {p.idade} anos · {t ? t.nome : 'agente livre'}</div></div><Ovr v={notaVista(s, p).txt} /></div>
         <div className="form-neg">
-          {t && <label>Valor ao clube (R$)<input type="number" step={10000} value={fee} onChange={e => setFee(Number(e.target.value))} /></label>}
-          <label>Salário mensal (R$)<input type="number" step={1000} value={sal} onChange={e => setSal(Number(e.target.value))} /></label>
+          {t && <label>Valor ao clube (R$)<input type="number" min={0} step={10000} value={fee} onChange={e => setFee(Number(e.target.value))} /></label>}
+          <label>Salário mensal (R$)<input type="number" min={0} step={1000} value={sal} onChange={e => setSal(Number(e.target.value))} /></label>
           <label>Contrato<select value={anos} onChange={e => setAnos(Number(e.target.value))}>{[1, 2, 3].map(a => <option key={a} value={a}>{a} ano{a > 1 ? 's' : ''}</option>)}</select></label>
           <label>Papel<select value={papel} onChange={e => setPapel(e.target.value as 'titular' | 'reserva')}><option value="titular">Titular</option><option value="reserva">Reserva</option></select></label>
           <p className="dica">
@@ -105,7 +106,7 @@ export function Mercado({ ir, aba: aba0 }: { ir: (t: Tela, a?: string) => void; 
             <select value={status} onChange={e => setStatus(e.target.value as typeof status)}><option value="todos">Todos</option><option value="livres">Agentes livres</option><option value="time">Com time</option></select>
             <span className="mut">Elenco: {s.teams[s.orgTeams[g]!].elenco.length}/{maxElenco(g)}</span>
           </div>
-          <Panel solto><div className="box" style={{ padding: 0 }}><table className="tab merc-tab">{cabec}<tbody>{lista.map(x => <Linha key={x.p.id} pid={x.p.id} />)}</tbody></table></div></Panel>
+          <Panel solto><div className="box" style={{ padding: 0 }}><table className="tab merc-tab">{cabec}<tbody>{lista.map(x => <Linha key={x.p.id} pid={x.p.id} />)}{!lista.length && <tr><td colSpan={8}><p className="mut" style={{ padding: 18 }}>Nenhum jogador com esses filtros. Tente outro nick, função ou região.</p></td></tr>}</tbody></table></div></Panel>
         </>
       )}
 

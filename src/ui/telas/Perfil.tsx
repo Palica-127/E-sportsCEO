@@ -165,13 +165,13 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
                       <div className="box">
                         <div className="acao-box"><span className="ldot" /><p>Renovar contrato. Pedido estimado: {moeda(pedidoSalario(s, p) * 4)}/mês.</p></div>
                         <div className="row" style={{ marginTop: 10 }}>
-                          <input type="number" value={rsal * 4} step={1000} onChange={e => setRsal(Math.round(Number(e.target.value) / 4))} style={{ width: 130 }} />
+                          <input type="number" min={0} aria-label="Salário por mês" value={rsal * 4} step={1000} onChange={e => setRsal(Math.round(Number(e.target.value) / 4))} style={{ width: 130 }} />
                           <select value={ranos} onChange={e => setRanos(Number(e.target.value))}>{[1, 2, 3].map(a => <option key={a} value={a}>{a} ano{a > 1 ? 's' : ''}</option>)}</select>
                           <button className="btn sm" onClick={() => setMsg(act(st => renovar(st, p.id, rsal, ranos)).txt)}>Propor</button>
                         </div>
                       </div>
                       <div className="box">
-                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={() => { const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
+                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={() => { if (!confirm(`Dispensar ${p.nick}? Ele sai do elenco agora e a rescisão custa ${moeda(custoRescisao(s, p))}. Não dá para desfazer.`)) return; const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
                         <div className="acao-box" style={{ marginTop: 10 }}><span className={'ldot ' + (p.venda ? '' : 'off')} /><p>{p.venda ? 'Está à venda: clubes vão fazer propostas.' : 'Colocar à venda na próxima janela.'}</p><button className="btn sm" onClick={() => act(() => { p.venda = !p.venda; })}>{p.venda ? 'Tirar da venda' : 'Vender'}</button></div>
                         {!titular && <div className="acao-box" style={{ marginTop: 10 }}><span className="ldot" /><p>Prometer chances de jogar nos próximos 60 dias. A moral sobe agora; se ele não jogar ao menos 1 em cada 4 partidas, cai bastante.</p><button className="btn sm" disabled={(p.prometido ?? 0) > s.dia} onClick={() => setMsg(act(st => prometerChances(st, p.id)))}>{(p.prometido ?? 0) > s.dia ? 'Prometido' : 'Prometer'}</button></div>}
                       </div>

@@ -45,7 +45,7 @@ export function Peneira() {
       <header className="pen-h">
         <div>
           <h1>Peneira</h1>
-          <p className="mut">Escolha 1 jogador por função e até 2 reservas. As notas são aproximadas: a gente só sabe o nível exato depois de ver o jogador treinando.</p>
+          <p className="mut">Escolha 1 jogador por função e até 2 reservas. A nota é o nível de hoje: jovem ainda cresce, veterano tende a cair.</p>
         </div>
         <div className="verba">
           <span>Verba da org</span>

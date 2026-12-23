@@ -85,6 +85,8 @@ export function abrirNeg(s: State, pid: string, o: { fee: number; sal: number; a
   const t = s.teams[s.orgTeams[g]!];
   if (t.elenco.length >= maxElenco(g)) return `Elenco cheio (máximo ${maxElenco(g)}). Dispense ou venda alguém.`;
   if (s.negs.some(n => n.pid === pid && (n.etapa === 'clube' || n.etapa === 'jogador'))) return 'Já existe negociação aberta com ele.';
+  if (!(o.sal > 0)) return 'Informe um salário maior que zero.';
+  if (p.teamId && !(o.fee >= 0)) return 'O valor ao clube não pode ser negativo.';
   if (s.org.caixa < o.fee) return 'Caixa insuficiente para essa proposta.';
   const n: Neg = { id: novoId(s, 'n'), pid, game: g, etapa: p.teamId ? 'clube' : 'jogador', fee: p.teamId ? o.fee : 0, sal: o.sal, anos: o.anos, papel: o.papel, resp: s.dia + ri(s, 1, 3), rosto: o.rosto, time: p.teamId };
   s.negs.push(n);

@@ -4,7 +4,7 @@ import { chance, clamp, pick, ri, rnd, shuffle } from './rng';
 import type { Candidato, Cenario, MetaId, Msg, Player, State, Team, Torneio } from './types';
 import { TRACOS } from './types';
 import { avisoEscalacao, completaElenco, criaJogador, criaJogo, ehDaOrg, escalarAuto, forca, nickNovo, siglasUnicas, novoId, salario, titulares, valorMercado } from './world';
-import { DIAS_ANO, anoDe, diaDoAno, diaSemana, noticia } from './sim';
+import { DIAS_ANO, anoDe, diaDoAno, diaSemana, fmtData, noticia } from './sim';
 import { CARGOS, cobertura, doCargo, moralSemanal, avisaContratosStaff, DIA_CONTRATO_STAFF, renovaPool, renovarStaff, staffInicial, tecnicoDe, treinoMensal } from './staff';
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
@@ -211,7 +211,7 @@ export function confirmarPeneira(s: State): string | null {
   }
   s.peneira = {};
   s.fase = 'jogo';
-  msg(s, { de: 'Departamento de scouting', cargo: 'Scouting', cat: 'peneira', titulo: 'Peneira encerrada', corpo: s.dia < 5 ? `Elencos fechados. Agora é com o técnico: a pré-temporada começa e o primeiro split abre em 3 semanas.` : 'Elenco fechado. O time estreia no próximo split; até lá é pré-temporada.' });
+  msg(s, { de: 'Departamento de scouting', cargo: 'Scouting', cat: 'peneira', titulo: 'Peneira encerrada', corpo: s.dia < 5 ? `Elencos fechados. Agora é com o técnico: a pré-temporada começa e o primeiro jogo da org é em ${fmtData(Math.min(...Object.values(s.matches).filter(m => [m.a, m.b].some(id => s.teams[id]?.org)).map(m => m.dia)), false)}.` : 'Elenco fechado. O time estreia no próximo split; até lá é pré-temporada.' });
   return null;
 }
 

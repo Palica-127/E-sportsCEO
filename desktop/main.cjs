@@ -11,6 +11,17 @@ protocol.registerSchemesAsPrivileged([
 
 const RAIZ = path.join(__dirname, 'app');
 
+// uma janela só: abrir o jogo de novo traz para a frente a que já está aberta
+// (duas ao mesmo tempo gravariam uma por cima da outra)
+const unica = app.requestSingleInstanceLock();
+if (!unica) app.quit();
+app.on('second-instance', () => {
+  const [win] = BrowserWindow.getAllWindows();
+  if (!win) return;
+  if (win.isMinimized()) win.restore();
+  win.focus();
+});
+
 function criarJanela() {
   const win = new BrowserWindow({
     width: 1920,
@@ -40,6 +51,7 @@ function criarJanela() {
 }
 
 app.whenReady().then(() => {
+  if (!unica) return;
   Menu.setApplicationMenu(null);
   protocol.handle('app', req => {
     const { pathname } = new URL(req.url);

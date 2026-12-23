@@ -25,7 +25,7 @@ export function podeAbrirAcademy(s: State, g: GameId): string | null {
   if (academyDe(s, g)) return 'Já existe uma Academy.';
   if (t.tier !== 1) return 'A Academy só abre quando o time principal está na elite (ela joga a Challengers).';
   if (s.org.caixa < CUSTO_ACADEMY) return `Precisa de ${moeda(CUSTO_ACADEMY)} em caixa.`;
-  if (moradores(s) + GAMES[g].roles.length + 2 > camas(s)) return `Faltam camas na sede: ${moradores(s)} moradores para ${camas(s)} camas. Mude para uma sede maior.`;
+  if (moradores(s) + GAMES[g].roles.length + 2 > camas(s)) return `Faltam camas na sede: ${moradores(s)} moradores para ${camas(s)} camas. ${s.sede.nivel < QUARTOS.length - 1 ? 'Mude para uma sede maior.' : 'Esta já é a maior sede: só abre vaga com um elenco menor.'}`;
   return null;
 }
 

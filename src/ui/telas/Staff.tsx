@@ -5,13 +5,14 @@ import { moeda } from '../../engine/org';
 import { CARGOS, CARGOS_JOGO, CARGOS_ORG, NOME_COMODO, cobertura, contratarStaff, demitirStaff, doCargo, multaStaff, renovarStaff, salarioRenovacao, terminando } from '../../engine/staff';
 import type { Cargo, Staff } from '../../engine/types';
 import { act, useGame } from '../../store';
-import { Estrelas, Flag, Panel, RetratoStaff, Ico3D, NomeJogador } from '../common';
+import { Estrelas, Flag, Panel, RetratoStaff, Ico3D, NomeJogador, useEsc } from '../common';
 import { ICO_CARGO } from '../icones';
 
 export function StaffTela() {
   const s = useGame()!;
   const [pool, setPool] = useState<{ cargo: Cargo; game?: GameId } | null>(null);
   const [msg, setMsg] = useState('');
+  useEsc(pool ? () => setPool(null) : undefined);
 
   const Card = ({ x, cargo, game }: { x?: Staff; cargo: Cargo; game?: GameId }) => {
     const info = CARGOS[cargo];

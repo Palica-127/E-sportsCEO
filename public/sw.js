@@ -1,5 +1,5 @@
 // Rede primeiro (sempre pega a versão nova); o cache é só a reserva para jogar sem internet.
-// __BUILD__ é trocado a cada build (vite.config.ts): versão nova instalada, cache da antiga apagado.
+// O final do nome abaixo é trocado a cada build (vite.config.ts): versão nova instalada, cache da antiga apagado.
 const V = 'esports-ceo-__BUILD__';
 self.addEventListener('install', e => {
   self.skipWaiting();

@@ -42,7 +42,7 @@ export function construir(s: State, id: Exclude<ComodoId, 'quartos'>): string | 
   if (atual?.obraAte && atual.obraAte > s.dia) return 'Já está em obra.';
   const nivel = (atual?.nivel ?? 0) + 1;
   if (nivel > 3) return 'Nível máximo.';
-  if (!atual && usados(s) >= SEDES[s.sede.nivel].vagas) return 'Sem espaço na sede. Mude para uma maior.';
+  if (!atual && usados(s) >= SEDES[s.sede.nivel].vagas) return s.sede.nivel < SEDES.length - 1 ? 'Sem espaço na sede. Mude para uma maior.' : 'Sem espaço: esta já é a maior sede.';
   const custo = custoComodo(id, nivel);
   if (s.org.caixa < custo) return 'Caixa insuficiente.';
   movimenta(s, 'desp', 'Obras e mudança', custo);
@@ -60,7 +60,8 @@ export function mudarSede(s: State, nivel: number, posse: 'aluguel' | 'compra'):
   if (usados(s) > T.vagas) return `Essa sede tem só ${T.vagas} vagas de cômodo e você usa ${usados(s)}.`;
   movimenta(s, 'rec', 'Venda da sede', venda);
   movimenta(s, 'desp', 'Obras e mudança', custo);
-  s.sede.nivel = nivel; s.sede.posse = posse; s.sede.mudancaAte = s.dia + 7;
+  if (nivel !== s.sede.nivel) s.sede.mudancaAte = s.dia + 7; // comprar a casa em que já mora não é mudança
+  s.sede.nivel = nivel; s.sede.posse = posse;
   return null;
 }
 

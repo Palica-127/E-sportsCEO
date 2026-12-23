@@ -70,7 +70,7 @@ button.carta:hover { transform: translateY(-3px); filter: brightness(1.12); bord
 .es-placa.txt b { color: var(--txt); text-shadow: none; }
 
 /* ---------- estante (prateleiras) ---------- */
-.estante { display: flex; flex-direction: column; }
+.es-lista { display: flex; flex-direction: column; }
 .es-sub { font: 700 12px var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--g); margin: 4px 2px 6px; }
 .es-bloco { margin-bottom: 2px; }
 .es-rot { display: flex; justify-content: space-between; align-items: baseline; font: 700 13px var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); margin: 4px 2px 3px; }
@@ -138,3 +138,10 @@ button.carta:hover { transform: translateY(-3px); filter: brightness(1.12); bord
   .pf2-cnt { grid-column: 1 / -1; }
 }
 
+
+/* ---------- celular ---------- */
+@media (max-width: 900px) {
+  .pf2-hero, .pf2-grid, .ft-tgrid, .ficha-time .ft-top.ft2 { grid-template-columns: minmax(0, 1fr); }
+  .pf2-hero { gap: 16px; padding: 14px; } .pf2-hero > * { min-width: 0; } .pf2-hero > :first-child { justify-self: center; }
+  .pf2-id h2 { font-size: 30px; flex-wrap: wrap; overflow-wrap: anywhere; }
+}

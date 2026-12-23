@@ -52,6 +52,7 @@ export function Comparar({ s, p }: { s: State; p: Player }) {
             <button key={x.id} onClick={() => { setOutro(x.id); setQ(''); }}>
               <RetratoJogador s={s} p={x} size={26} /><span className="grow"><b><Flag nat={x.nat} /> {x.nick}</b><small>{def.roleNomes[x.role]} · {time(x)}</small></span>
             </button>))}</div>}
+          {q.trim().length >= 2 && !opcoes.length && <div className="busca-r"><div className="busca-vazio">Nada encontrado.</div></div>}
         </div>
         {!o ? <p className="mut">Escolha um jogador para comparar.</p> : (
           <>

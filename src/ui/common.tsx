@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { GAMES, GameId } from '../engine/games';
 import type { Player, Staff, State, Team } from '../engine/types';
 import { estrelas, humor, logoUrl, slug } from '../engine/world';
@@ -114,8 +114,22 @@ export function NomeJogador({ s, id, children }: { s: State; id: string | undefi
 
 // ---------- pequenos componentes ----------
 export function Flag({ nat }: { nat: string | null }) {
+  const [falta, setFalta] = useState(false);
+  useEffect(() => setFalta(false), [nat]);
   if (!nat) return null;
-  return <img className="flag" src={`/flags/${nat}.svg`} alt={nat} width={20} height={14} onError={e => ((e.target as HTMLImageElement).style.display = 'none')} />;
+  // país sem bandeira no jogo: a sigla num retângulo neutro
+  if (falta || SEM_BANDEIRA.has(nat)) return <span className="flag sem" role="img" aria-label={nat.toUpperCase()}>{nat.toUpperCase()}</span>;
+  return <img className="flag" src={`/flags/${nat}.svg`} alt={nat.toUpperCase()} width={20} height={14} onError={() => { SEM_BANDEIRA.add(nat); setFalta(true); }} />;
+}
+const SEM_BANDEIRA = new Set<string>();
+/** Esc fecha a janela aberta (undefined = não dá para fechar agora) */
+export function useEsc(fechar?: () => void) {
+  useEffect(() => {
+    if (!fechar) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); fechar(); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  });
 }
 export function GameTag({ g, full }: { g: GameId; full?: boolean }) {
   return <span className="gtag" style={{ '--g': GAMES[g].cor } as CSSProperties}>{full ? GAMES[g].nome : GAMES[g].curto}</span>;

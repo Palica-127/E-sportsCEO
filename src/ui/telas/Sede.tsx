@@ -70,6 +70,14 @@ export function SedeTela() {
   const T = SEDES[s.sede.nivel];
   const nJog = moradores(s);
   const faz = (f: () => string | null, ok: string) => { const e = act(f); setMsg(e ?? ok); };
+  function mudar(i: number, posse: 'aluguel' | 'compra') {
+    const x = SEDES[i], fica = i === s.sede.nivel;
+    const custo = posse === 'compra' ? x.compra : x.aluguel * 4, volta = s.sede.posse === 'compra' ? Math.round(T.compra * 0.8) : 0;
+    // compra, ou qualquer mudança que venda a sede própria, pede confirmação
+    if ((posse === 'compra' || volta > 0) && s.org.caixa + volta >= custo
+      && !confirm(`${posse === 'compra' ? 'Comprar' : 'Alugar'} ${x.nome} por ${moeda(custo)}?${volta ? ` A sede atual é vendida por ${moeda(volta)}.` : ''} Caixa depois: ${moeda(s.org.caixa + volta - custo)}.`)) return;
+    faz(() => mudarSede(s, i, posse), posse === 'compra' ? `${x.nome} comprada!${fica ? '' : ' A mudança leva 7 dias.'}` : `Mudança para ${x.nome} em andamento (7 dias).`);
+  }
   return (
     <div className="sede">
       <div>
@@ -121,8 +129,8 @@ export function SedeTela() {
                 <b>{x.nome}</b><p>{x.desc}</p>
                 <small>{x.vagas} cômodos · {QUARTOS[i]} camas</small>
                 {i !== s.sede.nivel || s.sede.posse === 'aluguel' ? <>
-                  {i !== s.sede.nivel && <button className="btn ghost sm" onClick={() => faz(() => mudarSede(s, i, 'aluguel'), `Mudança para ${x.nome} marcada (7 dias).`)}>Alugar · {moeda(x.aluguel * 4)}/mês</button>}
-                  <button className="btn sm" onClick={() => faz(() => mudarSede(s, i, 'compra'), `${x.nome} comprada!`)}>Comprar · {moeda(x.compra)}</button>
+                  {i !== s.sede.nivel && <button className="btn ghost sm" onClick={() => mudar(i, 'aluguel')}>Alugar · {moeda(x.aluguel * 4)}/mês</button>}
+                  <button className="btn sm" onClick={() => mudar(i, 'compra')}>Comprar · {moeda(x.compra)}</button>
                 </> : <small className="pos">Sua sede (própria)</small>}
               </div>
             ))}

@@ -15,7 +15,7 @@ export function Modalidades() {
   const [aviso, setAviso] = useState('');
   return (
     <>
-      <Panel title={`Modalidades (${s.jogos.length}/${MAX_JOGOS})`} right={<span className="mut">Próximo jogo pede reputação {repMinima(s)} · {moradores(s)}/{camas(s)} camas na sede</span>}>
+      <Panel title={`Modalidades (${s.jogos.length}/${MAX_JOGOS})`} right={<span className="mut">{s.jogos.length < MAX_JOGOS ? `Próximo jogo pede reputação ${repMinima(s)} · ` : 'A org já está em todos os jogos · '}{moradores(s)}/{camas(s)} camas na sede</span>}>
         {aviso && <div className="alerta ok" style={{ marginBottom: 10 }}><b>!</b>{aviso}</div>}
         <div className="modal-grid">
           {GAME_IDS.map(g => {
