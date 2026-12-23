@@ -1170,3 +1170,15 @@ input[type=range] { width: 100%; padding: 0; accent-color: var(--cyan); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- proteção da carreira (avisos, importar, cópias) ---------- */
+.aviso-save { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; width: min(900px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: #2a1a12; border: 1px solid #f5b83d; border-left-width: 4px; color: #ffe6b8; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+.aviso-save span { flex: 1 1 320px; }
+.setup-volta { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.setup-volta > .copias, .setup-volta > p, .setup-volta > .conf-import { flex: 1 1 100%; margin: 0; }
+.conf-import { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line2); background: rgba(46,197,232,.08); }
+.conf-import span { flex: 1 1 280px; }
+.copias { display: grid; gap: 8px; margin: 12px 0; }
+.copia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); }
+.copia span { flex: 1 1 200px; } .copia small { margin-left: 10px; color: var(--mut); }
+@media (max-width: 900px) { .aviso-save { bottom: 72px; } }

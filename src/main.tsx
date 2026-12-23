@@ -11,6 +11,7 @@ import { useGame } from './store';
 import { Setup } from './ui/Setup';
 import { Peneira } from './ui/Peneira';
 import { Shell } from './ui/Shell';
+import { AvisoSave, GuardaErro } from './ui/Carreira';
 
 function App() {
   const s = useGame();
@@ -19,5 +20,5 @@ function App() {
   return <Shell />;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><GuardaErro><App /><AvisoSave /></GuardaErro></StrictMode>);
 if ('serviceWorker' in navigator && import.meta.env.PROD && location.protocol.startsWith('http')) navigator.serviceWorker.register('/sw.js').catch(() => {});
