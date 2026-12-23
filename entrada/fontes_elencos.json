@@ -1,6 +1,6 @@
 {
  "consultadoEm": "2026-12-23",
- "obs": "Leaguepedia pela API pública (tabela Players); vlr.gg pela página do time. No VALORANT a fonte não informa a função: a do jogo é aproximada.",
+ "obs": "Leaguepedia pela API pública (tabela Players); vlr.gg pela página do time. No VALORANT a fonte não informa a função: a do jogo é aproximada. Wild Rift pela Liquipedia (Yize é desvio para Y1ze: mesma pessoa, na Thunder Gaming desde 29/07/2025).",
  "jogadores": [
   {
    "jogo": "lol",
@@ -209,6 +209,62 @@
    "nome": "Koki Nakamura",
    "nac": "jp",
    "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  },
+  {
+   "jogo": "valorant",
+   "time": "DetonatioN FocusMe",
+   "funcao": "DUE",
+   "apelido": "Minty",
+   "nome": "Daiki Kato",
+   "nac": "jp",
+   "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  },
+  {
+   "jogo": "valorant",
+   "time": "DetonatioN FocusMe",
+   "funcao": "INI",
+   "apelido": "popogachi",
+   "nome": "Souta Morita",
+   "nac": "jp",
+   "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  },
+  {
+   "jogo": "valorant",
+   "time": "DetonatioN FocusMe",
+   "funcao": "CTR",
+   "apelido": "Suggest",
+   "nome": "Seo Jae-young",
+   "nac": "kr",
+   "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  },
+  {
+   "jogo": "valorant",
+   "time": "DetonatioN FocusMe",
+   "funcao": "SEN",
+   "apelido": "Lakia",
+   "nome": "Kim Jong-min",
+   "nac": "kr",
+   "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  },
+  {
+   "jogo": "valorant",
+   "time": "Rex Regum Qeon",
+   "funcao": "DUE",
+   "apelido": "xavi8k",
+   "nome": "Xavier Juan",
+   "nac": "ph",
+   "antesNoJogo": "Global Esports",
+   "fonte": "https://www.vlr.gg/team/878/rex-regum-qeon"
+  },
+  {
+   "jogo": "wr",
+   "time": "Thunder Gaming",
+   "funcao": "TOP",
+   "apelido": "Y1ze",
+   "nome": "Zhang Yize",
+   "nac": "cn",
+   "antesNoJogo": "Xing Ou Wan (repetido)",
+   "fonte": "https://liquipedia.net/wildrift/Y1ze"
   }
  ]
 }
