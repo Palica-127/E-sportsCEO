@@ -6,40 +6,40 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 
 ## Graves
 
-- [ ] **G1.** Dinheiro infinito, até sem fazer nada: os fãs crescem em porcentagem toda semana, sem teto. Com 8 jogos, chega a trilhões no 4º ano. `src/engine/org.ts:252`, `:275`, `:527`; `mercado.ts:174`
-- [ ] **G2.** Eventos com ingresso em toda partida, sem cansar o público: a "Org em crise" termina o 1º ano com R$ 50 milhões ou mais. `src/engine/marca.ts:100-171`
-- [ ] **G3.** Não nascem jogadores novos: a partir de 2031 não há ninguém com até 20 anos, e quem repõe elenco é sempre brasileiro, até na Coreia. `legado.ts:103-137`, `org.ts:219-226`, `mercado.ts:184-192`
-- [ ] **G4.** Importar um arquivo ruim apaga a carreira boa, e o jogo não abre mais. `src/store.ts:23`, `src/ui/telas/OrgTela.tsx:18-24`
-- [ ] **G5.** O salvamento falha sem avisar: armazenamento cheio, duas abas abertas (a antiga vence) e save estragado. `src/store.ts:11-55`
-- [ ] **G6.** Elenco vazio trava o calendário: quando o último jogador se aposenta, o dia não avança. `match.ts:101`, `:172`, `:218`; `world.ts:165`; `legado.ts:128`
+- [~] **G1.** Dinheiro infinito, até sem fazer nada: os fãs crescem em porcentagem toda semana, sem teto. Com 8 jogos, chega a trilhões no 4º ano. `src/engine/org.ts:252`, `:275`, `:527`; `mercado.ts:174`
+- [~] **G2.** Eventos com ingresso em toda partida, sem cansar o público: a "Org em crise" termina o 1º ano com R$ 50 milhões ou mais. `src/engine/marca.ts:100-171`
+- [~] **G3.** Não nascem jogadores novos: a partir de 2031 não há ninguém com até 20 anos, e quem repõe elenco é sempre brasileiro, até na Coreia. `legado.ts:103-137`, `org.ts:219-226`, `mercado.ts:184-192`
+- [~] **G4.** Importar um arquivo ruim apaga a carreira boa, e o jogo não abre mais. `src/store.ts:23`, `src/ui/telas/OrgTela.tsx:18-24`
+- [~] **G5.** O salvamento falha sem avisar: armazenamento cheio, duas abas abertas (a antiga vence) e save estragado. `src/store.ts:11-55`
+- [~] **G6.** Elenco vazio trava o calendário: quando o último jogador se aposenta, o dia não avança. `match.ts:101`, `:172`, `:218`; `world.ts:165`; `legado.ts:128`
 
 ## Médios
 
 - [?] **M1.** Não há demissão nem falência, embora o texto prometa (P1). `org.ts:276`, `:535`
-- [ ] **M2.** A meta da diretoria nunca muda nem é conferida. `org.ts:66`, `:484`
-- [ ] **M3.** As contas não fecham: sede, obras, kits, staff, transferências e empréstimos não entram no resultado da semana.
-- [ ] **M4.** Títulos de split aparecem com o ano errado na ficha. `titulosReais.ts:27`, `comp.ts:133`
+- [~] **M2.** A meta da diretoria nunca muda nem é conferida. `org.ts:66`, `:484`
+- [~] **M3.** As contas não fecham: sede, obras, kits, staff, transferências e empréstimos não entram no resultado da semana.
+- [~] **M4.** Títulos de split aparecem com o ano errado na ficha. `titulosReais.ts:27`, `comp.ts:133`
 - [?] **M5.** Vagas vazias em times reais (T1, G2, NAVI, Hanwha Life e outros) são preenchidas com jogador inventado (P3). `games.ts:46`
-- [ ] **M6.** A tela fica em branco ao voltar para o perfil de quem se aposentou. `Perfil.tsx:35`
-- [ ] **M7.** Responder mensagem de quem já se aposentou dá erro. `org.ts:371`, `mercado.ts:151`
-- [ ] **M8.** Contraproposta de clube não vence e vale até com a janela fechada. `mercado.ts:115`, `:142`
-- [ ] **M9.** Renovar não tem limite: contrato até 2059. `mercado.ts:216`
-- [ ] **M10.** Prometer chances dá moral sem limite e nunca é cobrado. `Perfil.tsx:152`, `staff.ts:179`
-- [ ] **M11.** Os prêmios anuais não usam os nomes das regras do projeto (Golden Crown, Golden Rifle e outros). `legado.ts:76`
-- [ ] **M12.** "Time do ano" da elite pode ser da segunda divisão. `legado.ts:41`, `:57`
-- [ ] **M13.** Versão para PC: abre duas vezes ao mesmo tempo; a tela inicial não tem "Importar". `desktop/main.cjs`, `Setup.tsx`
-- [ ] **M14.** Travadinha ao salvar: cada ação regrava a carreira inteira. `store.ts:35`
+- [~] **M6.** A tela fica em branco ao voltar para o perfil de quem se aposentou. `Perfil.tsx:35`
+- [~] **M7.** Responder mensagem de quem já se aposentou dá erro. `org.ts:371`, `mercado.ts:151`
+- [~] **M8.** Contraproposta de clube não vence e vale até com a janela fechada. `mercado.ts:115`, `:142`
+- [~] **M9.** Renovar não tem limite: contrato até 2059. `mercado.ts:216`
+- [~] **M10.** Prometer chances dá moral sem limite e nunca é cobrado. `Perfil.tsx:152`, `staff.ts:179`
+- [~] **M11.** Os prêmios anuais não usam os nomes das regras do projeto (Golden Crown, Golden Rifle e outros). `legado.ts:76`
+- [~] **M12.** "Time do ano" da elite pode ser da segunda divisão. `legado.ts:41`, `:57`
+- [~] **M13.** Versão para PC: abre duas vezes ao mesmo tempo; a tela inicial não tem "Importar". `desktop/main.cjs`, `Setup.tsx`
+- [~] **M14.** Travadinha ao salvar: cada ação regrava a carreira inteira. `store.ts:35`
 
 ## Leves
 
-- [ ] **L1.** O extra de salário do Rosto da Org entra duas vezes, e o e-mail mostra menos. `mercado.ts:174`, `:178`, `:410`
+- [~] **L1.** O extra de salário do Rosto da Org entra duas vezes, e o e-mail mostra menos. `mercado.ts:174`, `:178`, `:410`
 - [?] **L2.** Veteranos começam com títulos sorteados, que entram em Lendas e no Hall da Fama (P5). `world.ts:147`, `historiaReal.ts:133`
-- [ ] **L3.** Contrato da comissão técnica nunca vence. `staff.ts:104`
-- [ ] **L4.** Jogar fora da função não tira força. `world.ts:165`
-- [ ] **L5.** A temporada começa um dia mais cedo a cada ano. `sim.ts:16`
-- [ ] **L6.** A barra de espaço avança o dia com janela de proposta aberta. `Shell.tsx:97`
-- [ ] **L7.** Siglas iguais na mesma liga e apelidos inventados repetidos. `world.ts:25`, `:62`
-- [ ] **L8.** Cache antigo do site nunca é limpo. `public/sw.js`
+- [~] **L3.** Contrato da comissão técnica nunca vence. `staff.ts:104`
+- [~] **L4.** Jogar fora da função não tira força. `world.ts:165`
+- [~] **L5.** A temporada começa um dia mais cedo a cada ano. `sim.ts:16`
+- [~] **L6.** A barra de espaço avança o dia com janela de proposta aberta. `Shell.tsx:97`
+- [~] **L7.** Siglas iguais na mesma liga e apelidos inventados repetidos. `world.ts:25`, `:62`
+- [~] **L8.** Cache antigo do site nunca é limpo. `public/sw.js`
 
 ## Navegador
 
@@ -47,22 +47,22 @@ O teste confirmou na tela G1, G4, G5, G6, M1, M2, M9, M10, M11, M14 e L6.
 
 ### Graves
 
-- [ ] **N1.** Sede: em telas de cerca de 1410 a 1600 de largura (e Full HD com zoom de 125%), os botões Construir, Melhorar e Mudar ficam fora da tela. `src/styles.css:473`, `:488`
-- [ ] **N2.** O time joga com 4 jogadores, ou com alguém fora da função, sem perder força nem avisar. `legado.ts:128`, `world.ts:165` (junto com G6 e L4)
-- [ ] **N3.** Organização com nome de time real recebe os títulos do time verdadeiro. `Historia.tsx:38`, `legado.ts:22`, `marca.ts:11`
+- [~] **N1.** Sede: em telas de cerca de 1410 a 1600 de largura (e Full HD com zoom de 125%), os botões Construir, Melhorar e Mudar ficam fora da tela. `src/styles.css:473`, `:488`
+- [~] **N2.** O time joga com 4 jogadores, ou com alguém fora da função, sem perder força nem avisar. `legado.ts:128`, `world.ts:165` (junto com G6 e L4)
+- [~] **N3.** Organização com nome de time real recebe os títulos do time verdadeiro. `Historia.tsx:38`, `legado.ts:22`, `marca.ts:11`
 
 ### Médios
 
-- [ ] **N4.** Dispensar jogador e comprar sede cara valem no primeiro clique.
-- [ ] **N5.** Estante com um troféu por linha: dois estilos com o mesmo nome. `src/ui/fichas.css:73`, `src/styles.css:1006`
-- [ ] **N6.** Celular: "Continuar" cortado, botão de avançar rápido fora da tela, Sede, ficha e partida passam da largura.
+- [~] **N4.** Dispensar jogador e comprar sede cara valem no primeiro clique.
+- [~] **N5.** Estante com um troféu por linha: dois estilos com o mesmo nome. `src/ui/fichas.css:73`, `src/styles.css:1006`
+- [~] **N6.** Celular: "Continuar" cortado, botão de avançar rápido fora da tela, Sede, ficha e partida passam da largura.
 
 ### Leves
 
-- [ ] **N7.** Ranking "#0" em verde para times fora do ranking. `PreJogo.tsx:40`, `Elenco.tsx:32`
-- [ ] **N8.** Faltam 25 bandeiras de país; 4 nomes de técnico mostram `&nbsp;`. `src/data/tecnicos.json`
-- [ ] **N9.** Textos que não batem: "notas aproximadas", "3 semanas", "6 de dezembro", "7 dias", 8/8 jogos, maior sede.
-- [ ] **N10.** Teclado (Espaço num botão, Esc no pré-jogo); busca vazia sem aviso; proposta aceita salário negativo.
+- [~] **N7.** Ranking "#0" em verde para times fora do ranking. `PreJogo.tsx:40`, `Elenco.tsx:32`
+- [~] **N8.** Faltam 25 bandeiras de país; 4 nomes de técnico mostram `&nbsp;`. `src/data/tecnicos.json`
+- [~] **N9.** Textos que não batem: "notas aproximadas", "3 semanas", "6 de dezembro", "7 dias", 8/8 jogos, maior sede.
+- [~] **N10.** Teclado (Espaço num botão, Esc no pré-jogo); busca vazia sem aviso; proposta aceita salário negativo.
 - [?] **N11.** A maior sede tem 40 camas, e com 8 jogos não cabe a Academy (P6).
 
 ### Visual
