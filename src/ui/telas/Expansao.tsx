@@ -7,6 +7,7 @@ import { fmtData, ligaDoTime } from '../../engine/sim';
 import { forca } from '../../engine/world';
 import { act, useGame } from '../../store';
 import { Crest, Panel } from '../common';
+import { confirmar } from '../Confirma';
 
 /** painel de modalidades: os 8 jogos, entrada em jogo novo e Academies */
 export function Modalidades() {
@@ -33,7 +34,7 @@ export function Modalidades() {
                       {ac ? (
                         <>
                           <div className="mc-t"><Crest link={false} s={s} team={ac} size={26} /><div><b>{ac.nome}</b><small>{ligaDoTime(s, ac.id).nome} · {ac.elenco.length} jovens</small></div></div>
-                          <button className="btn ghost sm" onClick={() => { if (confirm('Vender a vaga da Academy? Os jovens ficam livres.')) act(st => fecharAcademy(st, g, 'ceo')); }}>Fechar</button>
+                          <button className="btn ghost sm" onClick={async () => { if (await confirmar({ titulo: 'Fechar a Academy?', texto: `A vaga da Academy de ${GAMES[g].nome} é vendida e os jovens ficam livres.`, ok: 'Fechar Academy', perigo: true })) act(st => fecharAcademy(st, g, 'ceo')); }}>Fechar</button>
                         </>
                       ) : (
                         <>

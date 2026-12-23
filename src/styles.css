@@ -875,7 +875,21 @@ kbd { font: 600 10px var(--f); padding: 1px 5px; border: 1px solid var(--line2);
   .modal { padding: 14px; }
   .nm-s { display: inline; }
 }
-.aviso-antigo { max-width: 760px; margin: 0 auto 16px; padding: 12px 16px; border-left: 3px solid #f5b83d; background: rgba(245,184,61,.1); color: #f5d38a; }
+.aviso-placa.aviso-antigo { max-width: 860px; margin: 0 auto 16px; flex-wrap: nowrap; } .aviso-antigo p { flex: 1; min-width: 0; }
+
+/* ---------- placa de aviso e janela de confirmação ---------- */
+.placa-ico { --c: var(--warn); flex: none; display: grid; place-items: center; width: 42px; height: 42px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.aviso-placa { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 14px 18px; border-left: 4px solid var(--warn); background: linear-gradient(90deg, rgba(242,192,55,.16), rgba(242,192,55,.03) 60%), linear-gradient(170deg, #1e283e, #101827); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+.aviso-placa p { flex: 1 1 320px; margin: 0; line-height: 1.45; color: #cfd6e3; } .aviso-placa p b { display: block; font-size: 16px; color: #fff; }
+.overlay.sobre { z-index: 95; }
+.modal.confirma { max-width: 520px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 18px; outline: none; }
+.modal.confirma .placa-ico { --c: var(--cyan); width: 50px; height: 50px; } .modal.confirma.perigo .placa-ico { --c: var(--bad); }
+.modal.confirma.perigo { border-top-color: var(--bad); }
+.modal.confirma h2 { display: block; margin: 0 0 6px; font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }
+.modal.confirma p { margin: 0; color: #cfd6e3; line-height: 1.5; }
+.modal.confirma .modal-f { grid-column: 1 / -1; justify-content: flex-end; }
+.erro-tela { --acc: var(--bad); } .erro-tela > .placa-ico { --c: var(--bad); width: 54px; height: 54px; margin-bottom: 14px; }
+.setup-card > .erro-det { display: grid; gap: 4px; margin: 20px 0 0; padding: 10px 12px; background: rgba(0,0,0,.28); border-left: 3px solid var(--line2); } .erro-det code { font: 13px/1.4 Consolas, monospace; color: #c5ccd8; overflow-wrap: anywhere; }
 
 /* ===== pré-jogo ===== */
 .modal.dia.largo { max-width: 1320px; }
@@ -1181,16 +1195,20 @@ input[type=range] { width: 100%; padding: 0; accent-color: var(--cyan); }
 }
 
 /* ---------- proteção da carreira (avisos, importar, cópias) ---------- */
-.aviso-save { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; width: min(900px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: #2a1a12; border: 1px solid #f5b83d; border-left-width: 4px; color: #ffe6b8; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
-.aviso-save span { flex: 1 1 320px; }
+.aviso-save { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 90; width: min(900px, calc(100vw - 24px)); filter: drop-shadow(0 10px 24px rgba(0,0,0,.65)); animation: sobeAviso .3s var(--ease); }
+@keyframes sobeAviso { from { transform: translate(-50%, 14px); opacity: 0; } }
+/* no PC, centralizado na área da tela, sem cobrir o menu */
+@media (min-width: 901px) { .app ~ .aviso-save { left: calc(50% + 128px); width: min(900px, calc(100vw - 320px)); } }
+/* folga no fim da tela para o aviso não tapar o último painel */
+body:has(.aviso-save) .content { padding-bottom: 150px; }
 .setup-volta { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .setup-volta > .copias, .setup-volta > p, .setup-volta > .conf-import { flex: 1 1 100%; margin: 0; }
-.conf-import { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line2); background: rgba(46,197,232,.08); }
+.conf-import { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-left: 4px solid var(--cyan); background: linear-gradient(90deg, rgba(46,197,232,.16), rgba(46,197,232,.03)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
 .conf-import span { flex: 1 1 280px; }
 .copias { display: grid; gap: 8px; margin: 12px 0; }
-.copia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); }
+.copia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(255,255,255,.04); border-left: 3px solid var(--line2); }
 .copia span { flex: 1 1 200px; } .copia small { margin-left: 10px; color: var(--mut); }
-@media (max-width: 900px) { .aviso-save { bottom: 72px; } }
+@media (max-width: 900px) { .aviso-save { bottom: 72px; } .app ~ .aviso-save .placa-ico { display: none; } body:has(.aviso-save) .content { padding-bottom: 260px; } .overlay.sobre { place-items: center; } .modal.confirma { grid-template-columns: minmax(0, 1fr); gap: 12px; } .modal.confirma .modal-f .btn { flex: 1; } }
 
 /* ---------- celular: topo, sede e partida cabem em 390 px ---------- */
 @media (max-width: 900px) {

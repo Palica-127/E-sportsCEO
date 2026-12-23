@@ -1,5 +1,6 @@
 // Tudo que protege a carreira do jogador: importar com conferência, cópias guardadas, avisos e tela de erro.
 import { Component, useState, type ReactNode } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { confereCarreira, lerCarreira } from '../carreira';
 import { abrirSalva, apagarCopia, copias, getState, naoAbriu, paraTexto, suspenderSalvamento, textoDaCopia, textoSalvo, trocarCarreira, useGame, useProblema, type Copia } from '../store';
 import { fmtData } from '../engine/sim';
@@ -84,9 +85,9 @@ export function CopiasGuardadas() {
 /** tela inicial: o save que estava aqui não abriu */
 export function AvisoNaoAbriu() {
   if (!naoAbriu) return null;
-  return <div className="aviso-antigo" role="alert">{naoAbriu === 'antigo'
+  return <div className="aviso-placa aviso-antigo" role="alert"><span className="placa-ico"><TriangleAlert size={22} /></span><p>{naoAbriu === 'antigo'
     ? 'O save deste navegador é de uma versão anterior do jogo e não abre mais nesta. Ele foi guardado: você pode baixar o arquivo em "Cópias guardadas", logo abaixo.'
-    : 'O save deste navegador está danificado e não abriu. Nada foi apagado: ele está em "Cópias guardadas", logo abaixo, e você pode baixar o arquivo. Se tiver uma carreira exportada, importe-a.'}</div>;
+    : 'O save deste navegador está danificado e não abriu. Nada foi apagado: ele está em "Cópias guardadas", logo abaixo, e você pode baixar o arquivo. Se tiver uma carreira exportada, importe-a.'}</p></div>;
 }
 
 /** aviso fixo enquanto o jogo não estiver salvando */
@@ -94,14 +95,15 @@ export function AvisoSave() {
   const p = useProblema();
   if (!p) return null;
   return (
-    <div className="aviso-save" role="alert">
+    <div className="aviso-save" role="alert"><div className="aviso-placa">
+      <span className="placa-ico"><TriangleAlert size={22} /></span>
       {p === 'cheio'
-        ? <><span><b>O jogo não está salvando.</b> O espaço deste navegador acabou ou está bloqueado. Exporte a carreira antes de fechar e apague cópias antigas em Organização.</span>
+        ? <><p><b>O jogo não está salvando.</b> O espaço deste navegador acabou ou está bloqueado. Exporte a carreira antes de fechar e apague cópias antigas em Organização.</p>
           {getState() && <button className="btn sm" onClick={baixarCarreira}>Exportar carreira</button>}</>
-        : <><span><b>Esta aba parou de salvar.</b> O jogo foi salvo em outra aba depois desta. Para não perder nada, continue pela versão mais nova.</span>
+        : <><p><b>Esta aba parou de salvar.</b> O jogo foi salvo em outra aba depois desta. Para não perder nada, continue pela versão mais nova.</p>
           <button className="btn primary sm" onClick={abrirSalva}>Abrir a mais nova</button>
           {getState() && <button className="btn ghost sm" onClick={baixarCarreira}>Baixar a desta aba</button>}</>}
-    </div>
+    </div></div>
   );
 }
 
@@ -114,7 +116,8 @@ export class GuardaErro extends Component<{ children: ReactNode }, { erro: strin
     if (this.state.erro === null) return this.props.children;
     const salvo = textoSalvo();
     return (
-      <div className="setup"><div className="setup-card">
+      <div className="setup"><div className="setup-card erro-tela">
+        <span className="placa-ico"><TriangleAlert size={28} /></span>
         <h1>O jogo encontrou um erro</h1>
         <p>Sua carreira não foi apagada. O último save está guardado e não será alterado por esta tela.</p>
         <div className="row">
@@ -126,7 +129,7 @@ export class GuardaErro extends Component<{ children: ReactNode }, { erro: strin
           <p className="mut">Se recarregar não resolver, restaure uma cópia ou importe um arquivo.</p>
           <ImportarCarreira /><CopiasGuardadas />
         </div>
-        <p className="mut"><small>Detalhe técnico: {this.state.erro}</small></p>
+        <p className="erro-det"><small>Detalhe técnico</small><code>{this.state.erro}</code></p>
       </div></div>
     );
   }

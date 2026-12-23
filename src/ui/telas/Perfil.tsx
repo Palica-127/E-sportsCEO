@@ -9,6 +9,7 @@ import { custoRescisao, dispensar, interesse, notaVista, pedidoSalario, prometer
 import { TRACOS } from '../../engine/types';
 import { act, useGame } from '../../store';
 import { Chips, Crest, Estrelas, Flag, Gauge, Linha, Panel, Radar, NomeTime } from '../common';
+import { confirmar } from '../Confirma';
 import { Proposta } from './Mercado';
 import type { Tela } from '../Shell';
 import { Comparar } from '../Comparar';
@@ -171,7 +172,7 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
                         </div>
                       </div>
                       <div className="box">
-                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={() => { if (!confirm(`Dispensar ${p.nick}? Ele sai do elenco agora e a rescisão custa ${moeda(custoRescisao(s, p))}. Não dá para desfazer.`)) return; const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
+                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={async () => { if (!await confirmar({ titulo: `Dispensar ${p.nick}?`, texto: `Ele sai do elenco agora e a rescisão custa ${moeda(custoRescisao(s, p))}. Não dá para desfazer.`, ok: 'Dispensar', perigo: true })) return; const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
                         <div className="acao-box" style={{ marginTop: 10 }}><span className={'ldot ' + (p.venda ? '' : 'off')} /><p>{p.venda ? 'Está à venda: clubes vão fazer propostas.' : 'Colocar à venda na próxima janela.'}</p><button className="btn sm" onClick={() => act(() => { p.venda = !p.venda; })}>{p.venda ? 'Tirar da venda' : 'Vender'}</button></div>
                         {!titular && <div className="acao-box" style={{ marginTop: 10 }}><span className="ldot" /><p>Prometer chances de jogar nos próximos 60 dias. A moral sobe agora; se ele não jogar ao menos 1 em cada 4 partidas, cai bastante.</p><button className="btn sm" disabled={(p.prometido ?? 0) > s.dia} onClick={() => setMsg(act(st => prometerChances(st, p.id)))}>{(p.prometido ?? 0) > s.dia ? 'Prometido' : 'Prometer'}</button></div>}
                       </div>

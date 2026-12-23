@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { act, trocarCarreira, useGame } from '../../store';
 import { CopiasGuardadas, ImportarCarreira, baixarCarreira } from '../Carreira';
-import { Escudo, Panel } from '../common';
+import { confirmar } from '../Confirma';
+import { Escudo, EscolheCor, EscolheImagem, Panel } from '../common';
 import { Modalidades } from './Expansao';
 
 export function OrgTela() {
   const s = useGame()!;
-  const [conf, setConf] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   function setCor(c: string) {
     act(st => { st.org.cor = c; for (const g of st.jogos) st.teams[st.orgTeams[g]!].cor = c; });
@@ -22,6 +22,10 @@ export function OrgTela() {
     };
     img.src = URL.createObjectURL(f);
   }
+  async function apagar() {
+    if (!await confirmar({ titulo: 'Apagar carreira?', texto: 'Você volta para a tela inicial. Uma cópia desta carreira fica guardada neste navegador, em "Cópias guardadas".', ok: 'Apagar carreira', perigo: true })) return;
+    if (!trocarCarreira(null)) setAviso('Não coube uma cópia da carreira neste navegador. Exporte a carreira e apague cópias antigas antes.');
+  }
   return (
     <div className="orgtela">
       <Modalidades />
@@ -29,9 +33,13 @@ export function OrgTela() {
         <div className="org-form">
           <div className="org-preview">{s.org.logo ? <img src={s.org.logo} width={110} height={110} className="crest-img" /> : <Escudo sigla={s.org.sigla} cor={s.org.cor} size={110} />}<strong>{s.org.nome}</strong></div>
           <div className="fields">
-            <label>Cor<input type="color" value={s.org.cor.startsWith('#') ? s.org.cor : '#d4af37'} onChange={e => setCor(e.target.value)} /></label>
-            <label className="file">Trocar logo<input type="file" accept="image/*" onChange={e => e.target.files?.[0] && setLogo(e.target.files[0])} /></label>
-            {s.org.logo && <button className="btn ghost sm" onClick={() => act(st => { st.org.logo = undefined; })}>Usar escudo gerado</button>}
+            <div className="lbl">Cor da organização</div>
+            <EscolheCor cor={s.org.cor} onCor={setCor} />
+            <div className="lbl">Logo</div>
+            <div className="row">
+              <EscolheImagem onArquivo={setLogo}>{s.org.logo ? 'Trocar logo' : 'Escolher imagem'}</EscolheImagem>
+              {s.org.logo && <button className="btn ghost sm" onClick={() => act(st => { st.org.logo = undefined; })}>Usar escudo gerado</button>}
+            </div>
           </div>
         </div>
       </Panel>
@@ -43,8 +51,7 @@ export function OrgTela() {
         </div>
         {aviso && <p className="mut" role="status">{aviso}</p>}
         <CopiasGuardadas />
-        {!conf ? <button className="btn ghost" onClick={() => setConf(true)}>Apagar carreira e começar de novo</button> :
-          <div className="row"><span>Tem certeza? Uma cópia desta carreira fica guardada neste navegador, em "Cópias guardadas".</span><button className="btn danger" onClick={() => { if (!trocarCarreira(null)) setAviso('Não coube uma cópia da carreira neste navegador. Exporte a carreira e apague cópias antigas antes.'); }}>Apagar</button><button className="btn ghost" onClick={() => setConf(false)}>Cancelar</button></div>}
+        <button className="btn danger" onClick={apagar}>Apagar carreira e começar de novo</button>
       </Panel>
     </div>
   );
