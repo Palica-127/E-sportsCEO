@@ -67,7 +67,7 @@ O teste confirmou na tela G1, G4, G5, G6, M1, M2, M9, M10, M11, M14 e L6.
 
 ### Visual
 
-- [ ] **N12.** Número cobrindo "Mensagens"; cartão da sede espremido; seletor de cor como um tracinho; vazio à direita em Organização, Finanças e Comissão; título do ranking que some; emojis nos cenários iniciais.
+- [~] **N12.** Número cobrindo "Mensagens"; cartão da sede espremido; seletor de cor como um tracinho; vazio à direita em Organização, Finanças e Comissão; título do ranking que some; emojis nos cenários iniciais.
 
 Não testado: venda concluída, eventos com ingresso na tela, lotes da loja, empréstimos, envio de logo, versão .exe e outros navegadores.
 
