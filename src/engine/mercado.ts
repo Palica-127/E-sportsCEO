@@ -4,7 +4,7 @@ import { mudaHype } from './marca';
 import { GAMES, GameId } from './games';
 import { chance, clamp, pick, ri, rnd } from './rng';
 import type { Neg, Player, State, Team } from './types';
-import { completaElenco, escalarAuto, forca, novoId, salario, titulares, valorMercado } from './world';
+import { completaElenco, daRegiao, escalarAuto, forca, novoId, salario, titulares, valorMercado } from './world';
 import { doCargo, tecnicoDe } from './staff';
 
 const anoAtual = (s: State) => 2027 + Math.floor(s.dia / 364);
@@ -367,7 +367,7 @@ export function respostaVenda(s: State, d: { pid: string; comprador: string; ofe
 
 /** a IA troca jogadores entre si durante a janela (gera notícias) */
 function iaContrata(s: State, noticia: (t: string) => void) {
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < Math.max(2, s.jogos.length); k++) {
     const g = pick(s, s.jogos);
     const times = Object.values(s.teams).filter(t => !t.org && t.game === g);
     const t = pick(s, times);
@@ -378,7 +378,9 @@ function iaContrata(s: State, noticia: (t: string) => void) {
     const pool = Object.values(s.players).filter(p => p.game === g && p.role === pior.role && p.ovr >= pior.ovr + 2 && p.teamId !== t.id && !s.teams[p.teamId ?? '']?.org
       && (!p.teamId || s.teams[p.teamId].tier >= t.tier && s.teams[p.teamId].elenco.indexOf(p.id) >= nR - (s.teams[p.teamId].tier > t.tier ? nR : 0)));
     if (!pool.length) continue;
-    const novo = pick(s, pool);
+    // o time procura primeiro na própria região; importar é a exceção
+    const casa = pool.filter(p => daRegiao(t, p));
+    const novo = pick(s, casa.length && chance(s, 0.95) ? casa : pool);
     const de = novo.teamId ? s.teams[novo.teamId] : null;
     if (de) { de.elenco = de.elenco.filter(x => x !== novo.id); }
     t.elenco = t.elenco.filter(x => x !== pior.id);

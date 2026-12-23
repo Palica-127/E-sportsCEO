@@ -188,7 +188,7 @@ export function siglasUnicas(s: State) {
 }
 
 // ---------- reposição de elenco ----------
-const daRegiao = (t: Team, p: Player) => !!N.pesos?.[natCluster(t.game, t.region)]?.[(p.nat ?? '').toUpperCase()];
+export const daRegiao = (t: Team, p: Player) => !!N.pesos?.[natCluster(t.game, t.region)]?.[(p.nat ?? '').toUpperCase()];
 /** contrata quem falta em cada função: agente livre (de preferência da região do time) ou, sem ninguém, um jovem novo */
 export function completaElenco(s: State, t: Team) {
   const nR = GAMES[t.game].roles.length;
@@ -203,6 +203,61 @@ export function completaElenco(s: State, t: Team) {
     p.teamId = t.id; p.contrato = Math.max(p.contrato, 2028 + Math.floor(s.dia / 364)); t.elenco.push(p.id);
   }
   escalarAuto(s, t);
+}
+
+// ---------- nova geração ----------
+const RESERVAS = 2, LIVRES = 20; // por time e por região: o tamanho com que o mundo começa
+const mediaElite: Record<string, number> = {};
+/** nota média dos titulares da elite daquela região nos dados de partida: o nível que os jovens miram */
+function nivelRegiao(g: GameId, region: string): number {
+  return (mediaElite[g + region] ??= (() => {
+    const ns = (rawLeagues(g)[region]?.t1 ?? []).flatMap(t => (t.p ?? []).map(p => Number(p?.[1]))).filter(n => n > 0);
+    return ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 74;
+  })());
+}
+/** região em que um jogador que está saindo do mundo conta (a do time; sem time, uma em que a nacionalidade dele é comum) */
+export function regiaoDe(s: State, p: Player): string {
+  const t = s.teams[p.teamId ?? ''];
+  if (t) return t.region;
+  const rs = Object.keys(rawLeagues(p.game)), nat = (p.nat ?? '').toUpperCase();
+  return weighted(s, rs, r => (N.pesos?.[natCluster(p.game, r)]?.[nat] ?? 0) + 0.01);
+}
+/** virada do ano: entra um jovem de 16 a 18 anos para cada jogador que saiu, na mesma região e função.
+ *  Em saves que já perderam gente, a diferença volta aos poucos (em uns 3 anos). */
+export function novaGeracao(s: State, g: GameId, saidas: { region: string; role: number }[]): Player[] {
+  const nR = GAMES[g].roles.length, novos: Player[] = [];
+  const vivos = Object.values(s.players).filter(p => p.game === g);
+  const vagas: { region: string; role: number }[] = saidas.slice();
+  let alvoTotal = 0;
+  for (const region of Object.keys(rawLeagues(g))) {
+    const times = Object.values(s.teams).filter(t => t.game === g && t.region === region).length;
+    alvoTotal += times * (nR + RESERVAS) + LIVRES;
+  }
+  const falta = alvoTotal - vivos.length - saidas.length;
+  const regs = Object.keys(rawLeagues(g));
+  // a função mais escassa entra primeiro
+  const porRole = GAMES[g].roles.map((_, r) => vivos.filter(p => p.role === r).length);
+  for (const v of saidas) porRole[v.role]++;
+  for (let k = 0; k < Math.ceil(falta / 3); k++) { const role = porRole.indexOf(Math.min(...porRole)); porRole[role]++; vagas.push({ region: regs[k % regs.length], role }); }
+  if (falta < 0) vagas.splice(0, Math.min(vagas.length, Math.ceil(-falta / 3))); // mundo cheio (peneiras criam gente): repõe um pouco menos
+  for (const v of vagas) {
+    const cc = sorteiaPais(s, natCluster(g, v.region));
+    const nivel = nivelRegiao(g, v.region);
+    // potencial em sino em volta do nível da região: a maioria vira jogador de acesso, poucos viram estrela
+    const pot = clamp(Math.round(nivel - 3.5 + ((rnd(s) + rnd(s) + rnd(s)) / 1.5 - 1) * 18 + (rnd(s) < 0.04 ? ri(s, 5, 10) : 0)), 62, 97);
+    const idade = ri(s, 16, 18);
+    novos.push(criaJogador(s, { game: g, role: v.role, ovr: clamp(pot - ri(s, 9, 17) + (idade - 16), 52, 74), pot: Math.max(pot, 62), idade, nick: nickNovo(s, g, cc), nat: cc.toLowerCase() }));
+  }
+  // os melhores da turma completam o banco dos times da IA da região deles; o resto fica livre no mercado
+  const fila = novos.slice().sort((a, b) => b.pot - a.pot);
+  for (const t of Object.values(s.teams).filter(t => t.game === g && !t.org).sort((a, b) => a.tier - b.tier)) {
+    while (t.elenco.length < nR + RESERVAS) {
+      const i = fila.findIndex(p => daRegiao(t, p)); if (i < 0) break;
+      const [p] = fila.splice(i, 1);
+      p.teamId = t.id; t.elenco.push(p.id);
+    }
+  }
+  return novos;
 }
 
 export function titulares(s: State, t: Team): Player[] {

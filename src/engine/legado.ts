@@ -1,7 +1,7 @@
 import { GAMES, GameId } from './games';
 import { clamp, rnd } from './rng';
 import type { HallEntry, Player, Premiado, PremioAno, State } from './types';
-import { forca } from './world';
+import { forca, novaGeracao, regiaoDe } from './world';
 import { encerraPendencias, lanca, moeda, msg, repoeElenco } from './org';
 import { anoDe, isOrg, ligaDoTime, noticia } from './sim';
 import { tecnicoDe } from './staff';
@@ -97,6 +97,7 @@ function chanceAposentar(s: State, p: Player): number {
   if (p.idade >= 33) return 0.55;
   if (p.idade >= 31) return 0.2;
   if (p.idade >= 27 && !p.teamId && p.ovr < 62) return 0.5;
+  if (p.idade >= 24 && !p.teamId) return 0.35; // sem time, uma parte desiste e abre espaço para a nova geração
   return 0;
 }
 
@@ -109,6 +110,7 @@ export function aposentadorias(s: State) {
     if (rnd(s) < chanceAposentar(s, p)) saem.push(p);
   }
   const hofNovos: HallEntry[] = [];
+  const saidas = saem.map(p => ({ game: p.game, region: regiaoDe(s, p), role: p.role }));
   for (const p of saem) {
     const t = s.teams[p.teamId ?? ''];
     const pts = Math.round(pontosCarreira(p) * 10) / 10;
@@ -125,13 +127,19 @@ export function aposentadorias(s: State) {
       corpo: `CEO, chegou a hora. Com ${p.idade} anos, encerro a carreira. Obrigado por tudo na ${s.org.nome}.${lendaOrg ? '\n\nVou ficar na história da org. Se quiser, dá para aposentar a minha camisa na tela História.' : ''}` });
     else if (hof) noticia(s, `${GAMES[p.game].curto}: ${p.nick} se aposenta aos ${p.idade} anos e entra para o Hall da Fama`);
     // tira o jogador do mundo
-    if (t) { t.elenco = t.elenco.filter(id => id !== p.id); if (t.org) escalarAuto(s, t); else repoeElenco(s, t); }
+    if (t) { t.elenco = t.elenco.filter(id => id !== p.id); if (t.org) escalarAuto(s, t); }
     s.alvos = s.alvos.filter(id => id !== p.id);
     delete s.conhecido[p.id];
     for (const n of s.negs) if (n.pid === p.id && n.etapa !== 'fechada') n.etapa = 'cancelada';
     encerraPendencias(s, p.id, 'O jogador se aposentou.');
     for (const g of Object.keys(s.rosto) as GameId[]) if (s.rosto[g] === p.id) delete s.rosto[g];
     delete s.players[p.id];
+  }
+  for (const g of s.jogos) {
+    const novos = novaGeracao(s, g, saidas.filter(x => x.game === g));
+    for (const t of Object.values(s.teams)) if (t.game === g && !t.org) repoeElenco(s, t);
+    const top = novos.slice().sort((a, b) => b.pot - a.pot).slice(0, 2);
+    if (top.length) noticia(s, `${GAMES[g].curto}: ${novos.length} jovens chegam ao cenário; olho em ${top.map(p => p.nick).join(' e ')}`);
   }
   if (hofNovos.length) msg(s, { de: 'Hall da Fama', cargo: `Classe de ${ano}`, cat: 'noticia', titulo: `Hall da Fama: classe de ${ano}`,
     corpo: `Entram para o Hall da Fama:\n\n${hofNovos.map(e => `${e.nick} (${GAMES[e.game].curto}) · ${e.titulos} títulos · ${e.premios.length} prêmios · ${e.pontos} pontos`).join('\n')}`, dados: { tela: 'historia' } });
