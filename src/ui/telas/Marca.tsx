@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAIXAS, LOCAIS, LOTES, PRECOS_SOCIO, PRODUTOS, agendarEvento, alvoSocios, ativarSocio, custoLote, demanda, liquidar, lancar, marca, mudarFaixa, precoVenda, publicoPrevisto } from '../../engine/marca';
+import { FAIXAS, EVENTOS_DIAS, LOCAIS, LOTES, PRECOS_SOCIO, PRODUTOS, agendarEvento, alvoSocios, animo, ativarSocio, custoLote, demanda, liquidar, lancar, marca, mudarFaixa, precoVenda, publicoPrevisto } from '../../engine/marca';
 import { moeda } from '../../engine/org';
 import { fmtData, proximosJogosOrg } from '../../engine/sim';
 import type { FaixaPreco } from '../../engine/types';
@@ -118,11 +118,12 @@ function Eventos({ faz }: { faz: (f: () => string | null | void, ok?: string) =>
   const [local, setLocal] = useState('bar');
   const [preco, setPreco] = useState(LOCAIS.bar.preco);
   const L = LOCAIS[local];
+  const an = mid ? animo(s, s.matches[mid]?.dia ?? s.dia) : 1;
   const prev = mid ? publicoPrevisto(s, mid, local, preco) : 0;
   return (
     <div className="grid2">
       <Panel ico="ingresso" title="Organizar evento">
-        <p className="mut">Watch party ou fan fest num jogo da org: você aluga o local, vende ingresso e fatura com consumo e loja. Final e internacional enchem mais. Vitória no dia aumenta o consumo.</p>
+        <p className="mut">Watch party ou fan fest num jogo da org: você aluga o local, vende ingresso e fatura com consumo e loja. Final e internacional enchem mais. Vitória no dia aumenta o consumo. Dá para fazer um evento a cada {EVENTOS_DIAS} dias, e o público cansa quando um vem logo depois do outro.</p>
         <label className="lbl">Partida</label>
         {jogos.length === 0 ? <p className="mut">Nenhuma partida da org nos próximos 70 dias.</p> : (
           <select value={mid} onChange={e => setMid(e.target.value)}>
@@ -145,6 +146,7 @@ function Eventos({ faz }: { faz: (f: () => string | null | void, ok?: string) =>
           <div><span>Ingressos</span><b>{moeda(prev * preco)}</b></div>
           <div><span>Custo do local</span><b className="neg">{moeda(L.custo)}</b></div>
         </div>
+        {an < 0.95 && <p className="mut">Eventos recentes cansaram a torcida: {Math.round((1 - an) * 100)}% menos público nesta data.</p>}
         <button className="btn primary" disabled={!mid} onClick={() => faz(() => agendarEvento(s, mid, local, preco), 'Evento marcado! O resultado chega na caixa de entrada no dia do jogo.')}>Marcar evento · {moeda(L.custo)}</button>
       </Panel>
       <Panel ico="calendario" title="Agenda e histórico">

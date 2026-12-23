@@ -36,6 +36,7 @@ export interface Player {
   evo?: number[]; // nota no fim de cada mês (gráfico de evolução)
   venda?: boolean; // colocado à venda
   prometido?: number; // dia até quando o CEO prometeu chances
+  promDesde?: number; promJogos?: number; // quando prometeu e quantas partidas ele tinha
 }
 
 export type Cargo = 'tecnico' | 'auxiliar' | 'analista' | 'psicologo' | 'nutricionista' | 'chef' | 'preparador' | 'social' | 'olheiro';
@@ -245,7 +246,8 @@ export interface State {
   emprestimos?: { id: string; banco: string; parcela: number; ate: number }[];
   aportes?: number[]; // dias em que o fundador/investidor injetou capital extra
   fin: { sem: number; rec: number; desp: number; caixa: number }[];
-  finSemana: { rec: Record<string, number>; desp: Record<string, number> };
+  finSemana: { rec: Record<string, number>; desp: Record<string, number>; agora?: number }; // agora: o que dessa semana já entrou no caixa
+  finUltima?: { rec: Record<string, number>; desp: Record<string, number> }; // extrato da última semana fechada
   hist: { ano: number; game: GameId; tor: string; nome: string; kind: TorKind; campeao: string; vice: string; org?: boolean }[];
   diretoria: { meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; confianca: number };
   peneira: Partial<Record<GameId, { candidatos: Candidato[]; escolhidos: string[]; verba: number }>>;

@@ -2,7 +2,7 @@ import { GAMES, GameId } from './games';
 import { clamp, ri, rnd } from './rng';
 import type { State, Team } from './types';
 import { criaJogador, escalarAuto, forca, nickNovo, natCluster, salario, sorteiaPais } from './world';
-import { lanca, moeda, msg, noticia2, repoeElenco } from './org';
+import { moeda, msg, noticia2, repoeElenco, movimenta } from './org';
 import { anoDe } from './sim';
 import { QUARTOS } from './staff';
 
@@ -52,7 +52,7 @@ export function abrirAcademy(s: State, g: GameId): string | null {
   }
   escalarAuto(s, fraco);
   (s.academias ??= {})[g] = fraco.id;
-  s.org.caixa -= CUSTO_ACADEMY; lanca(s, 'desp', 'Expansão', CUSTO_ACADEMY);
+  movimenta(s, 'desp', 'Expansão', CUSTO_ACADEMY);
   noticia2(s, g, `${s.org.nome} compra a vaga da ${antigo} e lança sua Academy na ${L.nome}`);
   msg(s, { de: 'Departamento de scouting', cargo: 'Base', cat: 'tecnico', game: g, titulo: `${GAMES[g].curto}: Academy aberta`,
     corpo: `A ${fraco.nome} vai disputar a ${L.nome} com ${nR + 2} jovens da solo queue. Eles evoluem mais rápido jogando partidas oficiais.\n\nNa ficha de cada jogador dá para promover ao principal ou mandar para a Academy. A Academy não pode subir de divisão.` });
@@ -67,7 +67,7 @@ export function fecharAcademy(s: State, g: GameId, motivo: 'rebaixamento' | 'ceo
   repoeElenco(s, t);
   delete s.academias![g];
   const reembolso = Math.round(CUSTO_ACADEMY * 0.6);
-  s.org.caixa += reembolso;
+  movimenta(s, 'rec', 'Venda da Academy', reembolso);
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', game: g, titulo: `${GAMES[g].curto}: Academy encerrada`,
     corpo: motivo === 'rebaixamento' ? `Com o rebaixamento do time principal, a Academy não pode dividir a Challengers com ele. A vaga foi vendida por ${moeda(reembolso)} e os jovens ficaram livres.` : `A vaga da Academy foi vendida por ${moeda(reembolso)}. Os jovens ficaram livres no mercado.` });
 }

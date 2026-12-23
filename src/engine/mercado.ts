@@ -1,3 +1,4 @@
+import { movimenta, ganhaFas, fatiaJogo } from './org';
 import { mudaHype } from './marca';
 // Mercado: janelas, olheiros (notas escondidas), negociação em 2 etapas, rivais, propostas pelos seus
 // jogadores, renovação, dispensa, transferências da IA e o Rosto da Org.
@@ -176,7 +177,7 @@ function fechar(s: State, n: Neg, msg: Msgr): string {
   if (s.org.caixa < n.fee) { n.etapa = 'cancelada'; return 'Caixa insuficiente.'; }
   const antigo = p.teamId ? s.teams[p.teamId] : null;
   if (antigo) { antigo.elenco = antigo.elenco.filter(x => x !== p.id); repoe(s, antigo); }
-  s.org.caixa -= n.fee;
+  movimenta(s, 'desp', 'Transferências', n.fee);
   p.teamId = t.id; p.sal = n.sal; p.contrato = anoAtual(s) + n.anos; p.venda = false;
   p.moral = clamp(p.moral + 10, 0, 98);
   t.elenco.push(p.id);
@@ -187,7 +188,7 @@ function fechar(s: State, n: Neg, msg: Msgr): string {
   }
   if (!t.manual) escalarAuto(s, t);
   (p.hist ??= []).push({ d: s.dia, t: `Contratado pela ${s.org.nome}${n.fee ? ` por ${fmt(n.fee)}` : ' (sem custo de transferência)'}${antigo ? `, vindo da ${antigo.nome}` : ''}` });
-  if (n.rosto) { s.rosto[g] = p.id; p.sal = Math.round(p.sal * 1.2); s.org.rep = clamp(s.org.rep + 6, 0, 100); s.org.fas = Math.round(s.org.fas * 1.25); mudaHype(s, 15); }
+  if (n.rosto) { s.rosto[g] = p.id; s.org.rep = clamp(s.org.rep + 6, 0, 100); ganhaFas(s, s.org.fas * 0.25 * fatiaJogo(s)); mudaHype(s, 15); }
   n.etapa = 'fechada';
   s.alvos = s.alvos.filter(x => x !== p.id);
   msg({ de: 'Departamento de esports', cargo: 'Contratações', cat: 'jogo', game: g, titulo: `${n.rosto ? '⭐ ' : ''}${p.nick} é da ${s.org.nome}!`,
@@ -208,7 +209,7 @@ export function dispensar(s: State, pid: string): string | null {
   const semanas = Math.max(4, (p.contrato - anoAtual(s)) * 52 + (52 - Math.floor(dy(s) / 7)));
   const multa = Math.round(p.sal * semanas * 0.5);
   if (s.org.caixa < multa) return `Rescisão custa ${fmt(multa)}. Caixa insuficiente.`;
-  s.org.caixa -= multa;
+  movimenta(s, 'desp', 'Rescisões', multa);
   t.elenco = t.elenco.filter(x => x !== pid); p.teamId = null;
   if (s.rosto[t.game] === pid) delete s.rosto[t.game];
   (p.hist ??= []).push({ d: s.dia, t: `Dispensado pela ${s.org.nome}` });
@@ -224,6 +225,9 @@ export const minimoRenovacao = (s: State, p: Player) => pedidoSalario(s, p) * (p
 export function renovar(s: State, pid: string, sal: number, anos: number, garantido = false): { ok: boolean; txt: string } {
   const p = s.players[pid];
   const minimo = minimoRenovacao(s, p);
+  // só no último ou no penúltimo ano: não dá para empilhar contratos sem fim
+  if (p.contrato > anoAtual(s) + 1) return { ok: false, txt: `${p.nick} tem contrato até ${p.contrato}. Dá para renovar a partir de ${p.contrato - 1}.` };
+  if (![1, 2, 3].includes(anos)) return { ok: false, txt: 'O contrato novo pode ter de 1 a 3 anos.' };
   if (garantido || sal >= minimo) {
     p.sal = sal; p.contrato = Math.max(p.contrato, anoAtual(s)) + anos; p.moral = clamp(p.moral + 6, 0, 98);
     (p.hist ??= []).push({ d: s.dia, t: `Renovou até ${p.contrato}` });
@@ -233,6 +237,34 @@ export function renovar(s: State, pid: string, sal: number, anos: number, garant
   }
   p.moral = clamp(p.moral - 4, 0, 98);
   return { ok: false, txt: `${p.nick} quer pelo menos ${fmt(Math.round(minimo) * 4)}/mês.` };
+}
+
+// ---------- promessa de jogar ----------
+const DIAS_PROMESSA = 60;
+/** promete chances a um reserva. A moral sobe uma vez; no prazo, o jogador cobra */
+export function prometerChances(s: State, pid: string): string {
+  const p = s.players[pid], t = s.teams[p?.teamId ?? ''];
+  if (!p || !t?.org) return 'Ele não está no seu elenco.';
+  if (p.prometido && p.prometido > s.dia) return `Você já prometeu chances ao ${p.nick}. Ele está esperando.`;
+  p.prometido = s.dia + DIAS_PROMESSA; p.promDesde = s.dia; p.promJogos = p.jogos;
+  p.moral = clamp(p.moral + 10, 0, 98);
+  return `${p.nick} ficou animado. Ele espera jogar nos próximos ${DIAS_PROMESSA} dias.`;
+}
+/** no fim do prazo: jogou ao menos 1 em cada 4 partidas do time, promessa cumprida */
+export function cobraPromessas(s: State, msg: Msgr) {
+  for (const g of s.jogos) for (const tid of [s.orgTeams[g], s.academias?.[g]]) for (const id of s.teams[tid ?? '']?.elenco ?? []) {
+    const p = s.players[id];
+    if (!p?.prometido || p.prometido > s.dia) continue;
+    const desde = p.promDesde, jogou = p.jogos - (p.promJogos ?? 0);
+    const doTime = desde == null ? 0 : Object.values(s.matches).filter(m => m.sa != null && m.dia >= desde && (m.a === tid || m.b === tid)).length;
+    if (desde != null && doTime < 4 && s.dia - desde < 240) { p.prometido = s.dia + 21; continue; } // quase não houve partida: o prazo estica
+    delete p.prometido; delete p.promDesde; delete p.promJogos;
+    if (desde == null || doTime < 4) continue; // promessa de save antigo (sem registro) ou sem jogos: ninguém cobra
+    if (jogou >= Math.ceil(doTime / 4)) { p.moral = clamp(p.moral + 4, 0, 98); (p.hist ??= []).push({ d: s.dia, t: 'Teve as chances que o CEO prometeu' }); continue; }
+    p.moral = clamp(p.moral - 25, 0, 98);
+    (p.hist ??= []).push({ d: s.dia, t: 'Ficou sem as chances prometidas pelo CEO' });
+    msg({ de: p.nick, cargo: `Jogador · ${GAMES[g].curto}`, cat: 'jogo', game: g, titulo: `${p.nick} cobra a promessa`, corpo: `CEO, você me prometeu chances e eu joguei ${jogou} de ${doTime} partidas. Perdi a confiança.` });
+  }
 }
 
 // ---------- proposta de renovação por e-mail (titulares em último ano de contrato) ----------
@@ -358,7 +390,7 @@ export function respostaVenda(s: State, d: { pid: string; comprador: string; ofe
   const sai = c.elenco.map(id => s.players[id]).filter(x => x.role === p.role).sort((a, b) => a.ovr - b.ovr)[0];
   if (sai && c.elenco.length >= GAMES[c.game].roles.length + 2) { c.elenco = c.elenco.filter(x => x !== sai.id); sai.teamId = null; }
   p.teamId = c.id; c.elenco.push(p.id); escalarAuto(s, c);
-  s.org.caixa += valor;
+  movimenta(s, 'rec', 'Venda de jogadores', valor);
   if (s.rosto[t.game] === p.id) delete s.rosto[t.game];
   (p.hist ??= []).push({ d: s.dia, t: `Vendido para a ${c.nome} por ${fmt(valor)}` });
   post(s, `${p.nick} se despede da ${s.org.sigla}. Obrigado por tudo!`, 'neutro');

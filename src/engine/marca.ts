@@ -1,7 +1,7 @@
 import { GAMES } from './games';
 import { clamp, rnd } from './rng';
 import type { FaixaPreco, Marca, Match, State } from './types';
-import { lanca, moeda, msg } from './org';
+import { lanca, moeda, msg, movimenta, ganhaFas, fasAtivos } from './org';
 import { anoDe, isOrg } from './sim';
 import { post } from './mercado';
 
@@ -50,7 +50,7 @@ export function demanda(s: State, id: string, faixa: FaixaPreco): number {
   const P = PRODUTOS[id], st = marca(s).produtos[id];
   const semanas = st ? Math.max(0, (s.dia - st.lancado) / 7) : 0;
   const novidade = id === 'campeoes' ? Math.max(0.15, 1 - semanas * 0.08) : Math.max(0.35, 1 - semanas * 0.025);
-  const fas = s.org.fas / 1000 * 0.15;
+  const fas = fasAtivos(s) / 1000 * 0.15;
   const kit = id === 'mousepad' && Object.values(s.kits).some(k => k?.patro) ? 1.3 : 1;
   return Math.max(0, fas * P.peso * multHype(marca(s).hype) * FAIXAS[faixa].md * novidade * kit);
 }
@@ -64,7 +64,7 @@ export function lancar(s: State, id: string, lote: number, faixa: FaixaPreco): s
   const novo = !st || s.dia - st.lancado > 364 / 2;
   const custo = qtd * P.custo + (novo ? P.design : 0);
   if (s.org.caixa < custo) return `Precisa de ${moeda(custo)}.`;
-  s.org.caixa -= custo; lanca(s, 'desp', 'Produção da loja', custo);
+  movimenta(s, 'desp', 'Produção da loja', custo);
   m.produtos[id] = { lancado: novo ? s.dia + DIAS_PRODUCAO : st!.lancado, estoque: st?.estoque ?? 0, chegando: { qtd, dia: s.dia + DIAS_PRODUCAO }, preco: faixa, vendidos: st?.vendidos ?? 0, receita: st?.receita ?? 0 };
   return null;
 }
@@ -87,23 +87,35 @@ export function liquidar(s: State, id: string): string | null {
 export function ativarSocio(s: State, preco: number): string | null {
   const m = marca(s);
   if (!m.socio && s.org.caixa < 20_000) return 'Precisa de R$ 20 mil para montar o programa.';
-  if (!m.socio) { s.org.caixa -= 20_000; lanca(s, 'desp', 'Produção da loja', 20_000); m.socio = { preco, membros: 0, desde: s.dia }; }
+  if (!m.socio) { movimenta(s, 'desp', 'Produção da loja', 20_000); m.socio = { preco, membros: 0, desde: s.dia }; }
   else m.socio.preco = preco;
   return null;
 }
 export function alvoSocios(s: State, preco: number): number {
   const mp = preco <= 15 ? 1.5 : preco <= 30 ? 1 : 0.55;
   const est = s.sede.comodos.estudio?.nivel ? 1.25 : 1;
-  return Math.round(s.org.fas * 0.0015 * (0.4 + s.org.rep / 60) * multHype(marca(s).hype) * mp * est);
+  return Math.round(fasAtivos(s) * 0.0015 * (0.4 + s.org.rep / 60) * multHype(marca(s).hype) * mp * est);
 }
 
+// Evento toda semana cansa: há um limite por mês e o público encolhe se o último foi há pouco tempo.
+export const EVENTOS_MAX = 1, EVENTOS_DIAS = 28;
+const CANSACO_DIAS = 56, CANSACO = 0.6;
+/** quantos eventos já existem (feitos ou marcados) a menos de 28 dias desta data */
+export const eventosPerto = (s: State, dia: number) => marca(s).eventos.filter(e => Math.abs(e.dia - dia) < EVENTOS_DIAS).length;
+/** parte do público que ainda se anima: 1 = descansado */
+export function animo(s: State, dia: number): number {
+  const c = marca(s).eventos.filter(e => e.dia < dia && dia - e.dia < CANSACO_DIAS).reduce((a, e) => a + CANSACO * (1 - (dia - e.dia) / CANSACO_DIAS), 0);
+  return Math.max(0.25, 1 - c);
+}
 export function agendarEvento(s: State, mid: string, local: string, preco: number): string | null {
   const L = LOCAIS[local], m = marca(s), j = s.matches[mid];
   if (!L || !j) return 'Escolha a partida e o local.';
   if (s.org.rep < L.rep) return `Esse local pede reputação ${L.rep}.`;
   if (m.eventos.some(e => e.mid === mid)) return 'Já tem evento nessa partida.';
+  if (j.dia <= s.dia) return 'Essa partida já é hoje ou já passou. Escolha uma próxima.';
+  if (eventosPerto(s, j.dia) >= EVENTOS_MAX) return `A equipe dá conta de um evento a cada ${EVENTOS_DIAS} dias. Escolha uma partida mais distante dos outros.`;
   if (s.org.caixa < L.custo) return `Precisa de ${moeda(L.custo)}.`;
-  s.org.caixa -= L.custo; lanca(s, 'desp', 'Eventos', L.custo);
+  movimenta(s, 'desp', 'Eventos', L.custo);
   m.eventos.push({ id: `ev${s.nextId++}`, mid, local, preco, dia: j.dia });
   return null;
 }
@@ -118,7 +130,7 @@ const importancia = (s: State, j: Match) => {
 export function publicoPrevisto(s: State, mid: string, local: string, preco: number): number {
   const j = s.matches[mid], L = LOCAIS[local]; if (!j || !L) return 0;
   const pm = Math.pow(L.preco / Math.max(10, preco), 1.1);
-  return Math.min(L.cap, Math.round(s.org.fas * 0.01 * multHype(marca(s).hype) * importancia(s, j) * pm));
+  return Math.min(L.cap, Math.round(fasAtivos(s) * 0.01 * animo(s, j.dia) * multHype(marca(s).hype) * importancia(s, j) * pm));
 }
 
 // ---------- rotinas ----------
@@ -164,11 +176,11 @@ export function tickMarcaDia(s: State) {
     const venceu = isOrg(s, j.a) === (j.sa > j.sb!);
     const consumo = Math.round(publico * (venceu ? 45 : 25)); // camisa, comida e bebida na hora
     const receita = publico * e.preco + consumo;
-    s.org.caixa += receita; lanca(s, 'rec', 'Ingressos', receita);
+    movimenta(s, 'rec', 'Ingressos', receita);
     e.res = { publico, receita, cap: L.cap };
     const ocup = publico / L.cap;
     mudaHype(s, ocup >= 0.9 ? 8 : ocup >= 0.6 ? 3 : ocup < 0.35 ? -6 : 0);
-    s.org.fas = Math.round(s.org.fas + publico * (venceu ? 3 : 1.5));
+    ganhaFas(s, publico * (venceu ? 3 : 1.5));
     const adv = s.teams[isOrg(s, j.a) ? j.b : j.a];
     msg(s, { de: 'Eventos', cargo: L.nome, cat: 'financas', titulo: `${L.nome}: ${publico.toLocaleString('pt-BR')} pessoas ${ocup >= 0.9 ? '(LOTADO!)' : ''}`,
       corpo: `O evento do jogo contra a ${adv.nome} recebeu ${publico.toLocaleString('pt-BR')} de ${L.cap.toLocaleString('pt-BR')} lugares (${Math.round(ocup * 100)}%).\n\nIngressos: ${moeda(publico * e.preco)} · consumo e loja no local: ${moeda(consumo)}.${venceu ? '\nCom a vitória, a festa foi até tarde.' : ''}${ocup < 0.35 ? '\n\nO local ficou vazio e virou piada nas redes.' : ''}` });

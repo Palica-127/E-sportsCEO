@@ -1,5 +1,6 @@
 // Comissão técnica e staff da org como pessoas: técnico, auxiliar e analista por jogo; psicólogo,
 // nutricionista, chef, preparador físico, social media e olheiros para a org toda.
+import { movimenta } from './org';
 import { moradores } from './academy';
 import { GAMES, GameId } from './games';
 import { chance, clamp, pick, ri, rnd } from './rng';
@@ -99,7 +100,7 @@ export function contratarStaff(s: State, id: string, game?: GameId): string | nu
   if (info.comodo && !(s.sede.comodos[info.comodo]?.nivel)) return `Precisa do cômodo "${NOME_COMODO[info.comodo]}" pronto na sede.`;
   const luvas = c.sal * 4;
   if (s.org.caixa < luvas) return 'Caixa insuficiente para as luvas.';
-  s.org.caixa -= luvas;
+  movimenta(s, 'desp', 'Luvas da comissão', luvas);
   s.staffPool = s.staffPool.filter(x => x.id !== id);
   s.staff[c.id] = { ...c, game: info.porJogo ? game : undefined, contrato: anoAtual(s) + 2 };
   return null;
@@ -108,7 +109,7 @@ export function demitirStaff(s: State, id: string): string | null {
   const x = s.staff[id];
   if (!x) return 'Não encontrado.';
   const multa = x.sal * 8;
-  s.org.caixa -= multa;
+  movimenta(s, 'desp', 'Rescisões', multa);
   delete s.staff[id];
   return null;
 }

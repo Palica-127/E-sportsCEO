@@ -1,4 +1,5 @@
 // Sede da org: casa mediana → casa grande → mansão → prédio. Cômodos com nível e obra, e kits de periféricos.
+import { movimenta } from './org';
 import { GAMES, GameId } from './games';
 import { clamp } from './rng';
 import type { ComodoId, State } from './types';
@@ -44,7 +45,7 @@ export function construir(s: State, id: Exclude<ComodoId, 'quartos'>): string | 
   if (!atual && usados(s) >= SEDES[s.sede.nivel].vagas) return 'Sem espaço na sede. Mude para uma maior.';
   const custo = custoComodo(id, nivel);
   if (s.org.caixa < custo) return 'Caixa insuficiente.';
-  s.org.caixa -= custo;
+  movimenta(s, 'desp', 'Obras e mudança', custo);
   s.sede.comodos[id] = { nivel: atual?.nivel ?? 0, obraAte: s.dia + diasObra(nivel) };
   return null;
 }
@@ -57,7 +58,8 @@ export function mudarSede(s: State, nivel: number, posse: 'aluguel' | 'compra'):
   const venda = s.sede.posse === 'compra' ? Math.round(SEDES[s.sede.nivel].compra * 0.8) : 0;
   if (s.org.caixa + venda < custo) return 'Caixa insuficiente.';
   if (usados(s) > T.vagas) return `Essa sede tem só ${T.vagas} vagas de cômodo e você usa ${usados(s)}.`;
-  s.org.caixa += venda - custo;
+  movimenta(s, 'rec', 'Venda da sede', venda);
+  movimenta(s, 'desp', 'Obras e mudança', custo);
   s.sede.nivel = nivel; s.sede.posse = posse; s.sede.mudancaAte = s.dia + 7;
   return null;
 }
@@ -82,7 +84,7 @@ export function trocarKit(s: State, g: GameId): string | null {
   const custo = k.patro ? Math.round(KITS[nivel].custo * 0.3) : KITS[nivel].custo;
   if (k.nivel === 3 && k.desgaste < 60) return 'O kit já é Elite e está novo.';
   if (s.org.caixa < custo) return 'Caixa insuficiente.';
-  s.org.caixa -= custo;
+  movimenta(s, 'desp', 'Periféricos', custo);
   s.kits[g] = { ...k, nivel, desgaste: 0 };
   return null;
 }

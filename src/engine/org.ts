@@ -9,7 +9,7 @@ import { CARGOS, cobertura, doCargo, moralSemanal, renovaPool, staffInicial, tec
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
 import { tickMarcaDia, tickMarcaSemana } from './marca';
-import { contratosFimDeAno, post, respostaNeg, respostaRenovacao, respostaVenda, tickMercado } from './mercado';
+import { cobraPromessas, contratosFimDeAno, post, prometerChances, respostaNeg, respostaRenovacao, respostaVenda, tickMercado } from './mercado';
 
 export const CENARIOS: Record<Cenario, { nome: string; resumo: string; caixa: number; meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; detalhes: string[] }> = {
   nova: {
@@ -205,8 +205,7 @@ export function confirmarPeneira(s: State): string | null {
       p.teamId = t.id; p.contrato = anoDe(s.dia) + 2; p.sal = salario(p.ovr);
       (p.hist ??= []).push({ d: s.dia, t: `Aprovado na peneira da ${s.org.nome}` });
       t.elenco.push(pid);
-      s.org.caixa -= custoCandidato(s, c);
-      lanca(s, 'desp', 'Luvas e multas', custoCandidato(s, c));
+      movimenta(s, 'desp', 'Luvas e multas', custoCandidato(s, c));
     }
     escalarAuto(s, t);
   }
@@ -223,6 +222,32 @@ export const repoeElenco = completaElenco;
 export function lanca(s: State, tipo: 'rec' | 'desp', cat: string, v: number) {
   s.finSemana[tipo][cat] = (s.finSemana[tipo][cat] ?? 0) + v;
 }
+/** dinheiro que entra ou sai do caixa agora. É o único jeito de mexer no caixa fora do fechamento da semana,
+ *  para o extrato sempre bater com o saldo */
+export function movimenta(s: State, tipo: 'rec' | 'desp', cat: string, v: number) {
+  if (!v) return;
+  const f = s.finSemana;
+  f.agora = jaNoCaixa(s) + (tipo === 'rec' ? v : -v);
+  s.org.caixa += tipo === 'rec' ? v : -v;
+  lanca(s, tipo, cat, v);
+}
+/** parte do extrato da semana que já entrou no caixa. Saves antigos não tinham a conta: vale a lista de categorias da época */
+function jaNoCaixa(s: State): number {
+  const f = s.finSemana, soma = (o: Record<string, number>, cs: string[]) => cs.reduce((a, c) => a + (o[c] ?? 0), 0);
+  return f.agora ?? soma(f.rec, ['Premiações', 'Ingressos', 'Aporte dos sócios']) - soma(f.desp, ['Luvas e multas', 'Bootcamp', 'Expansão', 'Produção da loja', 'Eventos']);
+}
+
+// ---------- seguidores ----------
+/** público que o cenário de esports consegue dar a uma org: cresce com a reputação e com o número de jogos */
+export const tetoFas = (s: State) => Math.round(2_500_000 * s.jogos.length * (0.25 + 0.75 * s.org.rep / 100));
+/** novos seguidores; quanto mais perto do teto, mais difícil crescer */
+export function ganhaFas(s: State, n: number) {
+  s.org.fas = Math.round(s.org.fas + (n > 0 ? n * Math.max(0, 1 - s.org.fas / tetoFas(s)) : n));
+}
+/** o que acontece em um jogo empolga a torcida daquele jogo, não a dos outros sete */
+export const fatiaJogo = (s: State) => 2 / Math.max(2, s.jogos.length);
+/** seguidores que de fato assistem e compram: acima de 1 milhão, boa parte só segue */
+export const fasAtivos = (s: State) => (s.org.fas <= 1e6 ? s.org.fas : 1e6 * Math.sqrt(s.org.fas / 1e6));
 
 export function folhaSemanal(s: State): number {
   let t = 0;
@@ -241,14 +266,10 @@ export function receitasFixas(s: State): Record<string, number> {
   const p = s.patro.reduce((a, x) => a + x.semanal, 0);
   if (p) r['Patrocínios'] = p;
   const est = s.sede?.comodos?.estudio?.nivel ?? 0;
-  r['Conteúdo e streams'] = Math.round((s.jogos.length * 1000 + s.org.fas * 0.012) * (1 + est * 0.25 + cobertura(s, 'social') * 0.5) / 100) * 100;
+  r['Conteúdo e streams'] = Math.round((s.jogos.length * 1000 + fasAtivos(s) * 0.012) * (1 + est * 0.25 + cobertura(s, 'social') * 0.5) / 100) * 100;
   r['Repasse da liga'] = s.jogos.reduce((a, g) => a + (s.teams[s.orgTeams[g]!]?.tier === 1 ? 16000 : 6000), 0);
   return r;
 }
-
-/** categorias que já entraram/saíram do caixa na hora (só aparecem no extrato da semana) */
-const REC_NA_HORA = new Set(['Premiações', 'Ingressos', 'Aporte dos sócios']);
-const DESP_NA_HORA = new Set(['Luvas e multas', 'Bootcamp', 'Expansão', 'Produção da loja', 'Eventos']);
 
 function fechaSemana(s: State) {
   tickMarcaSemana(s);
@@ -258,13 +279,15 @@ function fechaSemana(s: State) {
   for (const [k, v] of Object.entries(receitasFixas(s))) lanca(s, 'rec', k, v);
   const rec = Object.values(s.finSemana.rec).reduce((a, b) => a + b, 0);
   const desp = Object.values(s.finSemana.desp).reduce((a, b) => a + b, 0);
-  s.org.caixa += Object.entries(s.finSemana.rec).filter(([k]) => !REC_NA_HORA.has(k)).reduce((a, [, b]) => a + b, 0)
-    - Object.entries(s.finSemana.desp).filter(([k]) => !DESP_NA_HORA.has(k)).reduce((a, [, b]) => a + b, 0);
+  s.org.caixa += rec - desp - jaNoCaixa(s);
   s.fin.push({ sem: Math.floor(s.dia / 7), rec, desp, caixa: s.org.caixa });
   s.fin = s.fin.slice(-60);
-  s.finSemana = { rec: {}, desp: {} };
-  // seguidores crescem com reputação
-  s.org.fas = Math.round(s.org.fas * (1.002 + s.org.rep / 30000 + cobertura(s, 'social') * 0.002 + (Object.keys(s.rosto ?? {}).length * 0.002)));
+  s.finUltima = { rec: s.finSemana.rec, desp: s.finSemana.desp };
+  s.finSemana = { rec: {}, desp: {}, agora: 0 };
+  // seguidores crescem com reputação; acima do teto, parte da torcida vai embora aos poucos
+  const teto = tetoFas(s);
+  if (s.org.fas > teto) s.org.fas = Math.round(s.org.fas - (s.org.fas - teto) * 0.04);
+  else ganhaFas(s, s.org.fas * (0.002 + s.org.rep / 30000 + cobertura(s, 'social') * 0.002 + Object.keys(s.rosto ?? {}).length * 0.002 * fatiaJogo(s)));
   if (s.org.caixa < 0 && Math.floor(s.dia / 7) % 4 === 0) {
     msg(s, { de: 'Gerente financeiro', cargo: 'Finanças', cat: 'financas', titulo: 'Caixa no vermelho', corpo: `Estamos com ${moeda(s.org.caixa)} em caixa. A diretoria não vai tolerar isso por muito tempo. Corte custos ou traga patrocínio.` });
     s.diretoria.confianca = clamp(s.diretoria.confianca - 3, 0, 100);
@@ -393,7 +416,7 @@ export function resolver(s: State, msgId: string, acao: string): string {
   }
   if (m.dados?.aporte) {
     if (acao !== 'aceitar') { s.diretoria.confianca = clamp(s.diretoria.confianca + 2, 0, 100); return 'Aporte recusado. O sócio gostou de ver a gente se virando.'; }
-    s.org.caixa += m.dados.aporte; lanca(s, 'rec', 'Aporte dos sócios', m.dados.aporte);
+    movimenta(s, 'rec', 'Aporte dos sócios', m.dados.aporte);
     (s.aportes ??= []).push(s.dia);
     s.diretoria.confianca = clamp(s.diretoria.confianca - 12, 0, 100);
     return `${moeda(m.dados.aporte)} entraram no caixa. A diretoria vai cobrar mais.`;
@@ -401,7 +424,7 @@ export function resolver(s: State, msgId: string, acao: string): string {
   if (m.dados?.emprestimo) {
     if (acao !== 'aceitar') return 'Crédito recusado.';
     const e = m.dados.emprestimo;
-    s.org.caixa += e.valor;
+    movimenta(s, 'rec', 'Crédito bancário', e.valor);
     (s.emprestimos ??= []).push({ id: novoId(s, 'e'), banco: e.banco, parcela: e.parcela, ate: s.dia + e.semanas * 7 });
     return `${moeda(e.valor)} entraram no caixa. Parcela de ${moeda(e.parcela)} por semana.`;
   }
@@ -417,13 +440,13 @@ export function resolver(s: State, msgId: string, acao: string): string {
   if (m.dados?.pid) {
     const p = s.players[m.dados.pid];
     if (!p) return '';
-    if (acao === 'prometer') { p.moral = clamp(p.moral + 15, 0, 100); return `${p.nick} ficou animado com a promessa.`; }
+    if (acao === 'prometer') return prometerChances(s, p.id);
     if (acao === 'paciencia') { p.moral = clamp(p.moral + (p.traco === 'ambicioso' ? -4 : 4), 0, 100); return p.traco === 'ambicioso' ? `${p.nick} não gostou muito.` : `${p.nick} entendeu.`; }
     p.moral = clamp(p.moral - 12, 0, 100); return `${p.nick} ficou chateado.`;
   }
   if (m.titulo.startsWith('Pedido: bootcamp') && g) {
     if (acao === 'aprovar') {
-      s.org.caixa -= m.dados.custo; lanca(s, 'desp', 'Bootcamp', m.dados.custo);
+      movimenta(s, 'desp', 'Bootcamp', m.dados.custo);
       for (const p of titulares(s, s.teams[s.orgTeams[g]!])) { p.forma = clamp(p.forma + 1, -3, 3); p.moral = clamp(p.moral + 6, 0, 100); }
       return 'Bootcamp aprovado. O elenco agradece.';
     }
@@ -455,6 +478,7 @@ export function tickOrg(s: State) {
   if (dy % 35 === 17 && chance(s, 0.7)) eventoReserva(s);
   if (dy % 56 === 30 && chance(s, 0.6)) eventoBootcamp(s);
   if (dy === 0 && s.dia > 0) novaTemporada(s);
+  cobraPromessas(s, mm => msg(s, mm));
   // Fase 2: mercado, sede, staff, vestiário
   tickMercado(s, mm => msg(s, mm), t => noticia(s, t));
   tickMarcaDia(s);
@@ -533,9 +557,9 @@ export function aoFimTorneioOrg(s: State, tor: Torneio) {
   const premio = Math.round(base * mult);
   const intl = INTL.has(tor.kind);
   const rep = fase === 'CAMPEÃ' ? (intl ? 12 : tor.kind === 'split' ? 8 : 4) : fase === 'Vice' ? (intl ? 6 : 3) : mult >= 0.12 ? (intl ? 3 : 1) : intl ? 1 : -2;
-  if (premio) { s.org.caixa += premio; lanca(s, 'rec', 'Premiações', premio); }
+  movimenta(s, 'rec', 'Premiações', premio);
   s.org.rep = clamp(s.org.rep + rep, 0, 100);
-  s.org.fas = Math.round(s.org.fas * (1 + Math.max(0, rep) * 0.02));
+  ganhaFas(s, s.org.fas * Math.max(0, rep) * 0.02 * fatiaJogo(s));
   const meta = s.diretoria.metaId;
   let dc = 0;
   if (fase === 'CAMPEÃ') dc = intl ? 20 : 12;

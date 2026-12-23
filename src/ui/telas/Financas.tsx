@@ -4,6 +4,17 @@ import { useGame } from '../../store';
 import { Ico3D, Linha, Panel } from '../common';
 import { icoFin } from '../icones';
 
+function Extrato({ titulo, x, nota }: { titulo: string; x?: { rec: Record<string, number>; desp: Record<string, number> }; nota: string }) {
+  const l = x ? [...Object.entries(x.rec).map(([k, v]) => [k, v] as const), ...Object.entries(x.desp).map(([k, v]) => [k, -v] as const)].filter(([, v]) => v) : [];
+  const tot = l.reduce((a, [, v]) => a + v, 0);
+  return (
+    <Panel ico="recibo" title={titulo}>
+      {l.map(([k, v]) => <div key={k + (v > 0)} className="kv"><span className="kv-i"><Ico3D n={icoFin(k)} size={26} />{k}</span><b className={v > 0 ? 'pos' : 'neg'}>{moeda(v)}</b></div>)}
+      {l.length ? <div className="kv tot"><span>Saldo</span><b className={tot < 0 ? 'neg' : 'pos'}>{moeda(tot)}</b></div> : <p className="mut">{nota}</p>}
+    </Panel>
+  );
+}
+
 export function Financas() {
   const s = useGame()!;
   const ultMarca = s.marca?.hist[s.marca.hist.length - 1];
@@ -21,6 +32,10 @@ export function Financas() {
       <div className="two">
         <Panel ico="grafico-sobe" title="Receitas semanais">{Object.entries(rec).map(([k, v]) => <div key={k} className="kv"><span className="kv-i"><Ico3D n={icoFin(k)} size={26} />{k}</span><b className="pos">{moeda(v)}</b></div>)}<div className="kv tot"><span>Total</span><b>{moeda(tr)}</b></div></Panel>
         <Panel ico="recibo" title="Despesas semanais">{Object.entries(desp).map(([k, v]) => <div key={k} className="kv"><span className="kv-i"><Ico3D n={icoFin(k)} size={26} />{k}</span><b className="neg">{moeda(v)}</b></div>)}<div className="kv tot"><span>Total</span><b>{moeda(td)}</b></div></Panel>
+      </div>
+      <div className="two">
+        <Extrato titulo="Extrato desta semana, até agora" x={s.finSemana} nota="Salários, patrocínios e contas fixas entram no fechamento, toda segunda." />
+        <Extrato titulo="Extrato da semana passada" x={s.finUltima} nota="Aparece depois do primeiro fechamento." />
       </div>
       <Panel ico="aperto" title="Patrocinadores" right={<span className="mut">{s.patro.length}/{maxPatro(s)} vagas · mais reputação, mais vagas</span>}>
         {s.patro.length === 0 ? <p className="mut">Nenhum patrocinador ainda. As propostas chegam pela caixa de entrada.</p> :

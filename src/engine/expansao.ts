@@ -2,7 +2,7 @@ import { GAMES, GAME_IDS, GameId } from './games';
 import { clamp, ri } from './rng';
 import type { State, Team } from './types';
 import { criaJogo, escalarAuto, forca, valorMercado } from './world';
-import { lanca, moeda, montaPeneira, msg, noticia2 } from './org';
+import { moeda, montaPeneira, msg, noticia2, movimenta, ganhaFas } from './org';
 import { anoDe, diaDoAno, inicioAnoDia } from './sim';
 import { calendario } from './comp';
 import { geraStaff } from './staff';
@@ -89,14 +89,14 @@ export function entrarNoJogo(s: State, g: GameId, region: string, modo: ModoEntr
   t.nome = s.org.nome; t.sigla = s.org.sigla; t.cor = s.org.cor; t.slug = '__org'; t.org = true; t.manual = false;
   s.jogos.push(g);
   s.orgTeams[g] = t.id;
-  s.org.caixa -= custo; lanca(s, 'desp', 'Expansão', custo);
+  movimenta(s, 'desp', 'Expansão', custo);
   const faixa = modo === 'investidor' ? [74, 82] : modo === 'compra' ? [66, 74] : [60, 68];
   const tec = geraStaff(s, 'tecnico', ri(s, faixa[0], faixa[1]), g); tec.contrato = anoDe(s.dia) + 2; s.staff[tec.id] = tec;
   s.kits[g] = { nivel: modo === 'investidor' ? 2 : 0, desgaste: 10 };
   if (modo === 'investidor') {
-    s.org.rep = clamp(s.org.rep + 5, 0, 100); s.org.fas += 150_000;
+    s.org.rep = clamp(s.org.rep + 5, 0, 100); ganhaFas(s, 150_000);
     s.diretoria.confianca = clamp(s.diretoria.confianca - 5, 0, 100);
-  } else if (modo === 'compra') s.org.fas += t.tier === 1 ? 40_000 : 8_000;
+  } else if (modo === 'compra') ganhaFas(s, t.tier === 1 ? 40_000 : 8_000);
   const dEst = estreia(s, g);
   noticia2(s, g, modo === 'zero' ? `${s.org.nome} compra a vaga da ${antigo} e entra no ${GAMES[g].nome}` : `${s.org.nome} compra a ${antigo} e anuncia rebrand`);
   msg(s, { de: tec.nome, cargo: `Técnico · ${GAMES[g].curto}`, cat: 'tecnico', game: g, titulo: `Novo jogo: ${GAMES[g].nome}`,

@@ -5,7 +5,7 @@ import { GAMES } from '../../engine/games';
 import { moeda } from '../../engine/org';
 import { fmtData } from '../../engine/sim';
 import { ATRIBUTOS, atributos, valorMercado } from '../../engine/world';
-import { custoRescisao, dispensar, interesse, notaVista, pedidoSalario, renovar } from '../../engine/mercado';
+import { custoRescisao, dispensar, interesse, notaVista, pedidoSalario, prometerChances, renovar } from '../../engine/mercado';
 import { TRACOS } from '../../engine/types';
 import { act, useGame } from '../../store';
 import { Chips, Crest, Estrelas, Flag, Gauge, Linha, Panel, Radar, NomeTime } from '../common';
@@ -173,7 +173,7 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
                       <div className="box">
                         <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={() => { const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
                         <div className="acao-box" style={{ marginTop: 10 }}><span className={'ldot ' + (p.venda ? '' : 'off')} /><p>{p.venda ? 'Está à venda: clubes vão fazer propostas.' : 'Colocar à venda na próxima janela.'}</p><button className="btn sm" onClick={() => act(() => { p.venda = !p.venda; })}>{p.venda ? 'Tirar da venda' : 'Vender'}</button></div>
-                        {!titular && <div className="acao-box" style={{ marginTop: 10 }}><span className="ldot" /><p>Prometer chances de jogar (moral sobe; não cumprir irrita).</p><button className="btn sm" onClick={() => act(() => { p.prometido = s.dia + 60; p.moral = Math.min(98, p.moral + 10); })}>Prometer</button></div>}
+                        {!titular && <div className="acao-box" style={{ marginTop: 10 }}><span className="ldot" /><p>Prometer chances de jogar nos próximos 60 dias. A moral sobe agora; se ele não jogar ao menos 1 em cada 4 partidas, cai bastante.</p><button className="btn sm" disabled={(p.prometido ?? 0) > s.dia} onClick={() => setMsg(act(st => prometerChances(st, p.id)))}>{(p.prometido ?? 0) > s.dia ? 'Prometido' : 'Prometer'}</button></div>}
                       </div>
                     </>
                   ) : (
