@@ -2,7 +2,7 @@
 
 Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, `[~]` corrigido e falta testar, `[x]` corrigido e testado, `[?]` depende do dono.
 
-**Situação:** código revisado com mais de 80 carreiras simuladas, de 5 a 12 anos. O calendário e os elencos estão coerentes; os pontos fracos são a proteção do save, o dinheiro sem limite e o mundo que envelhece. Teste no navegador em andamento; nada corrigido ainda.
+**Situação:** código revisado com mais de 80 carreiras simuladas, de 5 a 12 anos. O calendário e os elencos estão coerentes; os pontos fracos são a proteção do save, o dinheiro sem limite e o mundo que envelhece. Jogo testado no navegador (1920, 1440 e 390), por 3 temporadas em cada cenário e 1 ano com os 8 jogos, sem travar. Correções em andamento.
 
 ## Graves
 
@@ -41,6 +41,36 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 - [ ] **L7.** Siglas iguais na mesma liga e apelidos inventados repetidos. `world.ts:25`, `:62`
 - [ ] **L8.** Cache antigo do site nunca é limpo. `public/sw.js`
 
+## Navegador
+
+O teste confirmou na tela G1, G4, G5, G6, M1, M2, M9, M10, M11, M14 e L6.
+
+### Graves
+
+- [ ] **N1.** Sede: em telas de cerca de 1410 a 1600 de largura (e Full HD com zoom de 125%), os botões Construir, Melhorar e Mudar ficam fora da tela. `src/styles.css:473`, `:488`
+- [ ] **N2.** O time joga com 4 jogadores, ou com alguém fora da função, sem perder força nem avisar. `legado.ts:128`, `world.ts:165` (junto com G6 e L4)
+- [ ] **N3.** Organização com nome de time real recebe os títulos do time verdadeiro. `Historia.tsx:38`, `legado.ts:22`, `marca.ts:11`
+
+### Médios
+
+- [ ] **N4.** Dispensar jogador e comprar sede cara valem no primeiro clique.
+- [ ] **N5.** Estante com um troféu por linha: dois estilos com o mesmo nome. `src/ui/fichas.css:73`, `src/styles.css:1006`
+- [ ] **N6.** Celular: "Continuar" cortado, botão de avançar rápido fora da tela, Sede, ficha e partida passam da largura.
+
+### Leves
+
+- [ ] **N7.** Ranking "#0" em verde para times fora do ranking. `PreJogo.tsx:40`, `Elenco.tsx:32`
+- [ ] **N8.** Faltam 25 bandeiras de país; 4 nomes de técnico mostram `&nbsp;`. `src/data/tecnicos.json`
+- [ ] **N9.** Textos que não batem: "notas aproximadas", "3 semanas", "6 de dezembro", "7 dias", 8/8 jogos, maior sede.
+- [ ] **N10.** Teclado (Espaço num botão, Esc no pré-jogo); busca vazia sem aviso; proposta aceita salário negativo.
+- [?] **N11.** A maior sede tem 40 camas, e com 8 jogos não cabe a Academy (P6).
+
+### Visual
+
+- [ ] **N12.** Número cobrindo "Mensagens"; cartão da sede espremido; seletor de cor como um tracinho; vazio à direita em Organização, Finanças e Comissão; título do ranking que some; emojis nos cenários iniciais.
+
+Não testado: venda concluída, eventos com ingresso na tela, lotes da loja, empréstimos, envio de logo, versão .exe e outros navegadores.
+
 ## Sugestões grandes (não serão feitas agora)
 
 - Demissão, falência e ultimato da diretoria, com metas novas por temporada.
@@ -55,3 +85,5 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 - **P3.** Quem ocupa as vagas vazias dos times reais? Pode usar os nomes antigos da base?
 - **P4.** Uma organização gigante pode ficar muito rica no fim, ou deve ter sempre algum aperto?
 - **P5.** Os títulos sorteados dos veteranos devem sair?
+- **P6.** Com os 8 jogos, a maior sede deve comportar também a Academy?
+- **P7.** Com 8 jogos há até 8 telas de pré-jogo no mesmo dia. Quer um botão "Simular todas"?
