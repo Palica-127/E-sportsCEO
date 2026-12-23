@@ -27,11 +27,13 @@ describe('proposta de renovação por e-mail', () => {
     const { s, pid } = estado();
     avanca(s, 2);
     expect(emails(s, pid).length).toBe(0);
-    avanca(s, 30);
-    expect(emails(s, pid).length).toBe(1);
+    avanca(s, 1);
     const m = emails(s, pid)[0];
     expect(m.acoes?.map(a => a.id)).toEqual(['aceitar', 'contra', 'recusar']);
+    // no dia da proposta; depois o pedido muda com a moral dele e com o caixa da org
     expect(m.dados.renov.sal).toBeGreaterThanOrEqual(minimoRenovacao(s, s.players[pid]));
+    avanca(s, 29);
+    expect(emails(s, pid).length).toBe(1);
     // só titulares recebem
     const t = s.teams[s.orgTeams.lol!];
     expect(s.inbox.filter(x => x.dados?.renov).every(x => t.elenco.indexOf(x.dados.renov.pid) < 5)).toBe(true);

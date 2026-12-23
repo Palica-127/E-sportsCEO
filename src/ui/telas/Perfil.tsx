@@ -43,7 +43,7 @@ function Aposentado({ pid }: { pid: string }) {
         <div className="kv"><span>Jogo e função</span><b>{GAMES[e.game].nome} · {GAMES[e.game].roleNomes[e.role]}</b></div>
         <div className="kv"><span>Parou em</span><b>{e.ano}, aos {e.idade} anos</b></div>
         <div className="kv"><span>Último time</span><b>{e.ultimoTime}</b></div>
-        <div className="kv"><span>Títulos</span><b>{e.titulos}{e.titulosOrg ? ` (${e.titulosOrg} pela sua org)` : ''}</b></div>
+        <div className="kv"><span>Títulos</span><b>{e.titulos}{e.certos != null && ' (contagem antiga)'}{e.titulosOrg ? ` (${e.titulosOrg} pela sua org)` : ''}</b></div>
         <div className="kv"><span>Partidas e MVPs</span><b>{e.jogos} partidas, {e.mvps} MVPs</b></div>
         <div className="kv"><span>Melhor nota</span><b>{e.pico}</b></div>
         {e.premios.length > 0 && <div className="kv"><span>Prêmios</span><b>{e.premios.join(', ')}</b></div>}

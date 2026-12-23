@@ -1,4 +1,4 @@
-import { movimenta, ganhaFas, fatiaJogo } from './org';
+import { movimenta, ganhaFas, fatiaJogo, porte } from './org';
 import { mudaHype } from './marca';
 // Mercado: janelas, olheiros (notas escondidas), negociação em 2 etapas, rivais, propostas pelos seus
 // jogadores, renovação, dispensa, transferências da IA e o Rosto da Org.
@@ -93,7 +93,8 @@ export function abrirNeg(s: State, pid: string, o: { fee: number; sal: number; a
   if (!s.alvos.includes(pid)) s.alvos.push(pid);
   return null;
 }
-export const pedidoSalario = (s: State, p: Player) => Math.round((salario(p.ovr) * (1 + (p.traco === 'ambicioso' ? 0.25 : 0) + (s.org.rep < 30 ? 0.1 : 0))) / 100) * 100;
+/** org rica paga mais caro: o empresário sabe quanto dinheiro tem no caixa */
+export const pedidoSalario = (s: State, p: Player) => Math.round((salario(p.ovr) * (1 + porte(s) * 0.6 + (p.traco === 'ambicioso' ? 0.25 : 0) + (s.org.rep < 30 ? 0.1 : 0))) / 100) * 100;
 export function valorClube(s: State, p: Player): number {
   const t = p.teamId ? s.teams[p.teamId] : null;
   const titular = t ? t.elenco.indexOf(p.id) < GAMES[p.game].roles.length : false;

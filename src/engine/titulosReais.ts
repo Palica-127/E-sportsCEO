@@ -18,6 +18,10 @@ export function titulosReais(g: GameId, nick: string): TituloJog[] {
   return x ? x.t.map(([ano, tp, nome, time]) => ({ ano, tp, nome, time, save: false })) : [];
 }
 
+/** quantos títulos na carreira inteira: vida real + jogo */
+export const nReais = (p: Player) => (p.real ? titulosReais(p.game, p.nick).length : 0);
+export const totalTitulos = (p: Player) => (p.titulos ?? 0) + nReais(p);
+
 /** títulos do jogador: reais + os do save (só jogadores reais têm os reais) */
 export function titulosDoJogador(s: State, p: Player): TituloJog[] {
   const out = p.real ? titulosReais(p.game, p.nick) : [];

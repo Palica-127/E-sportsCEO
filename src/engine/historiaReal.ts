@@ -137,7 +137,7 @@ export function lendas(s: State, g: GameId): Lenda[] {
   }
   for (const hh of s.hall ?? []) {
     if (hh.game !== g || s.players[hh.pid]) continue;
-    const x = pega(hh.nick, hh.nat); const sv = hh.titulos * 4; x.save += sv; x.pts += sv; x.ultimoTime = x.ultimoTime ?? hh.ultimoTime; ano(x, hh.ano);
+    const x = pega(hh.nick, hh.nat); const sv = (hh.certos ?? hh.titulos - (hh.reais ?? 0)) * 4; x.save += sv; x.pts += sv; x.ultimoTime = x.ultimoTime ?? hh.ultimoTime; ano(x, hh.ano);
   }
   return [...L.values()].filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts || b.top1 - a.top1 || a.nick.localeCompare(b.nick));
 }

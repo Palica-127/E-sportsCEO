@@ -1,6 +1,7 @@
 import { CSSProperties, useState } from 'react';
 import { GAMES } from '../engine/games';
 import { fmtData, isOrg, jogarDia, jogosDoDia } from '../engine/sim';
+import { avisoEscalacao } from '../engine/world';
 import { act, useGame } from '../store';
 import { Crest, useEsc } from './common';
 import { Resumo } from './Resumo';
@@ -18,15 +19,24 @@ export function DiaDeJogo({ onFechar }: { onFechar: () => void }) {
   const [ids, setIds] = useState<string[]>(jaJogou ? s.diaJogo!.ids : pre.map(d => d.id));
 
   function escolher(ver: boolean) {
-    if (s.diaJogo?.dia !== s.dia) { const ms = act(st => jogarDia(st)); if (idx === 0) setIds(ms.map(m => m.id)); }
+    if (s.diaJogo?.dia !== s.dia) { const ms = act(st => jogarDia(st)); setIds(ms.map(m => m.id)); }
     setAssistir(ver);
     setFase('play');
+  }
+  /** simula todas as partidas de hoje e vai direto aos resultados; se faltar jogador em alguma, mostra essa antes */
+  function simularHoje() {
+    if (s.diaJogo?.dia !== s.dia) {
+      const falta = pre.findIndex((d, i) => i > idx && [s.matches[d.id].a, s.matches[d.id].b].some(id => isOrg(s, id) && avisoEscalacao(s, s.teams[id])));
+      if (falta > 0) { setIdx(falta); return; }
+      const ms = act(st => jogarDia(st)); setIds(ms.map(m => m.id));
+    }
+    setFase('res');
   }
   function proxima() {
     if (idx + 1 < pre.length) { setIdx(idx + 1); setFase('pre'); } else setFase('res');
   }
   const atual = pre[idx] ? s.matches[pre[idx].id] : null;
-  const podeDepois = idx === 0 && !jaJogou && s.diaJogo?.dia !== s.dia;
+  const podeDepois = !jaJogou && s.diaJogo?.dia !== s.dia;
   useEsc(fase === 'pre' && podeDepois ? onFechar : undefined);
 
   return (
@@ -34,7 +44,7 @@ export function DiaDeJogo({ onFechar }: { onFechar: () => void }) {
       <div className={'modal dia ' + (fase === 'pre' ? 'largo' : '')}>
         {fase === 'pre' && atual && (
           <PreJogo s={s} m={atual} d={pre[idx]} n={idx + 1} total={pre.length}
-            onAssistir={() => escolher(true)} onSimular={() => escolher(false)} onDepois={podeDepois ? onFechar : undefined} />
+            onAssistir={() => escolher(true)} onSimular={() => escolher(false)} onDepois={podeDepois ? onFechar : undefined} onTodas={pre.length - idx > 1 ? simularHoje : undefined} />
         )}
         {fase === 'play' && atual && (
           <>

@@ -42,7 +42,7 @@ function Trofeus() {
   const titulos = s.hist.filter(h => ehDaOrg(s, h)).sort((a, b) => b.ano - a.ano);
   const vices = s.hist.filter(h => ehDaOrg(s, h, 'vice')).length;
   const temps = (s.temporadas ?? []).slice().reverse();
-  const premiosOrg = (s.premiosAno ?? []).flatMap(p => [p.mvp, p.revelacao, ...p.selecao].filter(x => x?.org)).length;
+  const premiosOrg = (s.premiosAno ?? []).flatMap(p => [p.mundial, p.mvp, p.revelacao, ...p.selecao].filter(x => x?.org)).length;
   return (
     <>
       <div className="sala">
@@ -107,7 +107,7 @@ function Premios({ abrir }: { abrir: (tela: string, arg?: string) => void }) {
   const jogos = [...new Set(todos.filter(p => p.ano === ano).map(p => p.game))];
   const [g, setG] = useState<GameId>(jogos[0] ?? s.jogos[0]);
   const pr = todos.find(p => p.ano === ano && p.game === g);
-  if (!todos.length) return <Panel title="Prêmios do ano"><p className="mut">A cerimônia acontece no fim de cada temporada (nesta, em {fimTemp(s)}). Em cada jogo, a liga da sua org premia MVP, Revelação, Seleção, Time e Técnico do ano, e o melhor do mundo de cada jogo leva um troféu próprio, como o {PREMIO_MUNDO[g]}.</p></Panel>;
+  if (!todos.length) return <Panel title="Prêmios do ano"><p className="mut">A cerimônia acontece no fim de cada temporada (nesta, em {fimTemp(s)}). Em cada jogo, o melhor do mundo leva um troféu próprio, como o {PREMIO_MUNDO[g]}, e pode ser de qualquer liga. A liga da sua org premia MVP, Revelação, Seleção, Time e Técnico do ano.</p></Panel>;
   const tdA = pr?.timeDoAno ? timePorNome(s, g, pr.timeDoAno) : null;
   return (
     <>
@@ -119,10 +119,10 @@ function Premios({ abrir }: { abrir: (tela: string, arg?: string) => void }) {
       {pr && (
         <div className="cerimonia" style={{ '--g': GAMES[g].cor } as CSSProperties}>
           <div className="cer-top">
-            <CardPremio s={s} titulo={`MVP do ano · ${pr.liga ?? ''}`} p={pr.mvp} g={g} grande abrir={abrir} />
+            <CardPremio s={s} titulo={`${PREMIO_MUNDO[g]} · melhor do mundo`} p={pr.mundial ?? null} g={g} grande abrir={abrir} />
             <div className="cer-lado">
+              <CardPremio s={s} titulo={`MVP · ${pr.liga ?? 'liga'}`} p={pr.mvp} g={g} abrir={abrir} />
               <CardPremio s={s} titulo="Revelação" p={pr.revelacao} g={g} abrir={abrir} />
-              <CardPremio s={s} titulo={`${PREMIO_MUNDO[g]} · melhor do mundo`} p={pr.mundial ?? null} g={g} abrir={abrir} />
               <div className="premio time">
                 <span className="pr-tit">Time do ano</span>
                 {tdA ? <Crest s={s} team={tdA} size={84} /> : <Escudo sigla="?" cor="#555" size={84} />}
@@ -152,8 +152,9 @@ function Hall() {
       </div>
       {aviso && <div className="alerta ok" style={{ marginBottom: 12 }}><b>!</b>{aviso}</div>}
       <p className="mut" style={{ marginBottom: 12 }}>
-        {f === 'hof' ? `Quando um jogador se aposenta, a carreira vira pontos: título vale 3, Seleção 5, Revelação 3, além de MVPs de partida e pico de nota. Melhor do mundo vale 15 e MVP da liga 8. Com ${LIMIAR_HALL} pontos ou mais, ele entra no Hall da Fama.` : 'Quem jogou 2 temporadas ou foi campeão pela org vira lenda quando se aposenta. Dá para aposentar a camisa numa cerimônia (R$ 30 mil): os fãs adoram.'}
+        {f === 'hof' ? `Quando um jogador se aposenta, a carreira vira pontos: cada título (da vida real ou do jogo) vale 3, Seleção 5, Revelação 3, além de MVPs de partida e pico de nota. Melhor do mundo vale 15 e MVP da liga 8. Com ${LIMIAR_HALL} pontos ou mais, ele entra no Hall da Fama.` : 'Quem jogou 2 temporadas ou foi campeão pela org vira lenda quando se aposenta. Dá para aposentar a camisa numa cerimônia (R$ 30 mil): os fãs adoram.'}
       </p>
+      {lista.some(h => h.certos != null) && <p className="mut" style={{ marginBottom: 12 }}>* Placa de uma versão antiga do jogo: a contagem inclui títulos sorteados. No ranking de Lendas valem só os comprovados.</p>}
       {lista.length === 0 ? <Panel title={f === 'hof' ? 'Hall da Fama' : 'Lendas'}><p className="mut">Ninguém ainda. As aposentadorias acontecem no fim de cada temporada.</p></Panel> : (
         <div className="hall">
           {lista.map(h => (
@@ -162,7 +163,7 @@ function Hall() {
               <div className="pl-info">
                 <b><NomeJogador s={s} id={h.pid}>{h.nick}</NomeJogador></b>
                 <small><Flag nat={h.nat} /> <span className="gtag">{GAMES[h.game].curto}</span> {GAMES[h.game].roleNomes[h.role]} · {h.inicio}–{h.ano}</small>
-                <div className="pl-num"><span><b>{h.titulos}</b>títulos</span><span><b>{h.premios.length}</b>prêmios</span><span><b>{h.mvps}</b>MVPs</span><span><b>{h.pico}</b>pico</span></div>
+                <div className="pl-num"><span title={h.certos != null ? 'Contagem de uma versão antiga, que incluía títulos sorteados. No ranking de Lendas valem só os comprovados.' : h.reais ? `${h.reais} da vida real` : undefined}><b>{h.titulos}{h.certos != null && '*'}</b>títulos</span><span><b>{h.premios.length}</b>prêmios</span><span><b>{h.mvps}</b>MVPs</span><span><b>{h.pico}</b>pico</span></div>
                 {h.premios.length > 0 && <small className="mut">{h.premios.slice(0, 3).join(' · ')}{h.premios.length > 3 ? '…' : ''}</small>}
                 <small className="mut">Último time: {h.ultimoTime}{h.lendaOrg ? ` · ${h.orgAnos} temp. na org, ${h.titulosOrg} títulos` : ''}</small>
                 {h.lendaOrg && (h.camisa ? <span className="chip2 ok">Camisa aposentada</span> : <button className="btn sm" onClick={() => setAviso(act(st => aposentarCamisa(st, h.pid)) ?? '')}>Aposentar a camisa</button>)}

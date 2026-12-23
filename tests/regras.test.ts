@@ -20,7 +20,7 @@ const ate = (s: State, d: number) => { while (s.dia < d) { passo(s); if (temJogo
 const titulo = (s: State, o: any) => s.hist.push({ ano: 2027, game: 'lol', tor: 't', nome: 'X', kind: 'split', vice: 'Y', campeao: 'Z', ...o });
 
 describe('meta da diretoria', () => {
-  it('é conferida e trocada na virada, sem demitir ninguém', () => {
+  it('é conferida e trocada na virada; sozinha não demite ninguém (a demissão está em diretoria.test.ts)', () => {
     const s = carreira('investidor'); s.dia = 340;
     confereMeta(s);
     expect(s.diretoria.ultima!.ok).toBe(false); expect(s.diretoria.confianca).toBe(45); expect(s.diretoria.prazo).toBe(2028);

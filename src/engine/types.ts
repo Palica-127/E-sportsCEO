@@ -31,6 +31,7 @@ export interface Player {
   jogos: number;
   mvps: number;
   hist?: { d: number; t: string }[]; // carreira: transferências, títulos, marcos
+  /** títulos ganhos no jogo; os da vida real vêm de titulosReais() */
   titulos?: number; titulosOrg?: number; mvpAno?: number; pico?: number; orgAnos?: number; desde?: number;
   premios?: { ano: number; t: string }[];
   evo?: number[]; // nota no fim de cada mês (gráfico de evolução)
@@ -181,7 +182,7 @@ export interface Torneio {
   fim?: boolean;
 }
 
-export type MetaId = 'subir' | 'playoffs' | 'titulo';
+export type MetaId = 'subir' | 'playoffs' | 'titulo' | 'mundo';
 export type Cenario = 'nova' | 'crise' | 'investidor';
 
 export interface Org {
@@ -228,7 +229,11 @@ export interface State {
   seed: number;
   nextId: number;
   dia: number;
-  fase: 'peneira' | 'jogo';
+  fase: 'peneira' | 'jogo' | 'fim';
+  fim?: { motivo: 'demissao' | 'falencia'; dia: number; caixa: number; confianca: number }; // carreira encerrada
+  vermelho?: { desde: number; sem: number; bom: number }; // semanas com caixa negativo e semanas seguidas já positivas
+  acordo?: number; // dia em que a dívida foi renegociada (uma vez por carreira)
+  titulosLimpos?: boolean; // p.titulos só tem o que foi ganho no jogo (antes, veteranos começavam com títulos sorteados)
   org: Org;
   jogos: GameId[];
   orgTeams: Partial<Record<GameId, string>>;
@@ -251,7 +256,7 @@ export interface State {
   finSemana: { rec: Record<string, number>; desp: Record<string, number>; agora?: number }; // agora: o que dessa semana já entrou no caixa
   finUltima?: { rec: Record<string, number>; desp: Record<string, number> }; // extrato da última semana fechada
   hist: { ano: number; game: GameId; tor: string; nome: string; kind: TorKind; campeao: string; vice: string; org?: boolean; campeaoId?: string; viceId?: string }[];
-  diretoria: { meta: string; metaId: MetaId; confianca: number; prazo?: number; ultima?: { ano: number; meta: string; ok: boolean } }; // prazo: ano em que a meta é conferida
+  diretoria: { meta: string; metaId: MetaId; confianca: number; prazo?: number; ultima?: { ano: number; meta: string; ok: boolean }; avisado?: boolean; ultimato?: { desde: number; ate: number; lembrou?: boolean } }; // prazo: ano em que a meta é conferida
   peneira: Partial<Record<GameId, { candidatos: Candidato[]; escolhidos: string[]; verba: number }>>;
   staff: Record<string, Staff>;
   staffPool: Staff[];
@@ -279,5 +284,7 @@ export interface Marca {
 
 export interface Premiado { pid: string; nick: string; nat: string; role: number; time: string; sigla: string; nota: number; org?: boolean; motivo?: string }
 export interface PremioAno { ano: number; game: GameId; liga?: string; mundial?: Premiado | null; mvp: Premiado | null; revelacao: Premiado | null; selecao: Premiado[]; timeDoAno: string | null; tecnico?: { nome: string; time: string } }
-export interface HallEntry { pid: string; nick: string; nat: string; game: GameId; role: number; ano: number; inicio: number; idade: number; titulos: number; mvps: number; jogos: number; pico: number; premios: string[]; ultimoTime: string; pontos: number; hof: boolean; lendaOrg: boolean; orgAnos: number; titulosOrg: number; camisa?: boolean }
+export interface HallEntry { pid: string; nick: string; nat: string; game: GameId; role: number; ano: number; inicio: number; idade: number; titulos: number; mvps: number; jogos: number; pico: number; premios: string[]; ultimoTime: string; pontos: number; hof: boolean; lendaOrg: boolean; orgAnos: number; titulosOrg: number; camisa?: boolean;
+  /** quantos dos títulos são da vida real */ reais?: number;
+  /** save antigo: a contagem mistura títulos sorteados; aqui fica o que dá para comprovar */ certos?: number }
 export interface TemporadaOrg { ano: number; caixa: number; rep: number; fas: number; jogos: Partial<Record<GameId, { liga: string; v: number; d: number; titulos: string[] }>> }

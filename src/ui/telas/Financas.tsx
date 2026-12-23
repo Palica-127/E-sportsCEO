@@ -4,6 +4,7 @@ import { fmtData } from '../../engine/sim';
 import { useGame } from '../../store';
 import { Ico3D, Linha, Panel } from '../common';
 import { icoFin } from '../icones';
+import { Riscos } from './Inicio';
 
 function Extrato({ titulo, x, nota }: { titulo: string; x?: { rec: Record<string, number>; desp: Record<string, number> }; nota: string }) {
   const l = x ? [...Object.entries(x.rec).map(([k, v]) => [k, v] as const), ...Object.entries(x.desp).map(([k, v]) => [k, -v] as const)].filter(([, v]) => v) : [];
@@ -35,10 +36,11 @@ export function Financas() {
   const desp = { 'Salários': folhaSemanal(s), ...custosFixos(s) };
   const tr = Object.values(rec).reduce((a, b) => a + b, 0), td = Object.values(desp).reduce((a, b) => a + b, 0);
   const hist = s.fin.slice(-26);
-  
+
   return (
     <div className="fin">
       <div className="fin-col">
+        <Riscos s={s} so="falencia" />
         <div className="fin-top">
           <Panel title="Caixa"><div className="fin-k"><Ico3D n="banco" size={64} /><b className={'big-n ' + (s.org.caixa < 0 ? 'neg' : '')}>{moeda(s.org.caixa)}</b></div></Panel>
           <Panel title="Saldo por semana"><div className="fin-k"><Ico3D n={tr - td < 0 ? 'grafico-desce' : 'grafico-sobe'} size={64} /><div><b className={'big-n ' + (tr - td < 0 ? 'neg' : 'pos')}>{tr - td >= 0 ? '+' : ''}{moeda(tr - td)}</b><small className="mut">sem contar premiações</small></div></div></Panel>

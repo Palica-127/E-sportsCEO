@@ -9,6 +9,7 @@ import { CARGOS, cobertura, doCargo, moralSemanal, avisaContratosStaff, DIA_CONT
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
 import { tickMarcaDia, tickMarcaSemana } from './marca';
+import { respostaAcordo, vigiaSemanal } from './diretoria';
 import { cobraPromessas, contratosFimDeAno, post, prometerChances, respostaNeg, respostaRenovacao, respostaVenda, tickMercado } from './mercado';
 
 export const CENARIOS: Record<Cenario, { nome: string; resumo: string; caixa: number; meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; detalhes: string[] }> = {
@@ -34,7 +35,7 @@ export function novoEstado(seed: number, jogos: GameId[]): State {
   const s: State = {
     v: 3, seed, nextId: 1, dia: 0, fase: 'peneira',
     org: { nome: '', sigla: '', cor: '#d4af37', cenario: 'nova', caixa: 0, rep: 20, fas: 5000 },
-    jogos, orgTeams: {}, players: {}, teams: {}, leagues: {}, matches: {},
+    titulosLimpos: true, jogos, orgTeams: {}, players: {}, teams: {}, leagues: {}, matches: {},
     torneios: {}, ranks: {}, inbox: [], patro: [], fin: [], finSemana: { rec: {}, desp: {} }, hist: [],
     diretoria: { meta: '', metaId: 'subir', confianca: 60 }, peneira: {},
     staff: {}, staffPool: [], conhecido: {}, alvos: [], negs: [], sede: { nivel: 0, posse: 'aluguel', comodos: {} }, kits: {}, rosto: {}, redes: [],
@@ -254,8 +255,21 @@ export function folhaSemanal(s: State): number {
   for (const g of s.jogos) for (const tid of [s.orgTeams[g], s.academias?.[g]]) { const tm = tid ? s.teams[tid] : null; if (tm) for (const id of tm.elenco) t += s.players[id]?.sal ?? 0; }
   return t;
 }
+/** organização grande custa mais: gente no escritório, viagens, segurança, impostos. Cresce com a reputação, o número
+ *  de jogos e o dinheiro guardado. Quem está começando não paga nada disso. */
+export const ESTRUTURA = { repLivre: 40, porJogo: 9000, caixaLivre: 5_000_000, taxa: 0.0016 };
+export function custoEstrutura(s: State): number {
+  const E = ESTRUTURA;
+  const gente = s.jogos.length * E.porJogo * Math.max(0, s.org.rep - E.repLivre) / (100 - E.repLivre) * porte(s);
+  return Math.round((gente + Math.max(0, s.org.caixa - E.caixaLivre) * E.taxa) / 100) * 100;
+}
+/** 0 a 1: quanto a org já é rica (0 até R$ 5 mi em caixa, 1 a partir de R$ 100 mi) */
+export const porte = (s: State) => clamp(Math.log(Math.max(1, s.org.caixa / 5e6)) / Math.log(20), 0, 1);
+
 export function custosFixos(s: State): Record<string, number> {
   const c: Record<string, number> = { 'Comissão técnica e staff': Object.values(s.staff ?? {}).reduce((a, x) => a + x.sal, 0), 'Sede e cômodos': custoSede(s) };
+  const est = custoEstrutura(s);
+  if (est) c['Estrutura e administração'] = est;
   if (s.org.cenario === 'crise' && s.dia < DIAS_ANO * 2) c['Parcela da dívida'] = 20000;
   const emp = (s.emprestimos ?? []).filter(e => e.ate > s.dia).reduce((a, e) => a + e.parcela, 0);
   if (emp) c['Empréstimo'] = emp;
@@ -288,10 +302,8 @@ function fechaSemana(s: State) {
   const teto = tetoFas(s);
   if (s.org.fas > teto) s.org.fas = Math.round(s.org.fas - (s.org.fas - teto) * 0.04);
   else ganhaFas(s, s.org.fas * (0.002 + s.org.rep / 30000 + cobertura(s, 'social') * 0.002 + Object.keys(s.rosto ?? {}).length * 0.002 * fatiaJogo(s)));
-  if (s.org.caixa < 0 && Math.floor(s.dia / 7) % 4 === 0) {
-    msg(s, { de: 'Gerente financeiro', cargo: 'Finanças', cat: 'financas', titulo: 'Caixa no vermelho', corpo: `Estamos com ${moeda(s.org.caixa)} em caixa. A diretoria não vai tolerar isso por muito tempo. Corte custos ou traga patrocínio.` });
-    s.diretoria.confianca = clamp(s.diretoria.confianca - 3, 0, 100);
-  }
+  // os avisos de caixa negativo saem em diretoria.ts
+  if (s.org.caixa < 0 && Math.floor(s.dia / 7) % 4 === 0) s.diretoria.confianca = clamp(s.diretoria.confianca - 3, 0, 100);
 }
 
 export function moeda(v: number): string {
@@ -398,6 +410,8 @@ export function resolver(s: State, msgId: string, acao: string): string {
   if ((m.dados?.sair || m.dados?.conflito) && !citados(s, m).every(naOrg)) { m.lida = true; return m.resolvida = 'O jogador não está mais no elenco.'; }
   m.resolvida = acao; m.lida = true;
   const g = m.game;
+  if (m.dados?.ultimato) return 'Aviso lido.';
+  if (m.dados?.acordo) return respostaAcordo(s, acao);
   if (m.dados?.neg) return respostaNeg(s, m.dados.neg, acao, mm => msg(s, mm));
   if (m.dados?.venda) return respostaVenda(s, m.dados.venda, acao);
   if (m.dados?.renov) { if (acao === 'contra') { m.resolvida = undefined; return ''; } return respostaRenovacao(s, m.dados.renov, acao); }
@@ -465,7 +479,7 @@ export function resolver(s: State, msgId: string, acao: string): string {
 /** rotina diária da org (chamada a cada novo dia) */
 export function tickOrg(s: State) {
   const dy = diaDoAno(s.dia);
-  if (diaSemana(s.dia) === 0) fechaSemana(s);
+  if (diaSemana(s.dia) === 0) { fechaSemana(s); vigiaSemanal(s); if (s.fim) return; }
   // patrocínios vencidos
   for (const p of s.patro.filter(x => x.ate <= s.dia)) msg(s, { de: p.marca, cargo: 'Patrocínio', cat: 'patrocinio', titulo: `Fim do contrato com a ${p.marca}`, corpo: 'O contrato de patrocínio chegou ao fim.' });
   s.patro = s.patro.filter(x => x.ate > s.dia);
@@ -524,15 +538,18 @@ function vestiario(s: State) {
 }
 
 // ---------- meta da diretoria ----------
-export const METAS: Record<MetaId, string> = { subir: 'Subir um time para a elite', playoffs: 'Chegar aos playoffs da elite e fechar o ano no azul', titulo: 'Ganhar um título da elite ou internacional' };
+export const METAS: Record<MetaId, string> = { subir: 'Subir um time para a elite', playoffs: 'Chegar aos playoffs da elite e fechar o ano no azul', titulo: 'Ganhar um título da elite ou internacional', mundo: 'Ganhar um título internacional' };
+/** org rica e famosa: a diretoria passa a querer o mundo */
+const gigante = (s: State) => s.org.caixa >= 30_000_000 && s.org.rep >= 80;
 /** a meta da temporada foi cumprida? */
 export function metaCumprida(s: State): boolean {
   const ano = anoDe(s.dia), meus = s.jogos.map(g => s.teams[s.orgTeams[g]!]).filter(Boolean);
   if (s.diretoria.metaId === 'subir') return meus.some(t => t.tier === 1);
+  if (s.diretoria.metaId === 'mundo') return s.hist.some(h => h.ano === ano && INTL.has(h.kind) && ehDaOrg(s, h));
   if (s.diretoria.metaId === 'titulo') return s.hist.some(h => h.ano === ano && h.kind !== 'd2' && ehDaOrg(s, h));
   return s.org.caixa >= 0 && Object.values(s.torneios).some(t => t.ano === ano && t.kind === 'split' && t.stages[1]?.seeds.includes(s.orgTeams[t.game] ?? ''));
 }
-/** fim de temporada: confere a meta, mexe na confiança (sem demissão) e escolhe a próxima */
+/** fim de temporada: confere a meta, mexe na confiança e escolhe a próxima */
 export function confereMeta(s: State) {
   const D = s.diretoria, ano = anoDe(s.dia), ok = metaCumprida(s), feita = D.meta;
   // "em até 2 anos": enquanto há prazo, a meta segue valendo sem punição
@@ -542,7 +559,9 @@ export function confereMeta(s: State) {
   D.confianca = clamp(D.confianca + dc, 0, 100);
   D.ultima = { ano, meta: feita, ok };
   const elite = s.jogos.some(g => s.teams[s.orgTeams[g]!]?.tier === 1);
-  D.metaId = !elite ? 'subir' : ok && D.metaId !== 'subir' ? 'titulo' : D.metaId === 'titulo' && s.org.cenario === 'investidor' ? 'titulo' : 'playoffs';
+  const exigente = D.metaId === 'titulo' || D.metaId === 'mundo';
+  D.metaId = !elite ? 'subir' : ok && exigente && gigante(s) ? 'mundo' : ok && D.metaId !== 'subir' ? 'titulo'
+    : D.metaId === 'mundo' || (exigente && s.org.cenario === 'investidor') ? 'titulo' : 'playoffs';
   D.meta = METAS[D.metaId]; D.prazo = ano + 1;
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: ok ? 'Meta cumprida' : 'Meta não cumprida',
     corpo: `Meta de ${ano}: ${feita.toLowerCase()}. ${ok ? 'Cumprida, parabéns.' : 'Não chegamos lá.'} Confiança da diretoria: ${Math.round(D.confianca)}% (${dc > 0 ? '+' : ''}${dc}).\n\nMeta para ${ano + 1}: ${D.meta.toLowerCase()}.` });
@@ -560,7 +579,7 @@ const INTL = new Set(['fs', 'msi', 'ewc', 'worlds', 'intlA', 'intlB']);
 export function aoClassificarOrg(s: State, tor: Torneio) {
   const g = tor.game;
   s.org.rep = clamp(s.org.rep + 2, 0, 100);
-  s.diretoria.confianca = clamp(s.diretoria.confianca + 4, 0, 100);
+  s.diretoria.confianca = clamp(s.diretoria.confianca + 4 * fatiaJogo(s), 0, 100);
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', game: g, titulo: `Classificados para o ${tor.nome}!`,
     corpo: `O time de ${GAMES[g].nome} garantiu vaga no ${tor.nome}. É a chance de colocar a ${s.org.nome} no mapa do mundo.\n\nFormato: ${tor.stages.map(x => x.nome).join(' → ')}.`, dados: { tor: tor.id, tipo: 'classificado' } });
 }
@@ -572,8 +591,8 @@ export function aoFimTorneioOrg(s: State, tor: Torneio) {
     const [ultimo, desafiante] = tor.teams;
     const subiu = desafiante === org && tor.campeao === org, caiu = ultimo === org && tor.campeao !== org;
     const ficou = ultimo === org && tor.campeao === org;
-    if (subiu) { s.diretoria.confianca = clamp(s.diretoria.confianca + 20, 0, 100); s.org.rep = clamp(s.org.rep + 8, 0, 100); }
-    if (caiu) { s.diretoria.confianca = clamp(s.diretoria.confianca - 18, 0, 100); s.org.rep = clamp(s.org.rep - 6, 0, 100); }
+    if (subiu) { s.diretoria.confianca = clamp(s.diretoria.confianca + 20 * fatiaJogo(s), 0, 100); s.org.rep = clamp(s.org.rep + 8, 0, 100); }
+    if (caiu) { s.diretoria.confianca = clamp(s.diretoria.confianca - 18 * fatiaJogo(s), 0, 100); s.org.rep = clamp(s.org.rep - 6, 0, 100); }
     msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', game: g,
       titulo: subiu ? `ACESSO! ${s.org.nome} sobe para a elite` : caiu ? 'Rebaixados para a Challengers' : ficou ? 'Vaga na elite mantida' : 'Acesso adiado',
       dados: { tor: tor.id, fase: subiu ? 'Subiu' : caiu ? 'Caiu' : ficou ? 'Ficou' : 'Não subiu' },
@@ -592,17 +611,19 @@ export function aoFimTorneioOrg(s: State, tor: Torneio) {
   movimenta(s, 'rec', 'Premiações', premio);
   s.org.rep = clamp(s.org.rep + rep, 0, 100);
   ganhaFas(s, s.org.fas * Math.max(0, rep) * 0.02 * fatiaJogo(s));
-  const meta = s.diretoria.metaId;
+  const exigente = s.diretoria.metaId === 'titulo' || s.diretoria.metaId === 'mundo';
   let dc = 0;
   if (fase === 'CAMPEÃ') dc = intl ? 20 : 12;
   else if (intl) dc = mult >= 0.25 ? 6 : 1;
-  else if (mult >= 0.25) dc = meta === 'titulo' ? -4 : 5;
-  else if (mult > 0) dc = meta === 'titulo' ? -8 : 1;
-  else dc = meta === 'titulo' ? -12 : meta === 'playoffs' ? -8 : -3;
+  else if (mult >= 0.25) dc = exigente ? -4 : 5;
+  else if (mult > 0) dc = exigente ? -8 : 1;
+  else dc = exigente ? -12 : s.diretoria.metaId === 'playoffs' ? -8 : -3;
+  // com vários jogos, cada um pesa menos: um split ruim em todos não derruba o CEO de uma vez
+  dc = Math.round(dc * fatiaJogo(s) * 10) / 10;
   s.diretoria.confianca = clamp(s.diretoria.confianca + dc, 0, 100);
   msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', game: g,
     titulo: fase === 'CAMPEÃ' ? `🏆 ${s.org.nome} CAMPEÃ do ${tor.nome}!` : `${GAMES[g].curto}: ${tor.nome} encerrado`,
-    corpo: `${tor.nome}: ${fase === 'CAMPEÃ' ? 'campeã' : fase.toLowerCase()}.${premio ? `\nPremiação: ${moeda(premio)}.` : ''}\n\nConfiança da diretoria: ${Math.round(s.diretoria.confianca)}% (${dc >= 0 ? '+' : ''}${dc}).`, dados: { tor: tor.id, fase, premio, rep, dc } });
+    corpo: `${tor.nome}: ${fase === 'CAMPEÃ' ? 'campeã' : fase.toLowerCase()}.${premio ? `\nPremiação: ${moeda(premio)}.` : ''}\n\nConfiança da diretoria: ${Math.round(s.diretoria.confianca)}% (${dc >= 0 ? '+' : ''}${String(dc).replace('.', ',')}).`, dados: { tor: tor.id, fase, premio, rep, dc } });
 }
 
 /** CEO intervém: troca titular e reserva */

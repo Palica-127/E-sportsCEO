@@ -73,7 +73,7 @@ function Ranking({ g, lista }: { g: GameId; lista: Lenda[] }) {
         ))}
         <p className="mut" style={{ marginTop: 10 }}>
           Pontos: ranking anual ({h.boNome ?? 'melhores do ano'}: 25, 18, 15, 12, 10, 8, 6, 4, 2, 1) + {h.tipos[h.main]} 30 + segundo torneio 15 + EWC 7,5 + MVP de final 5 + liga 1.
-          No save: cada título vale 4 e cada prêmio de MVP do ano vale 10. Toque num jogador ativo para abrir o perfil.
+          No jogo: cada título ganho vale 4 e cada prêmio de MVP do ano vale 10. Toque num jogador ativo para abrir o perfil.
         </p>
       </Panel>
     </>

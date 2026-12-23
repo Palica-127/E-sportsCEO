@@ -7,6 +7,7 @@ import { anoDe, isOrg, ligaDoTime, noticia } from './sim';
 import { tecnicoDe } from './staff';
 import { mudaHype } from './marca';
 import { escalarAuto } from './world';
+import { nReais, totalTitulos } from './titulosReais';
 
 // ---------- temporada da org ----------
 export function registraTemporada(s: State) {
@@ -38,14 +39,18 @@ export function premiosDoAno(s: State) {
   const orgGanhou: string[] = [];
   for (const g of s.jogos) {
     const titulosTime = new Map<string, number>();
-    for (const h of s.hist) if (h.ano === ano && h.game === g) titulosTime.set(h.campeao, (titulosTime.get(h.campeao) ?? 0) + (['split', 'd2'].includes(h.kind) ? 1 : 2));
+    // o time vale pelo código, não pelo nome (a org pode ter o nome de um time real); Challengers não conta
+    for (const h of s.hist) if (h.ano === ano && h.game === g && h.kind !== 'd2') {
+      const t = h.campeaoId ?? Object.values(s.teams).find(t => t.game === g && ehDoTime(s, h, t))?.id;
+      if (t) titulosTime.set(t, (titulosTime.get(t) ?? 0) + (h.kind === 'split' ? 1 : 2));
+    }
     const regiao = s.teams[s.orgTeams[g]!]?.region;
     const mundo = Object.values(s.players).filter(p => {
       if (p.game !== g || !p.teamId) return false;
       const t = s.teams[p.teamId];
       return !!t && (t.tier === 1 || (t.org && !t.acad)) && t.elenco.indexOf(p.id) < GAMES[g].roles.length;
     });
-    const nota = (p: Player) => p.ovr + p.forma + (p.mvpAno ?? 0) * 0.5 + (titulosTime.get(s.teams[p.teamId!].nome) ?? 0) * 2;
+    const nota = (p: Player) => p.ovr + p.forma + (p.mvpAno ?? 0) * 0.5 + (titulosTime.get(p.teamId!) ?? 0) * 2;
     mundo.sort((a, b) => nota(b) - nota(a));
     // prêmios da liga da org (região dela); o melhor do mundo sai à parte
     const cand = mundo.filter(p => s.teams[p.teamId!].region === regiao);
@@ -84,18 +89,19 @@ export function premiosDoAno(s: State) {
     marca(pr.revelacao, `Revelação do ano · ${liga}`);
     for (const p of selecao) marca(p, `Seleção do ano · ${liga}`);
     if (tec) { orgGanhou.push(`${tec.nome} (Técnico do ano)`); tec.nota = clamp(tec.nota + 1, 40, 95); }
-    noticia(s, `${GAMES[g].curto}: ${pr.mvp?.nick ?? '—'} (${pr.mvp?.sigla}) é o MVP do ano`);
+    if (pr.mundial) noticia(s, `${GAMES[g].curto}: ${pr.mundial.nick} (${pr.mundial.sigla}) leva o ${PREMIO_MUNDO[g]}, o prêmio de melhor do mundo`);
+    noticia(s, `${GAMES[g].curto}: ${pr.mvp?.nick ?? '—'} (${pr.mvp?.sigla}) é o MVP do ano da ${liga}`);
   }
   for (const p of Object.values(s.players)) p.mvpAno = 0;
   (s.premiosAno ??= []).push(...out);
   if (orgGanhou.length) { s.org.rep = clamp(s.org.rep + Math.min(4, orgGanhou.length), 0, 100); mudaHype(s, 8); }
   msg(s, { de: 'Liga · Cerimônia de premiação', cargo: `Prêmios ${ano}`, cat: 'noticia', titulo: `🏅 Prêmios do ano ${ano}`,
-    corpo: `A temporada ${ano} acabou e os prêmios foram entregues.\n\n${out.map(p => `${p.liga}: MVP ${p.mvp?.nick ?? '—'} (${p.mvp?.sigla ?? ''}) · ${PREMIO_MUNDO[p.game]} (melhor do mundo) ${p.mundial?.nick ?? '—'} · Revelação ${p.revelacao?.nick ?? '—'} · Time do ano ${p.timeDoAno ?? '—'}`).join('\n')}\n\n${orgGanhou.length ? `Da sua org: ${orgGanhou.join(', ')}. A reputação subiu.` : 'Nenhum prêmio individual para a sua org desta vez.'}\n\nVeja tudo na tela História.`, dados: { tela: 'historia' } });
+    corpo: `A temporada ${ano} acabou e os prêmios foram entregues.\n\nMelhores do mundo\n${out.map(p => `${GAMES[p.game].curto} · ${PREMIO_MUNDO[p.game]}: ${p.mundial ? `${p.mundial.nick} (${p.mundial.time})` : '—'}`).join('\n')}\n\nPrêmios da sua liga\n${out.map(p => `${p.liga}: MVP ${p.mvp?.nick ?? '—'} (${p.mvp?.sigla ?? ''}) · Revelação ${p.revelacao?.nick ?? '—'} · Time do ano ${p.timeDoAno ?? '—'}`).join('\n')}\n\n${orgGanhou.length ? `Da sua org: ${orgGanhou.join(', ')}. A reputação subiu.` : 'Nenhum prêmio individual para a sua org desta vez.'}\n\nVeja tudo na tela História.`, dados: { tela: 'historia' } });
 }
 
 // ---------- aposentadoria e Hall da Fama ----------
 export const pontosCarreira = (p: Player) =>
-  (p.titulos ?? 0) * 3 + p.mvps * 0.08 + (p.premios ?? []).reduce((a, x) => a + (/melhor do mundo/i.test(x.t) ? 15 : x.t.startsWith('MVP') ? 8 : x.t.startsWith('Revelação') ? 3 : 5), 0) + ((p.pico ?? p.ovr) >= 90 ? 6 : (p.pico ?? p.ovr) >= 85 ? 2 : 0);
+  totalTitulos(p) * 3 + p.mvps * 0.08 + (p.premios ?? []).reduce((a, x) => a + (/melhor do mundo/i.test(x.t) ? 15 : x.t.startsWith('MVP') ? 8 : x.t.startsWith('Revelação') ? 3 : 5), 0) + ((p.pico ?? p.ovr) >= 90 ? 6 : (p.pico ?? p.ovr) >= 85 ? 2 : 0);
 export const LIMIAR_HALL = 28;
 
 function chanceAposentar(s: State, p: Player): number {
@@ -124,7 +130,7 @@ export function aposentadorias(s: State) {
     const hof = pts >= LIMIAR_HALL;
     if (hof || lendaOrg) {
       const e: HallEntry = { pid: p.id, nick: p.nick, nat: p.nat ?? '', game: p.game, role: p.role, ano, inicio: p.desde ?? ano - (p.idade - 17), idade: p.idade,
-        titulos: p.titulos ?? 0, mvps: p.mvps, jogos: p.jogos, pico: p.pico ?? p.ovr, premios: (p.premios ?? []).map(x => `${x.t} ${x.ano}`), ultimoTime: t?.nome ?? 'Sem time',
+        titulos: totalTitulos(p), reais: nReais(p), mvps: p.mvps, jogos: p.jogos, pico: p.pico ?? p.ovr, premios: (p.premios ?? []).map(x => `${x.t} ${x.ano}`), ultimoTime: t?.nome ?? 'Sem time',
         pontos: pts, hof, lendaOrg, orgAnos: p.orgAnos ?? 0, titulosOrg: p.titulosOrg ?? 0 };
       (s.hall ??= []).push(e);
       if (hof) hofNovos.push(e);

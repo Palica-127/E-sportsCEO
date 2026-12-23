@@ -6,7 +6,7 @@ import { GAMES, GameId } from './games';
 import { clamp, ri } from './rng';
 import type { Match, State, Torneio } from './types';
 import { simulaSerie } from './match';
-import { completaElenco, escalarAuto, salario, titulares } from './world';
+import { avisoEscalacao, completaElenco, escalarAuto, salario, titulares } from './world';
 import { confereMeta, aoFimTorneioOrg, aoClassificarOrg, tickOrg, msg } from './org';
 import { contratosStaff } from './staff';
 import { contratosFimDeAno, post } from './mercado';
@@ -196,20 +196,39 @@ export function temJogoOrgHoje(s: State): boolean {
   return jogosDoDia(s, s.dia).some(m => m.sa == null && (isOrg(s, m.a) || isOrg(s, m.b)));
 }
 
+const pendentes = (s: State) => new Set(s.inbox.filter(m => m.acoes && !m.resolvida).map(m => m.id));
+const temNova = (s: State, antes: Set<string>) => s.inbox.some(m => m.acoes && !m.resolvida && !antes.has(m.id));
+
+/** um passo do "Simular todas": joga as partidas de hoje ou passa um dia. Para (motivo) quando algo depende do CEO.
+ *  Sem partida marcada: se ainda não jogou nada (jaJogou), segue até o próximo campeonato abrir; se já jogou, terminou. */
+export type Parada = 'decisao' | 'escalacao' | 'semJogos' | 'fim';
+export function simularPasso(s: State, jaJogou = false): { jogou: Match[]; parar: Parada | null } {
+  if (s.fase !== 'jogo') return { jogou: [], parar: 'fim' };
+  if (pendentes(s).size) return { jogou: [], parar: 'decisao' };
+  if (temJogoOrgHoje(s)) {
+    if (jogosDoDia(s, s.dia).some(m => m.sa == null && [m.a, m.b].some(id => isOrg(s, id) && avisoEscalacao(s, s.teams[id])))) return { jogou: [], parar: 'escalacao' };
+    const jogou = jogarDia(s);
+    return { jogou, parar: pendentes(s).size ? 'decisao' : null };
+  }
+  if (jaJogou && !proximosJogosOrg(s, 1).length) return { jogou: [], parar: 'semJogos' };
+  const r = passo(s);
+  return { jogou: [], parar: r === 'decisao' || r === 'fim' ? r : null };
+}
+
 /** passa um dia. Retorna o motivo para parar, se houver. */
-export function passo(s: State): 'jogo' | 'decisao' | null {
-  if (s.fase !== 'jogo') return null;
+export function passo(s: State): 'jogo' | 'decisao' | 'fim' | null {
+  if (s.fase !== 'jogo') return s.fim ? 'fim' : null;
   if (temJogoOrgHoje(s)) return 'jogo';
   simulaDia(s, s.dia, false);
-  const antes = s.inbox.filter(m => m.acoes && !m.resolvida).length;
+  const antes = pendentes(s);
   s.dia++;
   s.diaJogo = null;
   const dy = diaDoAno(s.dia);
   abreEventos(s);
   if (dy === FIM_TEMPORADA) fimDeTemporada(s);
   tickOrg(s);
-  const depois = s.inbox.filter(m => m.acoes && !m.resolvida).length;
-  if (depois > antes) return 'decisao';
+  if (s.fim) return 'fim';
+  if (temNova(s, antes)) return 'decisao';
   if (temJogoOrgHoje(s)) return 'jogo';
   return null;
 }

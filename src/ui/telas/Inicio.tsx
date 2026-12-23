@@ -4,6 +4,7 @@ import { GAMES, GameId, logoLigaOutros } from '../../engine/games';
 import { calendario, inicioAno, nomeIntl } from '../../engine/comp';
 import { probSerie } from '../../engine/match';
 import { moeda } from '../../engine/org';
+import { riscos } from '../../engine/diretoria';
 import { anoDe, fmtData, isOrg, jogosDoDia, ligaDoTime, proximosJogosOrg, torneioDaLiga } from '../../engine/sim';
 import { avisoEscalacao, forca, titulares } from '../../engine/world';
 import { janelaAberta, maxElenco } from '../../engine/mercado';
@@ -35,6 +36,24 @@ function faixa(s: State) {
   return itens.sort((a, b) => a.dia - b.dia);
 }
 
+/** avisos de demissão e falência: ficam na tela até o risco passar */
+export function Riscos({ s, ir, so }: { s: State; ir?: (t: Tela, a?: string) => void; so?: 'demissao' | 'falencia' }) {
+  const l = riscos(s).filter(r => !so || r.tipo === so);
+  if (!l.length) return null;
+  return (
+    <div className="riscos">
+      {l.map(r => (
+        <div key={r.tipo} className={'risco ' + (r.grave ? 'grave' : '')} role="status">
+          <AlertTriangle size={26} />
+          <div><b>{r.titulo}</b><span>{r.txt}</span></div>
+          {r.semanas != null && <div className="risco-n"><b>{r.semanas}</b><small>semana{r.semanas === 1 ? '' : 's'}</small></div>}
+          {ir && r.tipo === 'falencia' && <button className="btn sm" onClick={() => ir('financas')}>Ver finanças</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; abrirDia: () => void }) {
   const s = useGame()!;
   const [gR, setGR] = useState<GameId>(s.jogos[0]);
@@ -55,7 +74,6 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
   }
   const promessas = s.jogos.flatMap(g => s.teams[s.orgTeams[g]!].elenco).filter(id => (s.players[id]?.prometido ?? 0) > s.dia).length;
   if (promessas) alertas.push({ tipo: 'meh', el: <>Há <strong>promessas</strong> pendentes para cumprir.</> });
-  if (s.org.caixa < 0) alertas.push({ tipo: 'bad', el: <>Caixa <strong>negativo</strong>: a diretoria está de olho.</> });
   const obras = Object.values(s.sede.comodos).filter(c => c?.obraAte && c.obraAte > s.dia).length;
   if (obras) alertas.push({ tipo: 'meh', el: <><strong>{obras} obra{obras > 1 ? 's' : ''}</strong> em andamento na sede.</> });
   if (janelaAberta(s)) alertas.push({ tipo: 'ok', el: <>Janela de <strong>transferências</strong> aberta.</> });
@@ -71,6 +89,7 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
 
   return (
     <div className="home">
+      <Riscos s={s} ir={ir} />
       <div className="home-top">
         <div className="pendente" onClick={() => decisoes.length && ir('inbox', decisoes[0].id)}>
           {decisoes.length ? <AlertTriangle color="#f2c037" /> : <ThumbsUp color="#dfe5ee" />}

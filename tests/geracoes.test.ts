@@ -10,7 +10,8 @@ function mundo() {
   assumirCarreira(s, { nome: 'Futuro FC', sigla: 'FUT', cor: '#fff', cenario: 'crise', regioes: { lol: 'CBLOL', cs2: 'AM' }, times: { lol: opcoesDeTime(s, 'lol', 'CBLOL', 'crise')[0].id, cs2: opcoesDeTime(s, 'cs2', 'AM', 'crise')[0].id } });
   return s;
 }
-const ate = (s: any, d: number) => { while (s.dia < d) { passo(s); if (temJogoOrgHoje(s)) jogarDia(s); } };
+// ninguém responde às mensagens aqui: caixa e confiança ficam firmes para a carreira não acabar no meio do teste
+const ate = (s: any, d: number) => { while (s.dia < d && !s.fim) { s.org.caixa = Math.max(s.org.caixa, 1e6); s.diretoria.confianca = 60; passo(s); if (temJogoOrgHoje(s)) jogarDia(s); } };
 
 describe('nova geração', () => {
   it('cada virada repõe quem saiu com jovens de 16 a 18, com nick inédito', () => {

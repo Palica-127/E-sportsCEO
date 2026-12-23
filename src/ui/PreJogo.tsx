@@ -88,9 +88,9 @@ const seta = (f: number) => (f >= 1.5 ? '▲▲' : f >= 0.5 ? '▲' : f <= -1.5 
 const noRank = (r: number) => (r ? `#${r} no ranking` : 'fora do ranking'); // times da Challengers não entram no ranking mundial
 const clsF = (f: number) => (f >= 0.5 ? 'up' : f <= -0.5 ? 'down' : 'eq');
 
-export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: {
+export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois, onTodas }: {
   s: State; m: Match; d: PreDados; n: number; total: number;
-  onAssistir: () => void; onSimular: () => void; onDepois?: () => void;
+  onAssistir: () => void; onSimular: () => void; onDepois?: () => void; onTodas?: () => void;
 }) {
   const A = s.teams[m.a], B = s.teams[m.b], g = GAMES[m.game];
   const meuA = isOrg(s, m.a);
@@ -185,7 +185,10 @@ export function PreJogo({ s, m, d, n, total, onAssistir, onSimular, onDepois }: 
       </div>
 
       <div className="modal-f">
-        {onDepois ? <button className="btn ghost" onClick={onDepois}>Depois</button> : <span />}
+        <div className="pj-esq">
+          {onDepois && <button className="btn ghost" onClick={onDepois}>Depois</button>}
+          {onTodas && <button className="btn ghost" onClick={onTodas} title="Joga as partidas de hoje sem assistir e mostra os resultados">Simular as {total - n + 1} de hoje</button>}
+        </div>
         <div className="pj-acoes">
           <button className="btn" onClick={onSimular} title="Vai direto para o resultado">SIMULAR</button>
           <button className="btn primary big" onClick={onAssistir}>▶ ASSISTIR</button>

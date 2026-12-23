@@ -5,6 +5,7 @@ import { notaVista } from '../engine/mercado';
 import { custosFixos, folhaSemanal, maxPatro, moeda, receitasFixas } from '../engine/org';
 import { anoDe, jogosDoTorneio } from '../engine/sim';
 import type { Msg, Player, State } from '../engine/types';
+import { totalTitulos } from '../engine/titulosReais';
 import { humor, valorMercado } from '../engine/world';
 import { TabelaLiga } from './Bracket';
 import { Bar, Crest, EstrelasNota, Flag, Ico3D, RetratoJogador, NomeTime, NomeJogador } from './common';
@@ -58,7 +59,7 @@ function CardJogador({ s, p, m, ir }: { s: State; p: Player; m: Msg; ir: (t: any
         {neg && <Kpi ico="contrato" rot="Proposta" v={`${moeda(neg.sal * 4)}/mês`} cls={neg.sal > p.sal ? 'pos' : ''} />}
         <Kpi ico="dinheiro" rot="Valor de mercado" v={moeda(valorMercado(p))} />
         <Kpi ico="calendario" rot="Contrato até" v={String(p.contrato)} cls={p.contrato <= anoDe(s.dia) ? 'neg' : ''} />
-        <Kpi ico="medalha" rot="Carreira" v={`${p.titulos ?? 0} títulos · ${p.mvps} MVPs`} />
+        <Kpi ico="medalha" rot="Carreira" v={`${totalTitulos(p)} títulos · ${p.mvps} MVPs`} />
       </div>
     </section>
   );

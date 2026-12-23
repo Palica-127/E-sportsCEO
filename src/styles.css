@@ -1254,3 +1254,32 @@ body:has(.aviso-save) .overlay .modal-f { position: sticky; bottom: -20px; z-ind
   .cmp-tab { width: 100%; table-layout: fixed; } .cmp-tab td, .cmp-tab th { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
   .md-h { flex-wrap: wrap; } .md-data { margin-left: 0; white-space: normal; }
 }
+
+/* ---------- avisos de demissão e falência ---------- */
+.riscos { display: grid; gap: 8px; margin-bottom: 14px; }
+.risco { display: flex; align-items: center; gap: 16px; padding: 12px 18px; border-left: 4px solid var(--warn); color: var(--warn); background: linear-gradient(90deg, rgba(242,192,55,.2), rgba(20,26,40,.86) 60%); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.risco.grave { border-color: var(--bad); color: #ff8d8f; background: linear-gradient(90deg, rgba(229,72,77,.36), rgba(20,26,40,.86) 60%); }
+.risco > svg { flex: none; }
+.risco > div:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.risco > div > b { font-size: 17px; }
+.risco > div > span { color: #dfe5ee; font-size: 14.5px; line-height: 1.4; }
+.risco-n { display: grid; justify-items: center; line-height: 1; } .risco-n b { font: 800 28px/1 var(--num); } .risco-n small { color: #dfe5ee; }
+
+/* ---------- simular todas ---------- */
+.btn.sim-todas { height: 100%; padding: 0 16px; white-space: nowrap; margin-right: 6px; }
+.pj-esq { display: flex; gap: 8px; }
+.sim-lista { max-height: 46vh; overflow-y: auto; margin-top: 12px; }
+.sim-l { display: grid; grid-template-columns: 64px 64px minmax(0,1fr) 56px minmax(0,1fr) 72px; align-items: center; gap: 10px; padding: 6px 8px; font-size: 14.5px; border-bottom: 1px solid var(--line); }
+.sim-l > small { color: var(--mut); } .sim-l > b { text-align: center; font: 700 18px var(--num); }
+.sim-t { display: flex; align-items: center; gap: 8px; min-width: 0; } .sim-t.casa { justify-content: flex-end; text-align: right; }
+.sim-l > em { font-style: normal; font-weight: 700; text-align: right; } .sim-l.v > em { color: var(--ok); } .sim-l.d > em { color: var(--bad); }
+
+/* ---------- fim da carreira ---------- */
+.fim-top { display: flex; align-items: center; gap: 24px; }
+.fim-top small { color: var(--mut); } .fim-top h1 { font-size: 44px; font-weight: 800; font-style: italic; line-height: 1.1; } .fim-top p { margin: 6px 0 0; color: #cfd6e3; line-height: 1.5; }
+.fim-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 22px 0; }
+.fim-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.fim-cols .panel { max-height: 420px; overflow-y: auto; }
+.fim-cols .kv { gap: 12px; }
+.fim-kpis .sala-kpi { text-align: center; gap: 4px; } .fim-kpis .sala-kpi b { font-size: 34px; white-space: nowrap; }
+.modal h2 small.normal { text-transform: none; }

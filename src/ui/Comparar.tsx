@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { GAMES } from '../engine/games';
 import { moeda } from '../engine/org';
 import { ATRIBUTOS, atributos, slug, valorMercado } from '../engine/world';
+import { totalTitulos } from '../engine/titulosReais';
 import { TRACOS } from '../engine/types';
 import type { Player, State } from '../engine/types';
 import { Flag, NomeJogador, Radar, RetratoJogador } from './common';
@@ -37,7 +38,7 @@ export function Comparar({ s, p }: { s: State; p: Player }) {
     ['Moral', x => x.moral, v => String(v)],
     ['Partidas', x => x.jogos, v => String(v)],
     ['MVPs', x => x.mvps, v => String(v)],
-    ['Títulos', x => x.titulos ?? 0, v => String(v)],
+    ['Títulos', totalTitulos, v => String(v)],
     ['Salário (mês)', x => x.sal * 4, v => moeda(v), true],
     ['Valor de mercado', x => valorMercado(x), v => moeda(v), true],
   ];

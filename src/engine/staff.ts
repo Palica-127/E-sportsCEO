@@ -212,4 +212,5 @@ export function moralSemanal(s: State) {
     });
   }
 }
-export const QUARTOS = [8, 14, 22, 40];
+/** camas por sede. O Prédio abriga os 8 jogos com elenco cheio e a Academy de todos: 2 × (35 titulares + 8 × 3 reservas) = 118 */
+export const QUARTOS = [8, 14, 22, 120];

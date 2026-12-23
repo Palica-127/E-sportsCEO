@@ -11,6 +11,7 @@ import { useGame } from './store';
 import { Setup } from './ui/Setup';
 import { Peneira } from './ui/Peneira';
 import { Shell } from './ui/Shell';
+import { Fim } from './ui/Fim';
 import { AvisoSave, GuardaErro } from './ui/Carreira';
 import { Confirma } from './ui/Confirma';
 
@@ -18,6 +19,7 @@ function App() {
   const s = useGame();
   if (!s) return <Setup />;
   if (s.fase === 'peneira') return <Peneira />;
+  if (s.fim) return <Fim />;
   return <Shell />;
 }
 
