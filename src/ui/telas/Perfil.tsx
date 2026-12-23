@@ -56,7 +56,9 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
   const s = useGame()!;
   const p = s.players[pid];
   const [aba, setAba] = useState<'attr' | 'titulos' | 'contrato' | 'carreira' | 'cmp'>('attr');
-  const [msg, setMsg] = useState('');
+  const [msg, setTexto] = useState('');
+  const [ruim, setRuim] = useState(false);
+  const setMsg = (texto: string, falhou = false) => { setTexto(texto); setRuim(falhou); };
   const [prop, setProp] = useState(false);
   const [rsal, setRsal] = useState(() => pedidoSalario(s, p));
   const [ranos, setRanos] = useState(2);
@@ -91,7 +93,7 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
           <div className="pf2-l">{conhece ? <Estrelas v={Math.max(0.5, Math.min(5, (p.ovr - 58) / 8))} size={22} /> : <span className="mut">nota: {nv.txt}</span>}<span className="badge-rep sm"><Award />{reputacao(p.ovr, p.idade, p.pot)}</span></div>
           <div className="pf2-l"><span className="chip2 meh">{status}</span><Chips p={p} titular={t ? titular : false} /></div>
           {meu && academyDe(s, g) && (
-            <div className="pf2-l"><button className="btn sm" onClick={() => setMsg(act(st => moverBase(st, g, p.id)) ?? '')}>{t?.acad ? '⬆ Promover ao time principal' : '⬇ Mandar para a Academy'}</button></div>
+            <div className="pf2-l"><button className="btn sm" onClick={() => setMsg(act(st => moverBase(st, g, p.id)) ?? '', true)}>{t?.acad ? '⬆ Promover ao time principal' : '⬇ Mandar para a Academy'}</button></div>
           )}
           <div className="pf-gauges">
             <Gauge v={50 + p.forma * 16} label="Forma" size={84} />
@@ -172,7 +174,7 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
                         </div>
                       </div>
                       <div className="box">
-                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={async () => { if (!await confirmar({ titulo: `Dispensar ${p.nick}?`, texto: `Ele sai do elenco agora e a rescisão custa ${moeda(custoRescisao(s, p))}. Não dá para desfazer.`, ok: 'Dispensar', perigo: true })) return; const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`); }}>Dispensar</button></div>
+                        <div className="acao-box"><span className="ldot" /><p>Rescindir o contrato custa {moeda(custoRescisao(s, p))}.</p><button className="btn danger sm" onClick={async () => { if (!await confirmar({ titulo: `Dispensar ${p.nick}?`, texto: `Ele sai do elenco agora e a rescisão custa ${moeda(custoRescisao(s, p))}. Não dá para desfazer.`, ok: 'Dispensar', perigo: true })) return; const e = act(st => dispensar(st, p.id)); setMsg(e ?? `${p.nick} foi dispensado.`, !!e); }}>Dispensar</button></div>
                         <div className="acao-box" style={{ marginTop: 10 }}><span className={'ldot ' + (p.venda ? '' : 'off')} /><p>{p.venda ? 'Está à venda: clubes vão fazer propostas.' : 'Colocar à venda na próxima janela.'}</p><button className="btn sm" onClick={() => act(() => { p.venda = !p.venda; })}>{p.venda ? 'Tirar da venda' : 'Vender'}</button></div>
                         {!titular && <div className="acao-box" style={{ marginTop: 10 }}><span className="ldot" /><p>Prometer chances de jogar nos próximos 60 dias. A moral sobe agora; se ele não jogar ao menos 1 em cada 4 partidas, cai bastante.</p><button className="btn sm" disabled={(p.prometido ?? 0) > s.dia} onClick={() => setMsg(act(st => prometerChances(st, p.id)))}>{(p.prometido ?? 0) > s.dia ? 'Prometido' : 'Prometer'}</button></div>}
                       </div>
@@ -208,7 +210,7 @@ function PerfilAtivo({ pid, ir }: { pid: string; ir: (t: Tela, a?: string) => vo
             </section>
           )}
           {aba === 'cmp' && <Comparar key={p.id} s={s} p={p} />}
-          {msg && <div className="retorno">{msg}</div>}
+          {msg && <div className={ruim ? 'erro' : 'retorno'} style={ruim ? { marginTop: 12 } : undefined}>{msg}</div>}
           {!meu && t && <button className="link" style={{ marginTop: 12 }} onClick={() => ir('competicoes')}>Ver competições ›</button>}
         </div>
       </div>
