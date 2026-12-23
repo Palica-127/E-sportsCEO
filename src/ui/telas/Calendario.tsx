@@ -1,13 +1,11 @@
 import { CSSProperties, useState } from 'react';
 import { GAMES } from '../../engine/games';
-import { anoDe, dataDe, isOrg, nomeMes } from '../../engine/sim';
+import { dataDe, diaDaData, isOrg, nomeMes } from '../../engine/sim';
 import { calendario, inicioAno, nomeIntl } from '../../engine/comp';
 import type { Match } from '../../engine/types';
 import { useGame } from '../../store';
 import { Crest, NomeTime } from '../common';
 import { Resumo, nomeFase } from '../Resumo';
-
-const BASE = Date.UTC(2027, 0, 4);
 
 export function Calendario() {
   const s = useGame()!;
@@ -17,12 +15,11 @@ export function Calendario() {
   const primeiro = Date.UTC(ym.y, ym.m, 1);
   const diasMes = new Date(Date.UTC(ym.y, ym.m + 1, 0)).getUTCDate();
   const offset = (new Date(primeiro).getUTCDay() + 6) % 7;
-  const diaIdx = (d: number) => Math.round((Date.UTC(ym.y, ym.m, d) - BASE) / 86400000);
+  const diaIdx = (d: number) => diaDaData(ym.y, ym.m, d) ?? -1;
   const porDia: Record<number, Match[]> = {};
   for (const m of Object.values(s.matches)) if (isOrg(s, m.a) || isOrg(s, m.b)) (porDia[m.dia] ??= []).push(m);
   const evs: Record<number, { g: string; txt: string }[]> = {};
   for (const a of [ym.y - 1, ym.y, ym.y + 1]) if (a >= 2027) for (const g of s.jogos) for (const e of calendario(g)) (evs[inicioAno(a) + e.d] ??= []).push({ g, txt: e.kind === 'split' ? `Split ${e.split}` : nomeIntl(g, e.kind) });
-  void anoDe;
   const mudar = (k: number) => { const d = new Date(Date.UTC(ym.y, ym.m + k, 1)); setYm({ y: d.getUTCFullYear(), m: d.getUTCMonth() }); };
   const doMes = Array.from({ length: diasMes }, (_, i) => porDia[diaIdx(i + 1)] ?? []).flat().sort((a, b) => a.dia - b.dia);
 

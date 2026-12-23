@@ -1,6 +1,6 @@
 // Comissão técnica e staff da org como pessoas: técnico, auxiliar e analista por jogo; psicólogo,
 // nutricionista, chef, preparador físico, social media e olheiros para a org toda.
-import { movimenta } from './org';
+import { moeda, movimenta, msg } from './org';
 import { moradores } from './academy';
 import { GAMES, GameId } from './games';
 import { chance, clamp, pick, ri, rnd } from './rng';
@@ -112,6 +112,33 @@ export function demitirStaff(s: State, id: string): string | null {
   movimenta(s, 'desp', 'Rescisões', multa);
   delete s.staff[id];
   return null;
+}
+// ---------- contratos da comissão ----------
+export const DIA_CONTRATO_STAFF = 285; // ~8 semanas antes do fim da temporada
+export const terminando = (s: State) => Object.values(s.staff).filter(x => x.contrato <= anoAtual(s));
+export const salarioRenovacao = (x: Staff) => Math.max(x.sal, salarioStaff(x.cargo, x.nota));
+export function renovarStaff(s: State, id: string): string {
+  const x = s.staff[id];
+  if (!x) return 'Esse profissional não está mais na org.';
+  if (x.contrato > anoAtual(s)) return `${x.nome} tem contrato até ${x.contrato}.`;
+  x.sal = salarioRenovacao(x); x.contrato = anoAtual(s) + 2; delete x.avisado;
+  return `${x.nome} renovou até ${x.contrato}.`;
+}
+/** avisa quem está no último ano; quem não renovar até o fim da temporada sai */
+export function avisaContratosStaff(s: State) {
+  const l = terminando(s);
+  if (!l.length) return;
+  for (const x of l) x.avisado = anoAtual(s);
+  const custo = l.reduce((a, x) => a + salarioRenovacao(x), 0);
+  msg(s, { de: 'Recursos humanos', cargo: 'Comissão', cat: 'tecnico', titulo: `Comissão: ${l.length} contrato${l.length > 1 ? 's' : ''} no fim`,
+    corpo: `Terminam no fim desta temporada:\n\n${l.map(x => `${x.nome}, ${CARGOS[x.cargo].nome.toLowerCase()}${x.game ? ` · ${GAMES[x.game].curto}` : ''} (nota ${x.nota}): ${moeda(salarioRenovacao(x) * 4)}/mês para ficar`).join('\n')}\n\nDá para renovar todos por 2 anos ou escolher um a um na tela Comissão. Quem não renovar sai no fim da temporada, sem multa.`,
+    acoes: [{ id: 'todos', txt: `Renovar todos (${moeda(custo * 4)}/mês)`, tipo: 'bom' }, { id: 'escolher', txt: 'Escolher um a um' }], dados: { staff: l.map(x => x.id), expira: s.dia - (s.dia % 364) + 339 } });
+}
+/** fim de temporada. Contrato vencido em save antigo, sem aviso, ganha mais um ano */
+export function contratosStaff(s: State) {
+  const saem: Staff[] = [];
+  for (const x of terminando(s)) { if (x.avisado === anoAtual(s)) { saem.push(x); delete s.staff[x.id]; } else x.contrato = anoAtual(s) + 1; }
+  if (saem.length) msg(s, { de: 'Recursos humanos', cargo: 'Comissão', cat: 'tecnico', titulo: 'Saídas na comissão', corpo: `O contrato acabou e não foi renovado: ${saem.map(x => `${x.nome} (${CARGOS[x.cargo].nome.toLowerCase()}${x.game ? ` · ${GAMES[x.game].curto}` : ''})`).join(', ')}.\n\nAs vagas estão abertas na tela Comissão.` });
 }
 export const multaStaff = (x: Staff) => x.sal * 8;
 const anoAtual = (s: State) => 2027 + Math.floor(s.dia / 364);

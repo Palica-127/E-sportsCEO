@@ -1,9 +1,11 @@
 import { CSSProperties, useState } from 'react';
-import { GAMES, GameId } from '../../engine/games';
+import { GAMES, GameId, PREMIO_MUNDO } from '../../engine/games';
 import { aposentarCamisa, campeoesPorTorneio, LIMIAR_HALL } from '../../engine/legado';
 import { moeda } from '../../engine/org';
-import { anoDe } from '../../engine/sim';
+import { anoDe, fmtData } from '../../engine/sim';
+import { FIM_TEMPORADA, inicioAno } from '../../engine/comp';
 import type { Premiado, State, TorKind } from '../../engine/types';
+import { ehDaOrg } from '../../engine/world';
 import { act, useGame } from '../../store';
 import { Lendas } from './Lendas';
 import { Crest, Escudo, Flag, fotoDe, Panel, Retrato, NomeTime, NomeJogador } from '../common';
@@ -16,6 +18,8 @@ const trofeu = (kind: TorKind, nome: string, g: GameId = 'lol') => {
   const liga = ['CBLOL', 'LCK', 'LCS', 'LEC', 'LPL'].find(l => nome.startsWith(l) && !nome.includes('Challengers'));
   return `/trofeus/${liga ?? 'c'}.png`;
 };
+/** data da cerimônia desta temporada */
+const fimTemp = (s: State) => fmtData(inicioAno(anoDe(s.dia)) + FIM_TEMPORADA, false).replace(/ \d{4}$/, '');
 const timePorNome = (s: State, g: GameId, nome: string) => Object.values(s.teams).find(t => t.game === g && t.nome === nome && !t.acad);
 
 export function Historia({ abrir }: { abrir: (tela: string, arg?: string) => void }) {
@@ -35,8 +39,8 @@ export function Historia({ abrir }: { abrir: (tela: string, arg?: string) => voi
 
 function Trofeus() {
   const s = useGame()!;
-  const titulos = s.hist.filter(h => h.campeao === s.org.nome).sort((a, b) => b.ano - a.ano);
-  const vices = s.hist.filter(h => h.vice === s.org.nome).length;
+  const titulos = s.hist.filter(h => ehDaOrg(s, h)).sort((a, b) => b.ano - a.ano);
+  const vices = s.hist.filter(h => ehDaOrg(s, h, 'vice')).length;
   const temps = (s.temporadas ?? []).slice().reverse();
   const premiosOrg = (s.premiosAno ?? []).flatMap(p => [p.mvp, p.revelacao, ...p.selecao].filter(x => x?.org)).length;
   return (
@@ -63,7 +67,7 @@ function Trofeus() {
         )}
       </Panel>
       <Panel ico="livro" title="Temporadas da org">
-        {temps.length === 0 ? <p className="mut">O resumo de cada temporada aparece aqui no fim do ano (dia 6 de dezembro).</p> : (
+        {temps.length === 0 ? <p className="mut">O resumo de cada temporada aparece aqui no fim do ano (em {fimTemp(s)}).</p> : (
           <table className="tbl temps">
             <thead><tr><th>Ano</th>{s.jogos.map(g => <th key={g}>{GAMES[g].curto}</th>)}<th>Caixa</th><th>Reputação</th><th>Fãs</th></tr></thead>
             <tbody>{temps.map(t => (
@@ -103,7 +107,7 @@ function Premios({ abrir }: { abrir: (tela: string, arg?: string) => void }) {
   const jogos = [...new Set(todos.filter(p => p.ano === ano).map(p => p.game))];
   const [g, setG] = useState<GameId>(jogos[0] ?? s.jogos[0]);
   const pr = todos.find(p => p.ano === ano && p.game === g);
-  if (!todos.length) return <Panel title="Prêmios do ano"><p className="mut">A cerimônia acontece no fim de cada temporada (6 de dezembro). Em cada jogo, a liga da sua org premia MVP, Revelação, Seleção, Time e Técnico do ano, e sai também o Melhor do mundo.</p></Panel>;
+  if (!todos.length) return <Panel title="Prêmios do ano"><p className="mut">A cerimônia acontece no fim de cada temporada (nesta, em {fimTemp(s)}). Em cada jogo, a liga da sua org premia MVP, Revelação, Seleção, Time e Técnico do ano, e o melhor do mundo de cada jogo leva um troféu próprio, como o {PREMIO_MUNDO[g]}.</p></Panel>;
   const tdA = pr?.timeDoAno ? timePorNome(s, g, pr.timeDoAno) : null;
   return (
     <>
@@ -118,7 +122,7 @@ function Premios({ abrir }: { abrir: (tela: string, arg?: string) => void }) {
             <CardPremio s={s} titulo={`MVP do ano · ${pr.liga ?? ''}`} p={pr.mvp} g={g} grande abrir={abrir} />
             <div className="cer-lado">
               <CardPremio s={s} titulo="Revelação" p={pr.revelacao} g={g} abrir={abrir} />
-              <CardPremio s={s} titulo="Melhor do mundo" p={pr.mundial ?? null} g={g} abrir={abrir} />
+              <CardPremio s={s} titulo={`${PREMIO_MUNDO[g]} · melhor do mundo`} p={pr.mundial ?? null} g={g} abrir={abrir} />
               <div className="premio time">
                 <span className="pr-tit">Time do ano</span>
                 {tdA ? <Crest s={s} team={tdA} size={84} /> : <Escudo sigla="?" cor="#555" size={84} />}
@@ -190,7 +194,7 @@ function Campeoes() {
                 {t.edicoes.slice().reverse().map(e => {
                   const tc = timePorNome(s, g, e.campeao);
                   return (
-                    <div key={e.ano + (e.split ?? '')} className={'camp-l ' + (e.campeao === s.org.nome ? 'org' : '')}>
+                    <div key={e.ano + (e.split ?? '')} className={'camp-l ' + (e.org ? 'org' : '')}>
                       <span>{e.ano}{e.split ? ` · S${e.split}` : ''}</span>
                       {tc ? <Crest s={s} team={tc} size={22} /> : <span style={{ width: 22 }} />}
                       <b>{tc ? <NomeTime s={s} id={tc.id} /> : e.campeao}</b>

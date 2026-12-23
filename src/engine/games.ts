@@ -34,6 +34,11 @@ export const GAMES: Record<GameId, GameDef> = {
 
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 
+/** prêmio anual do melhor do mundo em cada jogo */
+export const PREMIO_MUNDO: Record<GameId, string> = {
+  lol: 'Golden Crown', cs2: 'Golden Rifle', ff: 'Golden Booyah', valorant: 'Radiant Award', dota2: 'Golden Aegis', r6: 'Golden Shield', fifa: "Ballon d'Or", wr: 'Golden Rift',
+};
+
 export interface RawTeam { n: string; p: (string | number | null)[][] | null; real?: boolean }
 export interface RawLeague { nome: string; regiao: string; premio?: number; logo?: string; t1: RawTeam[]; t2: RawTeam[] }
 

@@ -2,6 +2,7 @@
 import { decompressFromUTF16 } from 'lz-string';
 import type { State } from './engine/types';
 import { jogarDia, passo, temJogoOrgHoje } from './engine/sim';
+import { siglasUnicas } from './engine/world';
 
 export type Leitura = { ok: State } | { erro: 'antigo' | 'danificado' };
 
@@ -15,6 +16,9 @@ function completa(s: any) {
   if (!obj(s.sede)) s.sede = { nivel: 0, posse: 'aluguel', comodos: {} };
   // sem sistema de olheiro: olheiros contratados em saves antigos saem da folha
   for (const [id, x] of Object.entries(s.staff) as [string, { cargo: string }][]) if (x?.cargo === 'olheiro') delete s.staff[id];
+  // nomes de técnico que vieram com código de página no lugar do espaço
+  for (const x of [...Object.values(s.staff), ...s.staffPool] as { nome?: string }[]) if (x?.nome?.includes('&nbsp;')) x.nome = x.nome.replace(/&nbsp;/g, ' ');
+  siglasUnicas(s);
 }
 function estrutura(s: any): boolean {
   return Number.isFinite(s.dia) && obj(s.org) && typeof s.org.nome === 'string' && Number.isFinite(s.org.caixa)

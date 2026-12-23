@@ -4,11 +4,12 @@ import type { FaixaPreco, Marca, Match, State } from './types';
 import { lanca, moeda, msg, movimenta, ganhaFas, fasAtivos } from './org';
 import { anoDe, isOrg } from './sim';
 import { post } from './mercado';
+import { ehDaOrg } from './world';
 
 // ---------- loja da marca, sócio-torcedor e eventos com ingresso ----------
 
 export interface ProdutoDef { nome: string; desc: string; ico: string; custo: number; preco: number; design: number; peso: number; lote?: number; req?: (s: State) => string | null }
-const temTituloRecente = (s: State) => s.hist.some(h => h.org && h.campeao === s.org.nome && h.ano === anoDe(s.dia));
+const temTituloRecente = (s: State) => s.hist.some(h => ehDaOrg(s, h) && h.ano === anoDe(s.dia));
 
 export const PRODUTOS: Record<string, ProdutoDef> = {
   camisa: { nome: 'Camisa oficial', desc: 'O uniforme da temporada. O produto que mais vende.', ico: 'camisa', custo: 45, preco: 189, design: 15_000, peso: 1 },

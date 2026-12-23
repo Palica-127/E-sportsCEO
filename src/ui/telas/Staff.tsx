@@ -2,7 +2,7 @@ import { CSSProperties, useState } from 'react';
 import { Lock, UserPlus } from 'lucide-react';
 import { GAMES, GameId } from '../../engine/games';
 import { moeda } from '../../engine/org';
-import { CARGOS, CARGOS_JOGO, CARGOS_ORG, NOME_COMODO, cobertura, contratarStaff, demitirStaff, doCargo, multaStaff } from '../../engine/staff';
+import { CARGOS, CARGOS_JOGO, CARGOS_ORG, NOME_COMODO, cobertura, contratarStaff, demitirStaff, doCargo, multaStaff, renovarStaff, salarioRenovacao, terminando } from '../../engine/staff';
 import type { Cargo, Staff } from '../../engine/types';
 import { act, useGame } from '../../store';
 import { Estrelas, Flag, Panel, RetratoStaff, Ico3D, NomeJogador } from '../common';
@@ -32,6 +32,8 @@ export function StaffTela() {
         <Estrelas v={Math.max(0.5, Math.min(5, (x.nota - 50) / 9))} size={16} />
         <small><Flag nat={x.nat} /> Nota {x.nota} · {moeda(x.sal * 4)}/mês</small>
         <p>{x.estilo}{x.tarefa ? <> · observando <NomeJogador s={s} id={x.tarefa.pid} /></> : ''}{info.cap ? ` · cobertura ${Math.round(cobertura(s, cargo) * 100)}%` : ''}</p>
+        <small className={terminando(s).includes(x) ? 'neg' : 'mut'}>Contrato até o fim de {x.contrato}</small>
+        {terminando(s).includes(x) && <button className="btn primary sm" onClick={() => setMsg(act(st => renovarStaff(st, x.id)))}>Renovar 2 anos · {moeda(salarioRenovacao(x) * 4)}/mês</button>}
         <button className="btn danger sm" onClick={() => { if (confirm(`Demitir ${x.nome}? Multa de ${moeda(multaStaff(x))}.`)) act(st => demitirStaff(st, x.id)); }}>Demitir</button>
       </div>
     );

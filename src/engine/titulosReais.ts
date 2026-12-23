@@ -24,8 +24,9 @@ export function titulosDoJogador(s: State, p: Player): TituloJog[] {
   for (const h of p.hist ?? []) {
     const m = /^🏆 Campeão do (.+) pela (.+)$/.exec(h.t);
     if (!m) continue;
-    const reg = s.hist.find(x => x.game === p.game && x.nome === m[1]);
-    out.push({ ano: reg?.ano ?? 0, tp: reg ? tipoDoKind(p.game, reg.kind) : 'Liga', nome: m[1], time: m[2], save: true });
+    const ano = 2027 + Math.floor(h.d / 364); // o ano vem do dia do registro: em saves antigos o nome do split se repete todo ano
+    const reg = s.hist.find(x => x.game === p.game && x.nome === m[1] && x.ano === ano) ?? s.hist.find(x => x.game === p.game && x.nome === m[1]);
+    out.push({ ano, tp: reg ? tipoDoKind(p.game, reg.kind) : 'Liga', nome: m[1], time: m[2], save: true });
   }
   return out.sort((a, b) => a.ano - b.ano || a.nome.localeCompare(b.nome));
 }
@@ -81,7 +82,7 @@ export function trofeuDe(g: GameId, tp: string, nome = ''): string {
   return `/trofeus/${g}-liga.png`;
 }
 export function trofeuPremio(nome: string): string {
-  if (/Melhor do mundo|Mundial|Worlds/.test(nome)) return '/trofeus/mvp-w.png';
+  if (/Melhor do mundo|Mundial|Worlds/i.test(nome)) return '/trofeus/mvp-w.png';
   if (/MSI/.test(nome)) return '/trofeus/mvp-m.png';
   for (const l of ['CBLOL', 'LCK', 'LCS', 'LEC', 'LPL']) if (nome.includes(l)) return `/trofeus/mvp-${l}.png`;
   return '/trofeus/mvp-c.png';

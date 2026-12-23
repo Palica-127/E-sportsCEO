@@ -130,7 +130,7 @@ export function criaSplit(s: State, g: GameId, leagueId: string, split: number, 
   const dPO = Array.from({ length: poR }, (_, i) => dia0 + (n + i) * gap + 1);
   const bo = GAMES[g].boReg;
   const tor = novoTorneio(s, {
-    game: g, ano: anoDe(dia0), kind: elite ? 'split' : 'd2', nome: `${L.nome} · Split ${split}`, league: leagueId, split, teams: ids,
+    game: g, ano: anoDe(dia0), kind: elite ? 'split' : 'd2', nome: `${L.nome} · Split ${split} ${anoDe(dia0)}`, league: leagueId, split, teams: ids,
     stages: [
       stage({ tipo: 'rr', nome: 'Fase de pontos', dias: dRR, bo, boF: bo, rounds, seeds: ids }),
       stage({ tipo: 'br', spec: vagas === 6 ? 'de6' : 'se4', nome: 'Playoffs', dias: dPO, bo: boPadrao(g), boF: 5 }),

@@ -1,11 +1,11 @@
 // A org do jogador: cenários de início, peneira, finanças, patrocínios, caixa de entrada e decisões.
 import { GAMES, GameId, premioReal } from './games';
 import { chance, clamp, pick, ri, rnd, shuffle } from './rng';
-import type { Candidato, Cenario, Msg, Player, State, Team, Torneio } from './types';
+import type { Candidato, Cenario, MetaId, Msg, Player, State, Team, Torneio } from './types';
 import { TRACOS } from './types';
-import { avisoEscalacao, completaElenco, criaJogador, criaJogo, escalarAuto, forca, nickNovo, siglasUnicas, novoId, salario, titulares, valorMercado } from './world';
+import { avisoEscalacao, completaElenco, criaJogador, criaJogo, ehDaOrg, escalarAuto, forca, nickNovo, siglasUnicas, novoId, salario, titulares, valorMercado } from './world';
 import { DIAS_ANO, anoDe, diaDoAno, diaSemana, noticia } from './sim';
-import { CARGOS, cobertura, doCargo, moralSemanal, renovaPool, staffInicial, tecnicoDe, treinoMensal } from './staff';
+import { CARGOS, cobertura, doCargo, moralSemanal, avisaContratosStaff, DIA_CONTRATO_STAFF, renovaPool, renovarStaff, staffInicial, tecnicoDe, treinoMensal } from './staff';
 import { custoSede, obrasProntas, sedeInicial, tickSede } from './sede';
 import { treinoAcademy } from './academy';
 import { tickMarcaDia, tickMarcaSemana } from './marca';
@@ -63,7 +63,7 @@ export interface CarreiraCfg {
 export function assumirCarreira(s: State, cfg: CarreiraCfg) {
   const C = CENARIOS[cfg.cenario];
   s.org = { nome: cfg.nome, sigla: cfg.sigla.toUpperCase().slice(0, 4), cor: cfg.cor, logo: cfg.logo, cenario: cfg.cenario, caixa: C.caixa, rep: cfg.cenario === 'investidor' ? 55 : cfg.cenario === 'crise' ? 35 : 15, fas: cfg.cenario === 'investidor' ? 400000 : cfg.cenario === 'crise' ? 120000 : 8000 };
-  s.diretoria = { meta: C.meta, metaId: C.metaId, confianca: cfg.cenario === 'investidor' ? 55 : 65 };
+  s.diretoria = { meta: C.meta, metaId: C.metaId, confianca: cfg.cenario === 'investidor' ? 55 : 65, prazo: C.metaId === 'subir' ? 2028 : 2027 };
   const antigos: Partial<Record<GameId, string>> = {};
   for (const g of s.jogos) {
     const region = cfg.regioes[g]!;
@@ -414,6 +414,12 @@ export function resolver(s: State, msgId: string, acao: string): string {
     if (chance(s, 0.5)) { p.moral = clamp(p.moral + 15, 0, 98); return `${p.nick} topou ficar e dar a volta por cima.`; }
     p.venda = true; return `${p.nick} não mudou de ideia. Ele está à venda.`;
   }
+  if (m.dados?.staff) {
+    if (acao !== 'todos') return 'Certo. Renove quem quiser na tela Comissão antes do fim da temporada.';
+    const ids = (m.dados.staff as string[]).filter(id => s.staff[id]);
+    for (const id of ids) renovarStaff(s, id);
+    return `${ids.length} contrato${ids.length === 1 ? ' renovado' : 's renovados'} por 2 anos.`;
+  }
   if (m.dados?.aporte) {
     if (acao !== 'aceitar') { s.diretoria.confianca = clamp(s.diretoria.confianca + 2, 0, 100); return 'Aporte recusado. O sócio gostou de ver a gente se virando.'; }
     movimenta(s, 'rec', 'Aporte dos sócios', m.dados.aporte);
@@ -477,6 +483,7 @@ export function tickOrg(s: State) {
   if (diaSemana(s.dia) === 1 && s.org.caixa < 60_000 && s.fase === 'jogo') ofertaEmprestimo(s);
   if (dy % 35 === 17 && chance(s, 0.7)) eventoReserva(s);
   if (dy % 56 === 30 && chance(s, 0.6)) eventoBootcamp(s);
+  if (dy === DIA_CONTRATO_STAFF) avisaContratosStaff(s);
   if (dy === 0 && s.dia > 0) novaTemporada(s);
   cobraPromessas(s, mm => msg(s, mm));
   // Fase 2: mercado, sede, staff, vestiário
@@ -514,6 +521,31 @@ function vestiario(s: State) {
       msg(s, { de: rosto.nick, cargo: `Rosto da Org · ${GAMES[g].curto}`, cat: 'jogo', game: g, titulo: `${rosto.nick} cobra resultados`, corpo: `Vim para a ${s.org.nome} para ganhar. Do jeito que está, não dá. Quero ver investimento e títulos.` });
     }
   }
+}
+
+// ---------- meta da diretoria ----------
+export const METAS: Record<MetaId, string> = { subir: 'Subir um time para a elite', playoffs: 'Chegar aos playoffs da elite e fechar o ano no azul', titulo: 'Ganhar um título da elite ou internacional' };
+/** a meta da temporada foi cumprida? */
+export function metaCumprida(s: State): boolean {
+  const ano = anoDe(s.dia), meus = s.jogos.map(g => s.teams[s.orgTeams[g]!]).filter(Boolean);
+  if (s.diretoria.metaId === 'subir') return meus.some(t => t.tier === 1);
+  if (s.diretoria.metaId === 'titulo') return s.hist.some(h => h.ano === ano && h.kind !== 'd2' && ehDaOrg(s, h));
+  return s.org.caixa >= 0 && Object.values(s.torneios).some(t => t.ano === ano && t.kind === 'split' && t.stages[1]?.seeds.includes(s.orgTeams[t.game] ?? ''));
+}
+/** fim de temporada: confere a meta, mexe na confiança (sem demissão) e escolhe a próxima */
+export function confereMeta(s: State) {
+  const D = s.diretoria, ano = anoDe(s.dia), ok = metaCumprida(s), feita = D.meta;
+  // "em até 2 anos": enquanto há prazo, a meta segue valendo sem punição
+  const prazo = D.prazo ?? (D.metaId === 'subir' ? Math.max(2028, ano) : ano);
+  if (!ok && ano < prazo) { D.prazo = prazo; msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: 'Meta ainda em aberto', corpo: `A temporada ${ano} terminou e a meta segue valendo: ${feita.toLowerCase()}. O prazo vai até o fim de ${prazo}.` }); return; }
+  const dc = ok ? 10 : -10;
+  D.confianca = clamp(D.confianca + dc, 0, 100);
+  D.ultima = { ano, meta: feita, ok };
+  const elite = s.jogos.some(g => s.teams[s.orgTeams[g]!]?.tier === 1);
+  D.metaId = !elite ? 'subir' : ok && D.metaId !== 'subir' ? 'titulo' : D.metaId === 'titulo' && s.org.cenario === 'investidor' ? 'titulo' : 'playoffs';
+  D.meta = METAS[D.metaId]; D.prazo = ano + 1;
+  msg(s, { de: 'Conselho da diretoria', cargo: 'Diretoria', cat: 'diretoria', titulo: ok ? 'Meta cumprida' : 'Meta não cumprida',
+    corpo: `Meta de ${ano}: ${feita.toLowerCase()}. ${ok ? 'Cumprida, parabéns.' : 'Não chegamos lá.'} Confiança da diretoria: ${Math.round(D.confianca)}% (${dc > 0 ? '+' : ''}${dc}).\n\nMeta para ${ano + 1}: ${D.meta.toLowerCase()}.` });
 }
 
 function novaTemporada(s: State) {

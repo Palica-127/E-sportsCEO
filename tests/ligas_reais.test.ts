@@ -27,8 +27,8 @@ describe('ligas reais (tools/ligas_reais.py)', () => {
     rodaDias(s, 364);
     expect(anoDe(s.dia)).toBe(2028);
     const nomes = s.hist.filter(h => h.ano === 2027).map(h => h.nome);
-    for (const n of ['FFWS Brasil · Split 1', 'Esports World Cup 2027', 'FFWS Global Finals 2027', 'Wild Rift Super League · Split 1',
-      'Icons Global Championship 2027', 'eLibertadores · Split 1', 'FC Pro World Championship 2027']) expect(nomes).toContain(n);
+    for (const n of ['FFWS Brasil · Split 1 2027', 'Esports World Cup 2027', 'FFWS Global Finals 2027', 'Wild Rift Super League · Split 1 2027',
+      'Icons Global Championship 2027', 'eLibertadores · Split 1 2027', 'FC Pro World Championship 2027']) expect(nomes).toContain(n);
   });
 
   it('times reais nas ligas e prêmio real do campeão', () => {

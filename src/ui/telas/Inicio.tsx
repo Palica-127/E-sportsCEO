@@ -158,6 +158,8 @@ export function Inicio({ ir, abrirDia }: { ir: (t: Tela, a?: string) => void; ab
             <div className="dir">
               <small>Meta da temporada {anoDe(s.dia)}</small>
               <b>{s.diretoria.meta}</b>
+              {(s.diretoria.prazo ?? 0) > anoDe(s.dia) && <small>Prazo: fim de {s.diretoria.prazo}</small>}
+              {s.diretoria.ultima && <small>Meta de {s.diretoria.ultima.ano}: {s.diretoria.ultima.ok ? 'cumprida' : 'não cumprida'}</small>}
               <div className="conf"><span>Confiança</span><Bar v={s.diretoria.confianca} /><b>{Math.round(s.diretoria.confianca)}%</b></div>
               <div className="kv"><span>Caixa</span><b className={s.org.caixa < 0 ? 'neg' : ''}>{moeda(s.org.caixa)}</b></div>
             </div>

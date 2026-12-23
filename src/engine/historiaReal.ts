@@ -12,6 +12,7 @@ import LOLX from '../data/lolx.json';
 import TEC from '../data/tecnicos.json';
 import type { GameId } from './games';
 import type { State, Team, TorKind } from './types';
+import { ehDoTime } from './world';
 
 export interface TorReal { n: string; a: number; tp: string; c: string; v?: string; p?: string; r?: string[]; mvp?: [string, string, string] }
 export interface HistJogo { nome: string; main: string; tipos: Record<string, string>; torneios: TorReal[]; bo?: Record<string, (string | number)[][]>; boNome?: string }
@@ -50,7 +51,8 @@ export function timeHist(s: State, g: GameId, nome: string | undefined): Team | 
   if (!nome) return undefined;
   const m = indice(s, g);
   const al = ALIAS[g]?.[nome];
-  return m.get('n:' + norm(al ?? nome)) ?? m.get('b:' + base(al ?? nome)) ?? undefined;
+  const t = m.get('n:' + norm(al ?? nome)) ?? m.get('b:' + base(al ?? nome));
+  return t?.org ? undefined : t; // comprado pela org no meio da carreira: a história real não vem junto
 }
 
 // ---------- títulos de um time ----------
@@ -73,8 +75,8 @@ export function titulosDoTime(s: State, t: Team): { titulos: Titulo[]; vices: Ti
   }
   for (const x of s.hist) {
     if (x.game !== g) continue;
-    if (x.campeao === t.nome) titulos.push({ ano: x.ano, nome: x.nome, tp: tipoDoKind(g, x.kind), vice: x.vice, save: true });
-    else if (x.vice === t.nome) vices.push({ ano: x.ano, nome: x.nome, tp: tipoDoKind(g, x.kind), campeao: x.campeao, save: true });
+    if (ehDoTime(s, x, t)) titulos.push({ ano: x.ano, nome: x.nome, tp: tipoDoKind(g, x.kind), vice: x.vice, save: true });
+    else if (ehDoTime(s, x, t, 'vice')) vices.push({ ano: x.ano, nome: x.nome, tp: tipoDoKind(g, x.kind), campeao: x.campeao, save: true });
   }
   const ord = (a: Titulo, b: Titulo) => b.ano - a.ano;
   return { titulos: titulos.sort(ord), vices: vices.sort(ord) };

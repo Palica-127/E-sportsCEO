@@ -54,6 +54,7 @@ export interface Staff {
   real?: boolean; // técnico real pesquisado (buscar_tecnicos.py)
   foto?: string; // foto do técnico real
   fem?: boolean; // para escolher o rosto gerado
+  avisado?: number; // ano em que o fim do contrato foi avisado
 }
 
 export interface Neg {
@@ -180,6 +181,7 @@ export interface Torneio {
   fim?: boolean;
 }
 
+export type MetaId = 'subir' | 'playoffs' | 'titulo';
 export type Cenario = 'nova' | 'crise' | 'investidor';
 
 export interface Org {
@@ -248,8 +250,8 @@ export interface State {
   fin: { sem: number; rec: number; desp: number; caixa: number }[];
   finSemana: { rec: Record<string, number>; desp: Record<string, number>; agora?: number }; // agora: o que dessa semana já entrou no caixa
   finUltima?: { rec: Record<string, number>; desp: Record<string, number> }; // extrato da última semana fechada
-  hist: { ano: number; game: GameId; tor: string; nome: string; kind: TorKind; campeao: string; vice: string; org?: boolean }[];
-  diretoria: { meta: string; metaId: 'subir' | 'playoffs' | 'titulo'; confianca: number };
+  hist: { ano: number; game: GameId; tor: string; nome: string; kind: TorKind; campeao: string; vice: string; org?: boolean; campeaoId?: string; viceId?: string }[];
+  diretoria: { meta: string; metaId: MetaId; confianca: number; prazo?: number; ultima?: { ano: number; meta: string; ok: boolean } }; // prazo: ano em que a meta é conferida
   peneira: Partial<Record<GameId, { candidatos: Candidato[]; escolhidos: string[]; verba: number }>>;
   staff: Record<string, Staff>;
   staffPool: Staff[];

@@ -7,7 +7,8 @@ import { clamp, ri } from './rng';
 import type { Match, State, Torneio } from './types';
 import { simulaSerie } from './match';
 import { completaElenco, escalarAuto, salario, titulares } from './world';
-import { aoFimTorneioOrg, aoClassificarOrg, tickOrg, msg } from './org';
+import { confereMeta, aoFimTorneioOrg, aoClassificarOrg, tickOrg, msg } from './org';
+import { contratosStaff } from './staff';
 import { contratosFimDeAno, post } from './mercado';
 import { FIM_TEMPORADA, Ganchos, LinhaRR, anoDe, avancaTorneio, calendario, criaAcesso, criaIntl, criaSplit, iniciaTorneio, inicioAno, tabelaRR } from './comp';
 
@@ -15,8 +16,16 @@ export { anoDe };
 export const ANO0 = 2027;
 export const DIAS_ANO = 364;
 
-const BASE = Date.UTC(2027, 0, 4); // segunda-feira
-export function dataDe(dia: number): Date { return new Date(BASE + dia * 86400000); }
+const DIA_MS = 86400000;
+/** a temporada tem 52 semanas e sempre abre na primeira segunda-feira de janeiro (2027: dia 4) */
+function abertura(ano: number): number { const j1 = Date.UTC(ano, 0, 1); return j1 + ((8 - new Date(j1).getUTCDay()) % 7) * DIA_MS; }
+export function dataDe(dia: number): Date { return new Date(abertura(anoDe(dia)) + (((dia % DIAS_ANO) + DIAS_ANO) % DIAS_ANO) * DIA_MS); }
+/** dia do jogo de uma data do calendário; null na semana de folga que alguns anos têm antes da abertura */
+export function diaDaData(ano: number, mes: number, d: number): number | null {
+  const t = Date.UTC(ano, mes, d);
+  const a = t >= abertura(ano) ? ano : ano - 1, n = Math.round((t - abertura(a)) / DIA_MS);
+  return n < DIAS_ANO ? (a - ANO0) * DIAS_ANO + n : null;
+}
 export function diaDoAno(dia: number): number { return dia % DIAS_ANO; }
 export function inicioAnoDia(dia: number): number { return dia - (dia % DIAS_ANO); }
 export function diaSemana(dia: number): number { return dia % 7; }
@@ -95,7 +104,7 @@ function fimTorneio(s: State, tor: Torneio) {
   const g = tor.game;
   const campeao = s.teams[tor.campeao!], vice = s.teams[tor.vice!];
   if (tor.kind !== 'acesso') {
-    s.hist.push({ ano: tor.ano, game: g, tor: tor.id, nome: tor.nome, kind: tor.kind, campeao: campeao.nome, vice: vice.nome, org: !!(campeao.org || vice.org) });
+    s.hist.push({ ano: tor.ano, game: g, tor: tor.id, nome: tor.nome, kind: tor.kind, campeao: campeao.nome, vice: vice.nome, org: !!(campeao.org || vice.org), campeaoId: campeao.id, viceId: vice.id });
     noticia(s, `${GAMES[g].curto}: ${campeao.nome} é campeã do ${tor.nome}!`);
     for (const id of campeao.elenco) { const p = s.players[id]; if (p) { (p.hist ??= []).push({ d: s.dia, t: `🏆 Campeão do ${tor.nome} pela ${campeao.nome}` }); p.titulos = (p.titulos ?? 0) + 1; if (campeao.org) p.titulosOrg = (p.titulosOrg ?? 0) + 1; } }
     if (campeao.org) post(s, `É CAMPEÃ! 🏆 ${tor.nome} é da ${campeao.sigla}!!!`, 'bom');
@@ -133,6 +142,7 @@ function fimTorneio(s: State, tor: Torneio) {
 // ---------- fim de temporada: idade, evolução e limpeza ----------
 function fimDeTemporada(s: State) {
   registraTemporada(s);
+  confereMeta(s);
   premiosDoAno(s);
   for (const p of Object.values(s.players)) {
     if (!s.jogos.includes(p.game)) continue;
@@ -146,6 +156,7 @@ function fimDeTemporada(s: State) {
   }
   aposentadorias(s);
   contratosFimDeAno(s, m => msg(s, m));
+  contratosStaff(s);
   for (const t of Object.values(s.teams)) if (!t.org || !t.manual) escalarAuto(s, t);
   const ano = anoDe(s.dia);
   // apaga torneios de 2 anos atrás e partidas antigas que não são da org

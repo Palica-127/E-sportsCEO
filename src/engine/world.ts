@@ -187,6 +187,21 @@ export function siglasUnicas(s: State) {
   }
 }
 
+type Final = { campeao: string; vice: string; org?: boolean; campeaoId?: string; viceId?: string };
+/** esse título (ou vice) é deste time? Vale o time, não o nome: a org pode se chamar igual a um time real.
+ *  Registros de saves antigos só têm o nome; neles, a marca "org" desempata. */
+export function ehDoTime(s: State, h: Final, t: Team, lado: 'campeao' | 'vice' = 'campeao'): boolean {
+  const id = lado === 'campeao' ? h.campeaoId : h.viceId;
+  if (id) return id === t.id;
+  if (h[lado] !== t.nome) return false;
+  return t.org ? !!h.org : !(h.org && t.nome === s.org.nome);
+}
+/** título do time principal da org em qualquer jogo */
+export function ehDaOrg(s: State, h: Final & { game: GameId }, lado: 'campeao' | 'vice' = 'campeao'): boolean {
+  const t = s.teams[s.orgTeams[h.game] ?? ''];
+  return !!t && ehDoTime(s, h, t, lado);
+}
+
 // ---------- reposição de elenco ----------
 export const daRegiao = (t: Team, p: Player) => !!N.pesos?.[natCluster(t.game, t.region)]?.[(p.nat ?? '').toUpperCase()];
 /** contrata quem falta em cada função: agente livre (de preferência da região do time) ou, sem ninguém, um jovem novo */
