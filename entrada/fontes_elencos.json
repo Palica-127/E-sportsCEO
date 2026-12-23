@@ -1,0 +1,214 @@
+{
+ "consultadoEm": "2026-12-23",
+ "obs": "Leaguepedia pela API pública (tabela Players); vlr.gg pela página do time. No VALORANT a fonte não informa a função: a do jogo é aproximada.",
+ "jogadores": [
+  {
+   "jogo": "lol",
+   "time": "T1",
+   "funcao": "TOP",
+   "apelido": "Zeus",
+   "nome": "Choi Woo-je",
+   "nac": "kr",
+   "antesNoJogo": "Hanwha Life",
+   "fonte": "https://lol.fandom.com/wiki/T1"
+  },
+  {
+   "jogo": "lol",
+   "time": "Hanwha Life",
+   "funcao": "TOP",
+   "apelido": "Kiin",
+   "nome": "Kim Gi-in",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Hanwha_Life_Esports"
+  },
+  {
+   "jogo": "lol",
+   "time": "Hanwha Life",
+   "funcao": "SUP",
+   "apelido": "Career",
+   "nome": "Oh Hyeong-seok",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Hanwha_Life_Esports"
+  },
+  {
+   "jogo": "lol",
+   "time": "G2",
+   "funcao": "JNG",
+   "apelido": "Lyncas",
+   "nome": "Linas Nauncikas",
+   "nac": "lt",
+   "antesNoJogo": "Vitality",
+   "fonte": "https://lol.fandom.com/wiki/G2_Esports"
+  },
+  {
+   "jogo": "lol",
+   "time": "Vitality",
+   "funcao": "JNG",
+   "apelido": "Sheo",
+   "nome": "Théo Borile",
+   "nac": "fr",
+   "antesNoJogo": "Shifters",
+   "fonte": "https://lol.fandom.com/wiki/Team_Vitality"
+  },
+  {
+   "jogo": "lol",
+   "time": "Shifters",
+   "funcao": "JNG",
+   "apelido": "Daglas",
+   "nome": "Kacper Dagiel",
+   "nac": "pl",
+   "antesNoJogo": "Team Heretics",
+   "fonte": "https://lol.fandom.com/wiki/Shifters"
+  },
+  {
+   "jogo": "lol",
+   "time": "Team Heretics",
+   "funcao": "JNG",
+   "apelido": "Razork",
+   "nome": "Iván Martín Díaz",
+   "nac": "es",
+   "antesNoJogo": "Fnatic",
+   "fonte": "https://lol.fandom.com/wiki/Team_Heretics"
+  },
+  {
+   "jogo": "lol",
+   "time": "BNK FearX",
+   "funcao": "SUP",
+   "apelido": "Quantum",
+   "nome": "Son Jeong-hwan",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/BNK_FEARX"
+  },
+  {
+   "jogo": "lol",
+   "time": "DRX",
+   "funcao": "MID",
+   "apelido": "Scout",
+   "nome": "Lee Ye-chan",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Kiwoom_DRX"
+  },
+  {
+   "jogo": "lol",
+   "time": "DRX",
+   "funcao": "SUP",
+   "apelido": "Duro",
+   "nome": "Joo Min-kyu",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Kiwoom_DRX"
+  },
+  {
+   "jogo": "lol",
+   "time": "T1 Esports Academy",
+   "funcao": "SUP",
+   "apelido": "Aether",
+   "nome": "Hwang Hwi-sang",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/T1_Esports_Academy"
+  },
+  {
+   "jogo": "lol",
+   "time": "Dplus KIA Challengers",
+   "funcao": "JNG",
+   "apelido": "Solid",
+   "nome": "Nam Hyeon-seo",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Dplus_Kia_Challengers"
+  },
+  {
+   "jogo": "lol",
+   "time": "Hanwha Life Challengers",
+   "funcao": "SUP",
+   "apelido": "Hailstone",
+   "nome": "Park Jae-woo",
+   "nac": "kr",
+   "fonte": "https://lol.fandom.com/wiki/Hanwha_Life_Esports_Challengers"
+  },
+  {
+   "jogo": "lol",
+   "time": "Saigon Dino",
+   "funcao": "SUP",
+   "apelido": "Tahahy",
+   "nome": "Trần Hoàng Huy",
+   "nac": "vn",
+   "fonte": "https://lol.fandom.com/wiki/1TAP_Dino"
+  },
+  {
+   "jogo": "lol",
+   "time": "paiN Academy",
+   "funcao": "SUP",
+   "apelido": "Gatovisck",
+   "nome": "Vitor Leopoldo de Souza",
+   "nac": "br",
+   "fonte": "https://lol.fandom.com/wiki/PaiN_Gaming_Academy"
+  },
+  {
+   "jogo": "valorant",
+   "time": "Leviatán",
+   "funcao": "SEN",
+   "apelido": "erde",
+   "nome": "Roberto Daniel Lobos Parada",
+   "nac": "cl",
+   "antesNoJogo": "LOUD",
+   "fonte": "https://www.vlr.gg/team/2359/leviat-n"
+  },
+  {
+   "jogo": "valorant",
+   "time": "Leviatán",
+   "funcao": "FLX",
+   "apelido": "lukxo",
+   "nome": "Lucca Travaioli",
+   "nac": "br",
+   "antesNoJogo": "LOUD",
+   "fonte": "https://www.vlr.gg/team/2359/leviat-n"
+  },
+  {
+   "jogo": "valorant",
+   "time": "LOUD",
+   "funcao": "DUE",
+   "apelido": "artzin",
+   "nome": "Arthur Araujo",
+   "nac": "br",
+   "antesNoJogo": "FURIA",
+   "fonte": "https://www.vlr.gg/team/6961/loud"
+  },
+  {
+   "jogo": "valorant",
+   "time": "LOUD",
+   "funcao": "INI",
+   "apelido": "tkzin",
+   "nome": "Enzo Zimiani",
+   "nac": "br",
+   "fonte": "https://www.vlr.gg/team/6961/loud"
+  },
+  {
+   "jogo": "valorant",
+   "time": "NRG",
+   "funcao": "FLX",
+   "apelido": "zekken",
+   "nome": "Zachary Jude Patrone",
+   "nac": "us",
+   "antesNoJogo": "MIBR",
+   "fonte": "https://www.vlr.gg/team/1034/nrg"
+  },
+  {
+   "jogo": "valorant",
+   "time": "Rex Regum Qeon",
+   "funcao": "FLX",
+   "apelido": "autumn",
+   "nome": "Kale Dunne",
+   "nac": "au",
+   "antesNoJogo": "Global Esports",
+   "fonte": "https://www.vlr.gg/team/878/rex-regum-qeon"
+  },
+  {
+   "jogo": "valorant",
+   "time": "DetonatioN FocusMe",
+   "funcao": "FLX",
+   "apelido": "gyen",
+   "nome": "Koki Nakamura",
+   "nac": "jp",
+   "fonte": "https://www.vlr.gg/team/278/detonation-focusme"
+  }
+ ]
+}
