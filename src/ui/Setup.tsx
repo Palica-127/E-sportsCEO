@@ -1,19 +1,23 @@
 import { CSSProperties, useMemo, useState } from 'react';
+import { HandCoins, Sprout, TrendingDown, type LucideIcon } from 'lucide-react';
 import { GAMES, GAME_IDS, GameId, regioes } from '../engine/games';
 import { CENARIOS, assumirCarreira, novoEstado, opcoesDeTime } from '../engine/org';
 import type { Cenario, State } from '../engine/types';
 import { forca, titulares } from '../engine/world';
 import { setState } from '../store';
 import { AvisoNaoAbriu, CopiasGuardadas, ImportarCarreira } from './Carreira';
-import { Crest, Escudo, Flag, Ovr } from './common';
+import { COR_PADRAO, Crest, Escudo, EscolheCor, EscolheImagem, Flag, Ovr } from './common';
 
-const CORES = ['#d4af37', '#e5484d', '#3d8bff', '#19c37d', '#a855f7', '#f08c2e', '#14b8c4', '#ec4899', '#e6ebf5'];
+/** ícone e cor de cada começo de carreira */
+const ICO_CEN: Record<Cenario, { Ico: LucideIcon; cor: string }> = {
+  nova: { Ico: Sprout, cor: 'var(--ok)' }, crise: { Ico: TrendingDown, cor: 'var(--bad)' }, investidor: { Ico: HandCoins, cor: 'var(--gold)' },
+};
 
 export function Setup() {
   const [etapa, setEtapa] = useState(0);
   const [nome, setNome] = useState('');
   const [sigla, setSigla] = useState('');
-  const [cor, setCor] = useState(CORES[0]);
+  const [cor, setCor] = useState(COR_PADRAO);
   const [logo, setLogo] = useState<string | undefined>();
   const [cen, setCen] = useState<Cenario>('nova');
   const [g2, setG2] = useState<GameId>('cs2');
@@ -59,11 +63,12 @@ export function Setup() {
               <label>Nome<input value={nome} maxLength={24} onChange={e => setNome(e.target.value)} placeholder="Ex.: Capivara Esports" autoFocus /></label>
               <label>Sigla<input value={sigla} maxLength={4} onChange={e => setSigla(e.target.value.toUpperCase())} placeholder={siglaAuto} /></label>
               <div className="lbl">Cor principal</div>
-              <div className="swatches">{CORES.map(c => <button key={c} className={c === cor ? 'on' : ''} style={{ background: c }} onClick={() => setCor(c)} aria-label={c} />)}<input type="color" value={cor} onChange={e => setCor(e.target.value)} /></div>
-              <label className="file">Logo (opcional)
-                <input type="file" accept="image/*" onChange={e => e.target.files?.[0] && lerLogo(e.target.files[0]).then(setLogo)} />
-              </label>
-              {logo && <button className="btn ghost sm" onClick={() => setLogo(undefined)}>Remover logo</button>}
+              <EscolheCor cor={cor} onCor={setCor} />
+              <div className="lbl">Logo (opcional)</div>
+              <div className="row">
+                <EscolheImagem onArquivo={f => lerLogo(f).then(setLogo)}>{logo ? 'Trocar imagem' : 'Escolher imagem'}</EscolheImagem>
+                {logo && <button className="btn ghost sm" onClick={() => setLogo(undefined)}>Remover logo</button>}
+              </div>
             </div>
           </div>
           <div className="setup-nav"><span /><button className="btn primary" disabled={nome.trim().length < 2} onClick={() => setEtapa(1)}>Próximo</button></div>
@@ -80,10 +85,10 @@ export function Setup() {
           <h1>Como a história começa?</h1>
           <div className="cen-grid">
             {(Object.keys(CENARIOS) as Cenario[]).map(k => {
-              const c = CENARIOS[k];
+              const c = CENARIOS[k], { Ico, cor: corCen } = ICO_CEN[k];
               return (
-                <button key={k} className={'cen ' + (cen === k ? 'on' : '')} onClick={() => setCen(k)}>
-                  <span className="cen-ico">{k === 'nova' ? '🌱' : k === 'crise' ? '🔥' : '💼'}</span>
+                <button key={k} className={'cen ' + (cen === k ? 'on' : '')} aria-pressed={cen === k} onClick={() => setCen(k)}>
+                  <span className="cen-ico" style={{ '--c': corCen } as CSSProperties}><Ico size={28} strokeWidth={1.8} /></span>
                   <h2>{c.nome}</h2>
                   <p>{c.resumo}</p>
                   <ul>{c.detalhes.map(d => <li key={d}>{d}</li>)}</ul>

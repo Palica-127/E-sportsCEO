@@ -113,6 +113,22 @@ export function NomeJogador({ s, id, children }: { s: State; id: string | undefi
 }
 
 // ---------- pequenos componentes ----------
+const CORES: [string, string][] = [['#d4af37', 'Dourado'], ['#e5484d', 'Vermelho'], ['#3d8bff', 'Azul'], ['#19c37d', 'Verde'], ['#a855f7', 'Roxo'], ['#f08c2e', 'Laranja'], ['#14b8c4', 'Turquesa'], ['#ec4899', 'Rosa'], ['#e6ebf5', 'Branco']];
+export const COR_PADRAO = CORES[0][0];
+/** cores prontas + amostra que abre o seletor de cor livre */
+export function EscolheCor({ cor, onCor }: { cor: string; onCor: (c: string) => void }) {
+  const atual = cor.toLowerCase(), livre = !CORES.some(([c]) => c === atual);
+  return (
+    <div className="swatches">
+      {CORES.map(([c, nome]) => <button key={c} type="button" className={c === atual ? 'on' : ''} style={{ background: c }} onClick={() => onCor(c)} aria-label={nome} aria-pressed={c === atual} title={nome} />)}
+      <label className={'cor-livre ' + (livre ? 'on' : '')}><input type="color" value={/^#[0-9a-f]{6}$/i.test(cor) ? cor : COR_PADRAO} onChange={e => onCor(e.target.value)} />Outra cor</label>
+    </div>
+  );
+}
+/** botão que abre a escolha de uma imagem */
+export function EscolheImagem({ onArquivo, children }: { onArquivo: (f: File) => void; children: ReactNode }) {
+  return <label className="btn sm file">{children}<input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onArquivo(f); }} /></label>;
+}
 export function Flag({ nat }: { nat: string | null }) {
   const [falta, setFalta] = useState(false);
   useEffect(() => setFalta(false), [nat]);
