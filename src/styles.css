@@ -1193,6 +1193,7 @@ input[type=range] { width: 100%; padding: 0; accent-color: var(--cyan); }
   .kit { grid-template-columns: 64px minmax(0, 1fr); } .kit > .btn { grid-column: 2; justify-self: start; }
   .rs-board { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 18px 8px; gap: 6px; } .rs-serie { min-width: 0; } .rs-team { overflow-wrap: anywhere; }
   .rs-banner { padding: 8px 32px; font-size: 24px; }
+  .radar { max-width: 100%; height: auto; }
   .cmp-tab { width: 100%; table-layout: fixed; } .cmp-tab td, .cmp-tab th { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
   .md-h { flex-wrap: wrap; } .md-data { margin-left: 0; white-space: normal; }
 }
