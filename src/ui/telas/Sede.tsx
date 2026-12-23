@@ -8,6 +8,7 @@ import { NOME_COMODO } from '../../engine/staff';
 import type { ComodoId, State } from '../../engine/types';
 import { act, useGame } from '../../store';
 import { Bar, Ico3D, Panel } from '../common';
+import { confirmar } from '../Confirma';
 import { Casa3D } from '../casa3d/Casa3D';
 
 const FOTO = ['casa-mediana', 'casa-grande', 'mansao', 'predio'];
@@ -70,12 +71,12 @@ export function SedeTela() {
   const T = SEDES[s.sede.nivel];
   const nJog = moradores(s);
   const faz = (f: () => string | null, ok: string) => { const e = act(f); setMsg(e ?? ok); };
-  function mudar(i: number, posse: 'aluguel' | 'compra') {
+  async function mudar(i: number, posse: 'aluguel' | 'compra') {
     const x = SEDES[i], fica = i === s.sede.nivel;
     const custo = posse === 'compra' ? x.compra : x.aluguel * 4, volta = s.sede.posse === 'compra' ? Math.round(T.compra * 0.8) : 0;
     // compra, ou qualquer mudança que venda a sede própria, pede confirmação
     if ((posse === 'compra' || volta > 0) && s.org.caixa + volta >= custo
-      && !confirm(`${posse === 'compra' ? 'Comprar' : 'Alugar'} ${x.nome} por ${moeda(custo)}?${volta ? ` A sede atual é vendida por ${moeda(volta)}.` : ''} Caixa depois: ${moeda(s.org.caixa + volta - custo)}.`)) return;
+      && !await confirmar({ titulo: `${posse === 'compra' ? 'Comprar' : 'Alugar'} ${x.nome}?`, texto: `O custo é de ${moeda(custo)}.${volta ? ` A sede atual é vendida por ${moeda(volta)}.` : ''} Caixa depois: ${moeda(s.org.caixa + volta - custo)}.`, ok: posse === 'compra' ? 'Comprar' : 'Alugar' })) return;
     faz(() => mudarSede(s, i, posse), posse === 'compra' ? `${x.nome} comprada!${fica ? '' : ' A mudança leva 7 dias.'}` : `Mudança para ${x.nome} em andamento (7 dias).`);
   }
   return (
@@ -88,21 +89,6 @@ export function SedeTela() {
         </div>
         {s.sede.mudancaAte && s.sede.mudancaAte > s.dia && <div className="alerta meh" style={{ marginTop: 10 }}><b>!</b>Mudança em andamento até {fmtData(s.sede.mudancaAte, false)}: treino atrapalhado.</div>}
         {nJog > QUARTOS[s.sede.nivel] && <div className="alerta bad" style={{ marginTop: 10 }}><b>!</b>Casa lotada: {nJog} jogadores para {QUARTOS[s.sede.nivel]} camas. A moral cai.</div>}
-        <div style={{ height: 20 }} />
-        <Panel ico="teclado" title="Periféricos">
-          {s.jogos.map(g => {
-            const k = s.kits[g] ?? { nivel: 0, desgaste: 0 };
-            const reforma = k.desgaste >= 60;
-            const prox = KITS[Math.min(3, k.nivel + (reforma ? 0 : 1))];
-            return (
-              <div key={g} className="kit">
-                <span className="gtag" style={{ ['--g' as string]: GAMES[g].cor }}>{GAMES[g].curto}</span>
-                <div><b>Kit {KITS[k.nivel].nome}</b>{k.patro && <small> · fornecido por {k.patro}</small>}<div className="mut sm">{KITS[k.nivel].desc}</div><div className="row sm">Desgaste <Bar v={100 - k.desgaste} /></div></div>
-                <button className="btn sm" disabled={k.nivel === 3 && !reforma} onClick={() => faz(() => trocarKit(s, g), 'Kit atualizado.')}>{reforma ? 'Reformar' : `Kit ${prox.nome}`} · {moeda(k.patro ? Math.round(prox.custo * 0.3) : prox.custo)}</button>
-              </div>
-            );
-          })}
-        </Panel>
       </div>
       <div>
         <Panel ico="obra" title="Cômodos" right={<span className="mut">Custo semanal da sede: {moeda(custoSede(s))}</span>}>
@@ -120,7 +106,24 @@ export function SedeTela() {
             );
           })}
         </Panel>
-        <div style={{ height: 20 }} />
+      </div>
+      <div className="sede-mudar">
+        <Panel ico="teclado" title="Periféricos">
+          <div className="kits">
+          {s.jogos.map(g => {
+            const k = s.kits[g] ?? { nivel: 0, desgaste: 0 };
+            const reforma = k.desgaste >= 60;
+            const prox = KITS[Math.min(3, k.nivel + (reforma ? 0 : 1))];
+            return (
+              <div key={g} className="kit">
+                <span className="gtag" style={{ ['--g' as string]: GAMES[g].cor }}>{GAMES[g].curto}</span>
+                <div><b>Kit {KITS[k.nivel].nome}</b>{k.patro && <small> · fornecido por {k.patro}</small>}<div className="mut sm">{KITS[k.nivel].desc}</div><div className="row sm">Desgaste <Bar v={100 - k.desgaste} /></div></div>
+                <button className="btn sm" disabled={k.nivel === 3 && !reforma} onClick={() => faz(() => trocarKit(s, g), 'Kit atualizado.')}>{reforma ? 'Reformar' : `Kit ${prox.nome}`} · {moeda(k.patro ? Math.round(prox.custo * 0.3) : prox.custo)}</button>
+              </div>
+            );
+          })}
+          </div>
+        </Panel>
         <Panel ico="casa-grande" title="Mudar de sede">
           <div className="sedes-op">
             {SEDES.map((x, i) => (
@@ -137,7 +140,7 @@ export function SedeTela() {
           </div>
           <p className="mut sm" style={{ marginTop: 10 }}>Ao vender uma sede própria você recebe 80% do valor. Mudar leva 7 dias e atrapalha o treino.</p>
         </Panel>
-        {msg && <div className="retorno">{msg}</div>}
+        {msg && <div className="retorno" role="status">{msg}</div>}
       </div>
     </div>
   );
