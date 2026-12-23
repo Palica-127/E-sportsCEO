@@ -15,11 +15,11 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 
 ## Médios
 
-- [?] **M1.** Não há demissão nem falência, embora o texto prometa (P1). `org.ts:276`, `:535`
+- [x] **M1.** Não havia demissão nem falência, embora o texto prometesse (P1). Regras em `src/engine/diretoria.ts`. `org.ts:276`, `:535`
 - [x] **M2.** A meta da diretoria nunca muda nem é conferida. `org.ts:66`, `:484`
 - [x] **M3.** As contas não fecham: sede, obras, kits, staff, transferências e empréstimos não entram no resultado da semana.
 - [~] **M4.** Títulos de split aparecem com o ano errado na ficha. `titulosReais.ts:27`, `comp.ts:133`
-- [?] **M5.** Vagas vazias em times reais (T1, G2, NAVI, Hanwha Life e outros) são preenchidas com jogador inventado (P3). `games.ts:46`
+- [x] **M5.** Vagas vazias em times reais eram preenchidas com jogador inventado (P3). T1, G2, Hanwha Life e outros estão completos; onde não há dado confiável (NAVI no LoL, por exemplo), segue o inventado. Fontes em `entrada/fontes_elencos.json`. `games.ts:46`
 - [x] **M6.** A tela fica em branco ao voltar para o perfil de quem se aposentou. `Perfil.tsx:35`
 - [~] **M7.** Responder mensagem de quem já se aposentou dá erro. `org.ts:371`, `mercado.ts:151`
 - [x] **M8.** Contraproposta de clube não vence e vale até com a janela fechada. `mercado.ts:115`, `:142`
@@ -33,7 +33,7 @@ Começou em 22/12/2026, na branch `revisao-dezembro`. Marcas: `[ ]` a corrigir, 
 ## Leves
 
 - [~] **L1.** O extra de salário do Rosto da Org entra duas vezes, e o e-mail mostra menos. `mercado.ts:174`, `:178`, `:410`
-- [?] **L2.** Veteranos começam com títulos sorteados, que entram em Lendas e no Hall da Fama (P5). `world.ts:147`, `historiaReal.ts:133`
+- [x] **L2.** Veteranos começavam com títulos sorteados, que entravam em Lendas e no Hall da Fama (P5). `world.ts:147`, `historiaReal.ts:133`
 - [x] **L3.** Contrato da comissão técnica nunca vence. `staff.ts:104`
 - [x] **L4.** Jogar fora da função não tira força. `world.ts:165`
 - [~] **L5.** A temporada começa um dia mais cedo a cada ano. `sim.ts:16`
@@ -63,7 +63,7 @@ O teste confirmou na tela G1, G4, G5, G6, M1, M2, M9, M10, M11, M14 e L6.
 - [x] **N8.** Faltam 25 bandeiras de país; 4 nomes de técnico mostram `&nbsp;`. `src/data/tecnicos.json`
 - [~] **N9.** Textos que não batem: "notas aproximadas", "3 semanas", "6 de dezembro", "7 dias", 8/8 jogos, maior sede.
 - [x] **N10.** Teclado (Espaço num botão, Esc no pré-jogo); busca vazia sem aviso; proposta aceita salário negativo.
-- [?] **N11.** A maior sede tem 40 camas, e com 8 jogos não cabe a Academy (P6).
+- [x] **N11.** A maior sede tinha 40 camas, e com 8 jogos não cabia a Academy (P6). Agora tem 120.
 
 ### Visual
 
@@ -86,17 +86,29 @@ Não testado: venda concluída, eventos com ingresso na tela, lotes da loja, emp
 
 ## Sugestões grandes (não serão feitas agora)
 
-- Demissão, falência e ultimato da diretoria, com metas novas por temporada.
 - Vários espaços de save.
-- Custos que crescem junto com a organização.
 - Atualizar o Electron da versão para PC.
 
-## Perguntas para o dono
+## Decisões do dono (23/12/2026)
 
-- **P1.** Quer poder ser demitido ou falir? Fim de jogo ou só punição?
-- **P2.** Os prêmios "Golden" vão para o melhor do mundo ou para o melhor da liga da sua organização?
-- **P3.** Quem ocupa as vagas vazias dos times reais? Pode usar os nomes antigos da base?
-- **P4.** Uma organização gigante pode ficar muito rica no fim, ou deve ter sempre algum aperto?
-- **P5.** Os títulos sorteados dos veteranos devem sair?
-- **P6.** Com os 8 jogos, a maior sede deve comportar também a Academy?
-- **P7.** Com 8 jogos há até 8 telas de pré-jogo no mesmo dia. Quer um botão "Simular todas"?
+- **P1. Demissão e falência existem, sempre com aviso antes.**
+  - Demissão: aviso com 30% de confiança, ultimato com 12% (26 semanas para chegar a 25%), lembrete 6 semanas antes do fim. Não há ultimato na primeira temporada. A carreira termina numa tela com o resumo da trajetória.
+  - Falência: 28 semanas no vermelho, com aviso na 1ª, acordo para parcelar a dívida na 8ª (uma vez por carreira), risco na 16ª e último aviso na 24ª. Quatro semanas seguidas no azul zeram a contagem.
+  - Mês com lucro e caixa positivo soma 1 ponto de confiança, até 60%. Com vários jogos, cada campeonato pesa menos na confiança.
+- **P2. O "Golden" é do melhor do mundo**, de qualquer liga. Virou o destaque da tela de prêmios; MVP, Revelação e Seleção são da liga da organização.
+- **P3. Vagas com jogador real confirmado**, com fonte e data em `entrada/fontes_elencos.json`. Boato não entra. Sem dado confiável, fica o inventado.
+- **P4. Organização gigante pode ficar muito rica, com custos que crescem junto:** estrutura e administração, salários até 60% maiores e meta de título internacional.
+- **P5. Títulos sorteados saíram.** Valem os da vida real e os ganhos no jogo. Em save antigo, quem está em atividade fica com os que ganhou; placas antigas do Hall continuam, com um asterisco, e em Lendas valem só os comprovados.
+- **P6. A maior sede tem 120 camas:** cabem os 8 jogos cheios e a Academy de todos (118).
+- **P7. "Simular todas"** no topo joga as partidas marcadas até algo precisar do CEO. No pré-jogo, "Simular as N de hoje" resolve só o dia.
+
+Medição: 192 carreiras de até 10 anos (4 estilos, 4 começos, 12 sementes), jogadas por um robô.
+
+| Estilo | Demitidos | Falidos |
+|---|---|---|
+| Cuidadoso | 0 de 48 | 0 de 48 |
+| Médio | 2 de 48 | 0 de 48 |
+| Ruim | 0 de 48 | 47 de 48 |
+| Parado (recusa tudo) | 34 de 48 | 12 de 48 |
+
+Caixa no 10º ano, valor do meio: cuidadoso com 8 jogos, de R$ 165,6 mi para R$ 74,8 mi; cuidadoso começando do zero, de R$ 34,6 mi para R$ 26,7 mi.
