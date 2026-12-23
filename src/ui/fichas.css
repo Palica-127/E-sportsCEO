@@ -34,7 +34,7 @@ button.carta:hover { transform: translateY(-3px); filter: brightness(1.12); bord
 .ct-base small .flag { width: 16px; height: 11px; }
 .ct-base > b { font: 700 19px/1.05 var(--cond); letter-spacing: .03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .carta.grande .ct-base > b { font-size: 27px; }
-.ct-base .ct-sub { font: 500 11px var(--f); letter-spacing: 0; text-transform: none; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.ct-base .ct-sub { font: 500 11px var(--f); letter-spacing: 0; text-transform: none; color: var(--mut); overflow-wrap: anywhere; display: block; }
 
 /* ---------- cabeçalho da ficha do jogador ---------- */
 .pf2-hero { display: grid; grid-template-columns: auto minmax(280px, 1fr) minmax(340px, 1.1fr); gap: 26px; align-items: center; padding: 18px 22px; margin-bottom: 20px; position: relative;
@@ -61,7 +61,7 @@ button.carta:hover { transform: translateY(-3px); filter: brightness(1.12); bord
   background: rgba(255,255,255,.035); border: 1px solid var(--line2); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
 .es-placa img { grid-row: 1 / 3; width: 30px; height: 40px; object-fit: contain; filter: grayscale(1) brightness(.55); opacity: .55; }
 .es-placa b { font: 700 28px/1 var(--num); color: var(--dim); }
-.es-placa small { font: 700 10px/1.1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.es-placa small { font: 700 10px/1.1 var(--cond); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .es-placa.on { border-color: rgba(245,196,81,.35); background: linear-gradient(180deg, rgba(245,196,81,.09), rgba(255,255,255,.02)); }
 .es-placa.on img { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,214,102,.25)); opacity: 1; }
 .es-placa.on b { color: var(--gold); text-shadow: 0 0 14px rgba(245,196,81,.35); }

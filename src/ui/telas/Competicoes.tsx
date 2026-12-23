@@ -116,7 +116,7 @@ function Historico({ s, tor }: { s: State; tor: Torneio }) {
   const h = s.hist.filter(x => x.nome.startsWith(L.nome + ' · Split')).slice().reverse();
   if (!h.length) return <p className="mut pad">Ainda sem campeões nesta carreira.</p>;
   return (
-    <table className="tab">
+    <table className="tab tab-camp">
       <thead><tr><th>Ano</th><th className="tm">Competição</th><th className="tm">Campeão</th><th className="tm">Vice</th></tr></thead>
       <tbody>{h.map((x, i) => <tr key={i} className={x.org ? 'org' : ''}><td>{x.ano}</td><td className="tm">{x.nome}</td><td className="tm">🏆 {x.campeao}</td><td className="tm">{x.vice}</td></tr>)}</tbody>
     </table>

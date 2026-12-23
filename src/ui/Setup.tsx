@@ -6,7 +6,7 @@ import type { Cenario, State } from '../engine/types';
 import { forca, titulares } from '../engine/world';
 import { setState } from '../store';
 import { AvisoNaoAbriu, CopiasGuardadas, ImportarCarreira } from './Carreira';
-import { COR_PADRAO, Crest, Escudo, EscolheCor, EscolheImagem, Flag, Ovr } from './common';
+import { COR_PADRAO, Crest, Escudo, EscolheCor, EscolheImagem, Flag, lerLogo, Ovr } from './common';
 
 /** ícone e cor de cada começo de carreira */
 const ICO_CEN: Record<Cenario, { Ico: LucideIcon; cor: string }> = {
@@ -19,6 +19,7 @@ export function Setup() {
   const [sigla, setSigla] = useState('');
   const [cor, setCor] = useState(COR_PADRAO);
   const [logo, setLogo] = useState<string | undefined>();
+  const [erroLogo, setErroLogo] = useState(false);
   const [cen, setCen] = useState<Cenario>('nova');
   const [g2, setG2] = useState<GameId>('cs2');
   const [mundo, setMundo] = useState<State | null>(null);
@@ -66,9 +67,10 @@ export function Setup() {
               <EscolheCor cor={cor} onCor={setCor} />
               <div className="lbl">Logo (opcional)</div>
               <div className="row">
-                <EscolheImagem onArquivo={f => lerLogo(f).then(setLogo)}>{logo ? 'Trocar imagem' : 'Escolher imagem'}</EscolheImagem>
+                <EscolheImagem onArquivo={f => lerLogo(f).then(l => { setLogo(l); setErroLogo(false); }, () => setErroLogo(true))}>{logo ? 'Trocar imagem' : 'Escolher imagem'}</EscolheImagem>
                 {logo && <button className="btn ghost sm" onClick={() => setLogo(undefined)}>Remover logo</button>}
               </div>
+              {erroLogo && <div className="erro">Não deu para abrir esse arquivo. Escolha uma imagem PNG, JPG ou WebP.</div>}
             </div>
           </div>
           <div className="setup-nav"><span /><button className="btn primary" disabled={nome.trim().length < 2} onClick={() => setEtapa(1)}>Próximo</button></div>
@@ -164,19 +166,4 @@ function EscolhaJogo({ s, g, cen, reg, time, onReg, onTime }: { s: State; g: Gam
       )}
     </div>
   );
-}
-
-function lerLogo(f: File): Promise<string> {
-  return new Promise(res => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 160;
-      const x = c.getContext('2d')!;
-      const k = Math.min(160 / img.width, 160 / img.height);
-      x.drawImage(img, (160 - img.width * k) / 2, (160 - img.height * k) / 2, img.width * k, img.height * k);
-      res(c.toDataURL('image/png'));
-    };
-    img.src = URL.createObjectURL(f);
-  });
 }

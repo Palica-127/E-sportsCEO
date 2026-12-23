@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { act, trocarCarreira, useGame } from '../../store';
 import { CopiasGuardadas, ImportarCarreira, baixarCarreira } from '../Carreira';
 import { confirmar } from '../Confirma';
-import { Escudo, EscolheCor, EscolheImagem, Panel } from '../common';
+import { Escudo, EscolheCor, EscolheImagem, lerLogo, Panel } from '../common';
 import { Modalidades } from './Expansao';
 
 export function OrgTela() {
@@ -11,16 +11,9 @@ export function OrgTela() {
   function setCor(c: string) {
     act(st => { st.org.cor = c; for (const g of st.jogos) st.teams[st.orgTeams[g]!].cor = c; });
   }
+  const [erroLogo, setErroLogo] = useState(false);
   function setLogo(f: File) {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 160;
-      const x = c.getContext('2d')!; const k = Math.min(160 / img.width, 160 / img.height);
-      x.drawImage(img, (160 - img.width * k) / 2, (160 - img.height * k) / 2, img.width * k, img.height * k);
-      const url = c.toDataURL('image/png');
-      act(st => { st.org.logo = url; });
-    };
-    img.src = URL.createObjectURL(f);
+    lerLogo(f).then(url => { act(st => { st.org.logo = url; }); setErroLogo(false); }, () => setErroLogo(true));
   }
   async function apagar() {
     if (!await confirmar({ titulo: 'Apagar carreira?', texto: 'Você volta para a tela inicial. Uma cópia desta carreira fica guardada neste navegador, em "Cópias guardadas".', ok: 'Apagar carreira', perigo: true })) return;
@@ -40,6 +33,7 @@ export function OrgTela() {
               <EscolheImagem onArquivo={setLogo}>{s.org.logo ? 'Trocar logo' : 'Escolher imagem'}</EscolheImagem>
               {s.org.logo && <button className="btn ghost sm" onClick={() => act(st => { st.org.logo = undefined; })}>Usar escudo gerado</button>}
             </div>
+            {erroLogo && <div className="erro">Não deu para abrir esse arquivo. Escolha uma imagem PNG, JPG ou WebP.</div>}
           </div>
         </div>
       </Panel>

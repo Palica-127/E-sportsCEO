@@ -129,6 +129,22 @@ export function EscolheCor({ cor, onCor }: { cor: string; onCor: (c: string) => 
 export function EscolheImagem({ onArquivo, children }: { onArquivo: (f: File) => void; children: ReactNode }) {
   return <label className="btn sm file">{children}<input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onArquivo(f); }} /></label>;
 }
+/** imagem escolhida, reduzida para 160x160; falha se o arquivo não for imagem */
+export function lerLogo(f: File): Promise<string> {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 160;
+      const x = c.getContext('2d')!;
+      const k = Math.min(160 / img.width, 160 / img.height);
+      x.drawImage(img, (160 - img.width * k) / 2, (160 - img.height * k) / 2, img.width * k, img.height * k);
+      res(c.toDataURL('image/png'));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(f);
+  });
+}
 export function Flag({ nat }: { nat: string | null }) {
   const [falta, setFalta] = useState(false);
   useEffect(() => setFalta(false), [nat]);
@@ -137,7 +153,7 @@ export function Flag({ nat }: { nat: string | null }) {
   if (falta || SEM_BANDEIRA.has(nat)) return <span className="flag sem" role="img" aria-label={nat.toUpperCase()}>{nat.toUpperCase()}</span>;
   return <img className="flag" src={`/flags/${nat}.svg`} alt={nat.toUpperCase()} width={20} height={14} onError={() => { SEM_BANDEIRA.add(nat); setFalta(true); }} />;
 }
-const SEM_BANDEIRA = new Set<string>();
+const SEM_BANDEIRA = new Set<string>(['xx']); // xx = país desconhecido
 /** Esc fecha a janela aberta (undefined = não dá para fechar agora) */
 export function useEsc(fechar?: () => void) {
   useEffect(() => {

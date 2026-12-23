@@ -1,14 +1,13 @@
 import type React from 'react';
 // Chaves, fase suíça, grupos e tabela: os mesmos componentes para todas as modalidades.
-import { Fragment } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { SPECS } from '../engine/comp';
 import type { Match, SpecId, Stage, State, Torneio } from '../engine/types';
 import { jogosDoTorneio, tabelaTorneio } from '../engine/sim';
 import { forca } from '../engine/world';
 import { Crest, Ult, NomeTime } from './common';
 
-const CW = 172, CH = 58, GX = 34;
-const X = (c: number) => c * (CW + GX);
+const CW = 172, CH = 58;
 // posições (coluna, y) de cada confronto, no estilo do BrasLOL
 const POS: Record<SpecId, { p: Record<string, [number, number]>; h: number; heads: [number, number, string][] }> = {
   de6: { p: { uq1: [0, 36], uq2: [0, 118], us1: [1, 36], us2: [1, 118], uf: [2, 77], l1: [1, 256], l2: [1, 338], ls: [2, 297], lf: [3, 297], gf: [4, 187] }, h: 420,
@@ -20,7 +19,7 @@ const POS: Record<SpecId, { p: Record<string, [number, number]>; h: number; head
   se4: { p: { s1: [0, 36], s2: [0, 136], f: [1, 86] }, h: 210, heads: [[0, 6, 'Semifinais'], [1, 56, 'Final']] },
   ko8: { p: { q1: [0, 36], q2: [0, 112], q3: [0, 188], q4: [0, 264], s1: [1, 74], s2: [1, 226], f: [2, 150] }, h: 340, heads: [[0, 6, 'Quartas'], [1, 44, 'Semifinais'], [2, 120, 'Final']] },
   gsl4: { p: { u1: [0, 30], u2: [0, 100], w: [1, 30], l: [1, 100], d: [2, 65] }, h: 170, heads: [[0, 4, 'Abertura'], [1, 4, 'Vencedores / Eliminação'], [2, 40, 'Decisiva']] },
-  bo: { p: { a: [0, 36] }, h: 110, heads: [[0, 6, 'Série de acesso']] },
+  bo: { p: { a: [0, 56] }, h: 170, heads: [[0, 26, 'Série de acesso']] },
 };
 
 function Card({ s, m, a, b, tba, x, y, fin }: { s: State; m?: Match; a?: string; b?: string; tba: [string, string]; x: number; y: number; fin?: boolean }) {
@@ -32,7 +31,7 @@ function Card({ s, m, a, b, tba, x, y, fin }: { s: State; m?: Match; a?: string;
     return <div className={'bt ' + (sc != null ? (sc > ot! ? 'w' : 'l') : '') + (t.org ? ' org' : '')} title={t.nome}><Crest s={s} team={t} size={20} /><span className="bt-n"><NomeTime s={s} id={t.id} /></span><b>{sc ?? ''}</b></div>;
   };
   return (
-    <div className={'bcard' + (m && m.sa == null ? ' pend' : '') + (fin ? ' fin' : '')} style={{ left: x, top: y, width: CW }}>
+    <div className={'bcard' + (m && m.sa == null ? ' pend' : '') + (fin ? ' final' : '')} style={{ left: x, top: y, width: CW }}>
       {row(m?.a ?? a, 'a', tba[0])}{row(m?.b ?? b, 'b', tba[1])}
       {m && m.sa == null && <span className="bdate">Bo{m.bo}</span>}
     </div>
@@ -49,10 +48,26 @@ export function Chave({ s, st, pre = '', seeds, campeao }: { s: State; st: Stage
   const venc = (m?: Match) => (m && m.sa != null ? (m.sa > m.sb! ? m.a : m.b) : undefined);
   const perd = (m?: Match) => (m && m.sa != null ? (m.sa > m.sb! ? m.b : m.a) : undefined);
   const src = (ref: string) => (ref[0] === 's' ? seeds[Number(ref.slice(1))] : ref[0] === 'w' ? venc(byK(ref.slice(1))) : perd(byK(ref.slice(1))));
+  // sem espaço para a chave inteira: vão menor, campeão embaixo da final e, por último, um pouco de redução
+  const ref = useRef<HTMLDivElement>(null);
+  const [vaga, setVaga] = useState(Infinity);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const mede = () => { const c = getComputedStyle(el); setVaga(el.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight)); };
+    mede();
+    const o = new ResizeObserver(mede);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
   const cols = Math.max(...Object.values(L.p).map(p => p[0])) + 1;
   const ultimo = spec.r[spec.r.length - 1][0];
   const temCampeao = !pre && st.spec !== 'gsl4' && st.spec !== 'de4';
-  const W = X(cols) - GX + (temCampeao ? 184 : 0);
+  const aperta = vaga < cols * (CW + 34) - 34 + (temCampeao ? 184 : 0);
+  const GX = aperta ? 12 : 34;
+  const X = (c: number) => c * (CW + GX);
+  const embaixo = aperta && temCampeao && L.h - L.p[ultimo][1] - CH > 150; // cabe o cartão do campeão sob a final
+  const W = X(cols) - GX + (temCampeao && !embaixo ? 184 : 0);
+  const zoom = Math.max(.7, Math.min(1, vaga / W));
   const linhas: React.ReactElement[] = [];
   for (const [k, [ra, rb]] of Object.entries(spec.m)) {
     for (const ref of [ra, rb]) {
@@ -66,8 +81,8 @@ export function Chave({ s, st, pre = '', seeds, campeao }: { s: State; st: Stage
   const fm = byK(ultimo);
   const camp = campeao ?? venc(fm);
   return (
-    <div className="chave-wrap">
-      <div className="chave" style={{ width: W, height: L.h }}>
+    <div className="chave-wrap" ref={ref}>
+      <div className="chave" style={{ width: W, height: L.h, zoom }}>
         <svg className="chave-l" width={W} height={L.h}>{linhas}</svg>
         {L.heads.map(([c, y, t], i) => <div key={i} className="chave-h" style={{ left: X(c), top: y, width: CW }}>{t}</div>)}
         {Object.entries(L.p).map(([k, [c, y]]) => {
@@ -75,7 +90,7 @@ export function Chave({ s, st, pre = '', seeds, campeao }: { s: State; st: Stage
           return <Card key={k} s={s} m={byK(k)} a={src(ra)} b={src(rb)} tba={[desc(ra), desc(rb)]} x={X(c)} y={y} fin={k === ultimo} />;
         })}
         {temCampeao && (
-          <div className="champ" style={{ left: X(cols) - GX + 24, top: L.p[ultimo][1] + CH / 2 }}>
+          <div className="champ" style={embaixo ? { left: X(cols - 1) + (CW - 150) / 2, top: L.p[ultimo][1] + CH + 14, transform: 'none' } : { left: X(cols) - GX + 24, top: L.p[ultimo][1] + CH / 2 }}>
             <small>Campeão</small>
             {camp ? <><Crest s={s} team={s.teams[camp]} size={46} /><b><NomeTime s={s} id={camp} /></b></> : <b className="q">?</b>}
           </div>
