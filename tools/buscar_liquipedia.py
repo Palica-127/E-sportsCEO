@@ -411,7 +411,7 @@ def processa(g, saida, rel):
 def main():
     contato = OPC.get('--contato') or os.environ.get('LIQUIPEDIA_CONTATO')
     # User-Agent genérico (sem e-mail/nome do dono); --contato é opcional
-    bf.UA = 'EsportsCEO-fan-tool/1.0 (offline hobby project' + (f'; {contato})' if contato and contato is not True else ')')
+    bf.UA = 'roster-lookup-script/1.0' + (f' ({contato})' if contato and contato is not True else '')
     jogos = ARGS or ['ff', 'fifa', 'wr']
     saida = json.loads(be.SAIDA.read_text(encoding='utf-8')) if be.SAIDA.exists() else {}
     rel = []

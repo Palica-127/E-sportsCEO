@@ -43,8 +43,8 @@ def participantes():
 
 def main():
     contato = OPC.get('--contato') or os.environ.get('LIQUIPEDIA_CONTATO')
-    if not contato or contato is True: sys.exit('Rode com --contato=seu@email.com (ou o link do seu GitHub): a Liquipedia exige contato no User-Agent.')
-    bf.UA = f'EsportsCEO-hobby-game/1.0 (fan-made esports manager; {contato})'
+    # identificação genérica, sem nome do projeto nem dado do dono; --contato é opcional
+    bf.UA = 'roster-lookup-script/1.0' + (f' ({contato})' if contato and contato is not True else '')
     TP = participantes()
     el = json.loads((be.DADOS / 'elencos.json').read_text(encoding='utf-8'))
     atuais = be.dados_atuais('dota2'); rel = []

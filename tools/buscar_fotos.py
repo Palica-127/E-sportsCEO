@@ -28,7 +28,7 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parent.parent
 DADOS = RAIZ / 'src' / 'data'
 DEST = RAIZ / 'public' / 'fotos'
-UA = 'EsportsCEO-fan-tool/1.0 (offline hobby project)'  # genérico: sem e-mail/nome do dono
+UA = 'roster-lookup-script/1.0'  # genérico: sem nome do projeto nem dado do dono
 
 LIQUI = {'cs2': 'counterstrike', 'dota2': 'dota2', 'valorant': 'valorant', 'ff': 'freefire',
          'r6': 'rainbowsix', 'fifa': 'easportsfc', 'wr': 'wildrift'}
@@ -325,7 +325,7 @@ ESPERA = {'vlr': 1.0, 'siegegg': 1.0, 'leaguepedia': 1.0, 'prosettings': 1.5, 'w
 def main():
     global UA
     contato = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--contato=')), None) or os.environ.get('LIQUIPEDIA_CONTATO')
-    if contato: UA = f'EsportsCEO-fan-tool/1.0 (offline hobby project; {contato})'  # opcional: o padrão já é aceito
+    if contato: UA = f'roster-lookup-script/1.0 ({contato})'  # opcional: o padrão já é aceito
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     refazer = '--refazer' in sys.argv
     DEST.mkdir(parents=True, exist_ok=True)

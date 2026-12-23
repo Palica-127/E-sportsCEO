@@ -20,7 +20,7 @@ Enquanto estiver bloqueado, NÃO fique recarregando a página: isso pode aumenta
 
 PASSO 2 — Fazer um teste pequeno (não grava nada)
 -------------------------------------------------
-O script já se identifica com um nome genérico ("EsportsCEO-fan-tool/1.0 (offline hobby project)").
+O script já se identifica com um nome genérico ("roster-lookup-script/1.0").
 NÃO coloque seu e-mail, nome ou usuário: não é necessário.
 
 No terminal, na pasta do projeto:
